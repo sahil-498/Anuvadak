@@ -1,0 +1,108 @@
+{
+  "id": "tuition_coursework",
+  "aliases": [
+    "tuition coursework submissions",
+    "tutoring assignment progress",
+    "tuition assignment submission records"
+  ],
+  "spec": {
+    "app_name": "TuitionCoursework",
+    "theme": "midnight",
+    "roles": [
+      "course_tutor",
+      "coursework_manager"
+    ],
+    "entities": [
+      {
+        "name": "Learner",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "reference",
+            "type": "text",
+            "required": true,
+            "unique": true
+          }
+        ],
+        "permissions": {
+          "course_tutor": "r",
+          "coursework_manager": "crud"
+        }
+      },
+      {
+        "name": "Assignment",
+        "fields": [
+          {
+            "name": "title",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "topic",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "due_on",
+            "type": "date",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "course_tutor": "r",
+          "coursework_manager": "crud"
+        }
+      },
+      {
+        "name": "Coursework",
+        "fields": [
+          {
+            "name": "learner",
+            "type": "foreignkey",
+            "required": true,
+            "to": "Learner"
+          },
+          {
+            "name": "assignment",
+            "type": "foreignkey",
+            "required": true,
+            "to": "Assignment"
+          },
+          {
+            "name": "received_on",
+            "type": "date",
+            "required": true
+          },
+          {
+            "name": "result",
+            "type": "choice",
+            "required": true,
+            "options": [
+              "recorded",
+              "reviewed"
+            ]
+          },
+          {
+            "name": "feedback",
+            "type": "longtext",
+            "required": false
+          }
+        ],
+        "permissions": {
+          "course_tutor": "cr",
+          "coursework_manager": "crud"
+        },
+        "unique_together": [
+          [
+            "learner",
+            "assignment"
+          ]
+        ]
+      }
+    ]
+  }
+}

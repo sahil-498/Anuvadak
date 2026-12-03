@@ -1,0 +1,76 @@
+{% load static %}
+{% load core_tags %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}LibraryManager{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'theme.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        Library<span>Manager</span>
+      </div>
+      
+      <div class="sidebar-section">
+        <div class="sidebar-label">Main</div>
+        <ul class="sidebar-nav">
+          <li>
+            <a href="{% url 'dashboard' %}" class="{% if request.path == '/' %}active{% endif %}">
+              Dashboard
+            </a>
+          </li>
+        </ul>
+        
+        <div class="sidebar-label" style="margin-top: 1.5rem">Entities</div>
+        <ul class="sidebar-nav">
+          {% for ent in sidebar_entities %}
+          <li>
+            <a href="{% url ent.list_url_name %}" class="{% if active_entity_name == ent.name %}active{% endif %}">
+              {{ ent.verbose_name_plural }}
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+      
+      <div class="sidebar-footer">
+        <div>User: {{ user.username }}</div>
+        <div style="margin-top: 0.5rem">
+          <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-secondary btn-sm" style="width: 100%">Log out</button>
+          </form>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-title">{% block page_title %}{% endblock %}</div>
+        <div class="topbar-user">
+          Roles: {{ user.groups.all|join:", "|default:"None" }}
+        </div>
+      </header>
+      
+      <div class="page-body">
+        {% if messages %}
+          <ul class="messages-list">
+            {% for message in messages %}
+              <li class="message {{ message.tags }}">{{ message }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+        
+        {% block content %}{% endblock %}
+      </div>
+    </main>
+  </div>
+</body>
+</html>

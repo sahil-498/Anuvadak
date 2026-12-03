@@ -1,0 +1,186 @@
+{
+  "id": "library_circulation",
+  "aliases": [
+    "library circulation",
+    "library loan issue and return",
+    "book lending circulation",
+    "library stock lending"
+  ],
+  "spec": {
+    "app_name": "LibraryCirculation",
+    "theme": "midnight",
+    "roles": [
+      "librarian",
+      "assistant"
+    ],
+    "entities": [
+      {
+        "name": "Book",
+        "fields": [
+          {
+            "name": "title",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "available",
+            "type": "integer",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "librarian": "crud",
+          "assistant": "r"
+        },
+        "rules": [
+          {
+            "kind": "range",
+            "field": "available",
+            "min": 0,
+            "message": "Available copies cannot be negative."
+          }
+        ]
+      },
+      {
+        "name": "Member",
+        "fields": [
+          {
+            "name": "full_name",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "contact_email",
+            "type": "text",
+            "required": false
+          }
+        ],
+        "permissions": {
+          "librarian": "crud",
+          "assistant": "r"
+        }
+      },
+      {
+        "name": "Loan",
+        "fields": [
+          {
+            "name": "book",
+            "type": "foreignkey",
+            "to": "Book",
+            "required": true
+          },
+          {
+            "name": "member",
+            "type": "foreignkey",
+            "to": "Member",
+            "required": true
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": true,
+            "options": [
+              "draft",
+              "issued",
+              "returned"
+            ]
+          }
+        ],
+        "permissions": {
+          "librarian": "crud",
+          "assistant": "r"
+        },
+        "workflow": {
+          "field": "status",
+          "initial": "draft",
+          "transitions": [
+            {
+              "name": "issue",
+              "from_states": [
+                "draft"
+              ],
+              "to_state": "issued",
+              "roles": [
+                "librarian"
+              ],
+              "effects": [
+                {
+                  "kind": "adjust",
+                  "target": "related",
+                  "relation": "book",
+                  "field": "available",
+                  "amount": -1,
+                  "minimum": 0
+                },
+                {
+                  "kind": "create",
+                  "entity": "CirculationEvent",
+                  "fields": {
+                    "loan": {
+                      "source": "self"
+                    },
+                    "action": {
+                      "source": "literal",
+                      "value": "issued"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "name": "return_loan",
+              "from_states": [
+                "issued"
+              ],
+              "to_state": "returned",
+              "roles": [
+                "librarian"
+              ],
+              "effects": [
+                {
+                  "kind": "adjust",
+                  "target": "related",
+                  "relation": "book",
+                  "field": "available",
+                  "amount": 1,
+                  "minimum": 0
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "name": "CirculationEvent",
+        "fields": [
+          {
+            "name": "loan",
+            "type": "foreignkey",
+            "to": "Loan",
+            "required": true
+          },
+          {
+            "name": "action",
+            "type": "text",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "librarian": "crud",
+          "assistant": "r"
+        }
+      }
+    ],
+    "reports": [
+      {
+        "name": "loans_by_status",
+        "entity": "Loan",
+        "operation": "count",
+        "group_by": "status",
+        "roles": [
+          "librarian"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,233 @@
+{
+  "id": "car_rental",
+  "aliases": [
+    "car rental",
+    "vehicle hire",
+    "fleet management",
+    "auto rental"
+  ],
+  "spec": {
+    "app_name": "CarRental",
+    "theme": "midnight",
+    "roles": [
+      "manager",
+      "staff",
+      "customer"
+    ],
+    "entities": [
+      {
+        "name": "Car",
+        "fields": [
+          {
+            "name": "make",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "model",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "year",
+            "type": "integer",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "car_type",
+            "type": "choice",
+            "required": true,
+            "unique": false,
+            "options": [
+              "Sedan",
+              "SUV",
+              "Hatchback",
+              "Coupe"
+            ]
+          },
+          {
+            "name": "license_plate",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": true,
+            "unique": false,
+            "options": [
+              "Available",
+              "Rented",
+              "Maintenance"
+            ]
+          }
+        ],
+        "permissions": {
+          "manager": "crud",
+          "staff": "cru",
+          "customer": "r"
+        }
+      },
+      {
+        "name": "Customer",
+        "fields": [
+          {
+            "name": "first_name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "last_name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "email",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "phone_number",
+            "type": "text",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "driver_license_number",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "membership_level",
+            "type": "choice",
+            "required": false,
+            "unique": false,
+            "options": [
+              "Standard",
+              "Premium",
+              "Corporate"
+            ]
+          }
+        ],
+        "permissions": {
+          "manager": "crud",
+          "staff": "cr",
+          "customer": "r"
+        },
+        "account_scope": {"roles": ["customer"], "via": []},
+        "account_binding": true
+      },
+      {
+        "name": "Location",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "address",
+            "type": "text",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "city",
+            "type": "text",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "state",
+            "type": "text",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "zip_code",
+            "type": "text",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "manager": "crud",
+          "staff": "cr",
+          "customer": "r"
+        }
+      },
+      {
+        "name": "Rental",
+        "fields": [
+          {
+            "name": "car",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Car"
+          },
+          {
+            "name": "customer",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Customer"
+          },
+          {
+            "name": "pickup_location",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Location"
+          },
+          {
+            "name": "dropoff_location",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Location"
+          },
+          {
+            "name": "start_date",
+            "type": "date",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "end_date",
+            "type": "date",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "total_cost",
+            "type": "decimal",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "is_paid",
+            "type": "boolean",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "manager": "crud",
+          "staff": "cru",
+          "customer": "r"
+        },
+        "account_scope": {"roles": ["customer"], "via": ["customer"]}
+      }
+    ]
+  }
+}

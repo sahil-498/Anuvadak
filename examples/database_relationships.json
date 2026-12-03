@@ -1,0 +1,32 @@
+{
+  "app_name": "RelationshipExamples",
+  "theme": "forest",
+  "roles": ["staff"],
+  "entities": [
+    {"name": "Author", "fields": [{"name": "name", "type": "text", "required": true}], "permissions": {"staff": "crud"}},
+    {"name": "Book", "fields": [
+      {"name": "title", "type": "text", "required": true},
+      {"name": "author", "type": "foreignkey", "to": "Author", "required": true},
+      {"name": "editor", "type": "foreignkey", "to": "Author"}
+    ], "permissions": {"staff": "crud"}},
+    {"name": "Person", "fields": [{"name": "name", "type": "text", "required": true}], "permissions": {"staff": "crud"}},
+    {"name": "Profile", "fields": [
+      {"name": "person", "type": "foreignkey", "to": "Person", "required": true, "unique": true},
+      {"name": "biography", "type": "longtext"}
+    ], "permissions": {"staff": "crud"}},
+    {"name": "Student", "fields": [{"name": "name", "type": "text", "required": true}], "permissions": {"staff": "crud"}},
+    {"name": "Course", "fields": [{"name": "title", "type": "text", "required": true}], "permissions": {"staff": "crud"}},
+    {"name": "Enrollment", "fields": [
+      {"name": "student", "type": "foreignkey", "to": "Student", "required": true},
+      {"name": "course", "type": "foreignkey", "to": "Course", "required": true},
+      {"name": "enrollment_date", "type": "date"},
+      {"name": "grade", "type": "text"},
+      {"name": "status", "type": "choice", "options": ["active", "completed"]}
+    ], "permissions": {"staff": "crud"}},
+    {"name": "Category", "fields": [
+      {"name": "name", "type": "text", "required": true},
+      {"name": "parent", "type": "foreignkey", "to": "Category"},
+      {"name": "alternate_parent", "type": "foreignkey", "to": "Category", "unique": true}
+    ], "permissions": {"staff": "crud"}}
+  ]
+}

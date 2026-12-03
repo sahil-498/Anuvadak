@@ -1,0 +1,272 @@
+{
+  "id": "real_estate",
+  "aliases": [
+    "real estate",
+    "property management",
+    "estate agency",
+    "property listings",
+    "property listing records"
+  ],
+  "spec": {
+    "app_name": "RealEstatePro",
+    "theme": "midnight",
+    "roles": [
+      "admin",
+      "agent",
+      "client"
+    ],
+    "entities": [
+      {
+        "name": "Property",
+        "fields": [
+          {
+            "name": "address",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "city",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "price",
+            "type": "decimal",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "property_type",
+            "type": "choice",
+            "required": true,
+            "unique": false,
+            "options": [
+              "House",
+              "Apartment",
+              "Condo",
+              "Land"
+            ]
+          },
+          {
+            "name": "listed_on",
+            "type": "date",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "agent",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Agent"
+          }
+        ],
+        "permissions": {
+          "admin": "crud",
+          "agent": "cru",
+          "client": "r"
+        }
+      },
+      {
+        "name": "Agent",
+        "fields": [
+          {
+            "name": "full_name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "email",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "phone_number",
+            "type": "text",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "license_number",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "joined_on",
+            "type": "date",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "admin": "crud",
+          "agent": "cru",
+          "client": "r"
+        }
+      },
+      {
+        "name": "Client",
+        "fields": [
+          {
+            "name": "full_name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "email",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "phone_number",
+            "type": "text",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "preferred_contact",
+            "type": "choice",
+            "required": false,
+            "unique": false,
+            "options": [
+              "Email",
+              "Phone",
+              "SMS"
+            ]
+          },
+          {
+            "name": "registered_on",
+            "type": "date",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "admin": "crud",
+          "agent": "r",
+          "client": "r"
+        },
+        "account_binding": true,
+        "account_scope": {
+          "roles": [
+            "client"
+          ],
+          "via": []
+        }
+      },
+      {
+        "name": "Viewing",
+        "fields": [
+          {
+            "name": "property",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Property"
+          },
+          {
+            "name": "client",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Client"
+          },
+          {
+            "name": "scheduled_at",
+            "type": "datetime",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": true,
+            "unique": false,
+            "options": [
+              "Scheduled",
+              "Completed",
+              "Cancelled"
+            ]
+          }
+        ],
+        "permissions": {
+          "admin": "crud",
+          "agent": "cru",
+          "client": "r"
+        },
+        "account_scope": {
+          "roles": [
+            "client"
+          ],
+          "via": [
+            "client"
+          ]
+        }
+      },
+      {
+        "name": "Contract",
+        "fields": [
+          {
+            "name": "property",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Property"
+          },
+          {
+            "name": "client",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Client"
+          },
+          {
+            "name": "agent",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Agent"
+          },
+          {
+            "name": "signed_on",
+            "type": "date",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "price",
+            "type": "decimal",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "is_active",
+            "type": "boolean",
+            "required": true,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "admin": "crud",
+          "agent": "cru",
+          "client": "r"
+        },
+        "account_scope": {
+          "roles": [
+            "client"
+          ],
+          "via": [
+            "client"
+          ]
+        }
+      }
+    ]
+  }
+}

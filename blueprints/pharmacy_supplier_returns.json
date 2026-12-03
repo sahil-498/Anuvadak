@@ -1,0 +1,139 @@
+{
+  "id": "pharmacy_supplier_returns",
+  "aliases": [
+    "pharmacy supplier return records",
+    "pharmacy medication returns to supplier",
+    "pharmacy supplier return review"
+  ],
+  "spec": {
+    "app_name": "PharmacySupplierReturns",
+    "theme": "midnight",
+    "roles": [
+      "return_preparer",
+      "return_supervisor"
+    ],
+    "entities": [
+      {
+        "name": "Medication",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "catalog_code",
+            "type": "text",
+            "required": true,
+            "unique": true
+          }
+        ],
+        "permissions": {
+          "return_preparer": "r",
+          "return_supervisor": "crud"
+        }
+      },
+      {
+        "name": "Supplier",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "reference",
+            "type": "text",
+            "required": true,
+            "unique": true
+          }
+        ],
+        "permissions": {
+          "return_preparer": "r",
+          "return_supervisor": "crud"
+        }
+      },
+      {
+        "name": "SupplierReturn",
+        "fields": [
+          {
+            "name": "medication",
+            "type": "foreignkey",
+            "required": true,
+            "to": "Medication"
+          },
+          {
+            "name": "supplier",
+            "type": "foreignkey",
+            "required": true,
+            "to": "Supplier"
+          },
+          {
+            "name": "lot_code",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "quantity",
+            "type": "integer",
+            "required": true
+          },
+          {
+            "name": "reason",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": true,
+            "options": [
+              "draft",
+              "submitted",
+              "cleared_for_return"
+            ]
+          }
+        ],
+        "permissions": {
+          "return_preparer": "cru",
+          "return_supervisor": "crud"
+        },
+        "workflow": {
+          "field": "status",
+          "initial": "draft",
+          "lock_after_start": true,
+          "transitions": [
+            {
+              "name": "submit",
+              "from_states": [
+                "draft"
+              ],
+              "to_state": "submitted",
+              "roles": [
+                "return_preparer"
+              ]
+            },
+            {
+              "name": "clear_return",
+              "from_states": [
+                "submitted"
+              ],
+              "to_state": "cleared_for_return",
+              "roles": [
+                "return_supervisor"
+              ]
+            }
+          ]
+        },
+        "rules": [
+          {
+            "kind": "range",
+            "field": "quantity",
+            "min": 1,
+            "message": "Return quantity must be at least one."
+          }
+        ]
+      }
+    ]
+  }
+}

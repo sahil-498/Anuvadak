@@ -1,0 +1,149 @@
+{
+  "id": "inventory_writeoffs",
+  "aliases": [
+    "inventory stock writeoff records",
+    "inventory stock writeoff approval",
+    "inventory damaged stock write off"
+  ],
+  "spec": {
+    "app_name": "InventoryWriteoffs",
+    "theme": "midnight",
+    "roles": [
+      "stock_clerk",
+      "inventory_controller"
+    ],
+    "entities": [
+      {
+        "name": "StockProduct",
+        "fields": [
+          {
+            "name": "sku",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "name",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "on_hand",
+            "type": "integer",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "stock_clerk": "r",
+          "inventory_controller": "crud"
+        },
+        "rules": [
+          {
+            "kind": "range",
+            "field": "on_hand",
+            "min": 0,
+            "message": "Stock cannot be negative."
+          }
+        ]
+      },
+      {
+        "name": "Writeoff",
+        "fields": [
+          {
+            "name": "reference",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "recorded_on",
+            "type": "date",
+            "required": true
+          },
+          {
+            "name": "reason",
+            "type": "longtext",
+            "required": true
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": true,
+            "options": [
+              "draft",
+              "posted"
+            ]
+          }
+        ],
+        "permissions": {
+          "stock_clerk": "cru",
+          "inventory_controller": "crud"
+        },
+        "workflow": {
+          "field": "status",
+          "initial": "draft",
+          "lock_after_start": true,
+          "transitions": [
+            {
+              "name": "post_writeoff",
+              "from_states": [
+                "draft"
+              ],
+              "to_state": "posted",
+              "roles": [
+                "inventory_controller"
+              ],
+              "effects": [
+                {
+                  "kind": "adjust_related_each",
+                  "entity": "WriteoffLine",
+                  "via": "writeoff",
+                  "target_relation": "product",
+                  "field": "on_hand",
+                  "amount_field": "quantity",
+                  "direction": "decrement",
+                  "minimum": 0,
+                  "max_items": 50
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "name": "WriteoffLine",
+        "fields": [
+          {
+            "name": "writeoff",
+            "type": "foreignkey",
+            "required": true,
+            "to": "Writeoff"
+          },
+          {
+            "name": "product",
+            "type": "foreignkey",
+            "required": true,
+            "to": "StockProduct"
+          },
+          {
+            "name": "quantity",
+            "type": "integer",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "stock_clerk": "cru",
+          "inventory_controller": "crud"
+        },
+        "rules": [
+          {
+            "kind": "range",
+            "field": "quantity",
+            "min": 1,
+            "message": "Quantity must be at least one."
+          }
+        ]
+      }
+    ]
+  }
+}

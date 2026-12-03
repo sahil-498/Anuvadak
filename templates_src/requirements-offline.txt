@@ -1,0 +1,2 @@
+# Additional source-mode local server; normal generated requirements remain unchanged.
+waitress==3.0.2

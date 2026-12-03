@@ -1,0 +1,132 @@
+{
+  "id": "admissions_document_review",
+  "aliases": [
+    "college admissions document checklist",
+    "admissions document receipt",
+    "college applicant document review"
+  ],
+  "spec": {
+    "app_name": "AdmissionsDocumentReview",
+    "theme": "midnight",
+    "roles": [
+      "document_clerk",
+      "admissions_reviewer"
+    ],
+    "entities": [
+      {
+        "name": "Applicant",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "reference",
+            "type": "text",
+            "required": true,
+            "unique": true
+          }
+        ],
+        "permissions": {
+          "document_clerk": "r",
+          "admissions_reviewer": "crud"
+        }
+      },
+      {
+        "name": "DocumentType",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "guidance",
+            "type": "longtext",
+            "required": false
+          }
+        ],
+        "permissions": {
+          "document_clerk": "r",
+          "admissions_reviewer": "crud"
+        }
+      },
+      {
+        "name": "DocumentReceipt",
+        "fields": [
+          {
+            "name": "applicant",
+            "type": "foreignkey",
+            "required": true,
+            "to": "Applicant"
+          },
+          {
+            "name": "document",
+            "type": "foreignkey",
+            "required": true,
+            "to": "DocumentType"
+          },
+          {
+            "name": "received_on",
+            "type": "date",
+            "required": true
+          },
+          {
+            "name": "reference",
+            "type": "text",
+            "required": false
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": true,
+            "options": [
+              "draft",
+              "submitted",
+              "record_checked"
+            ]
+          }
+        ],
+        "permissions": {
+          "document_clerk": "cru",
+          "admissions_reviewer": "crud"
+        },
+        "workflow": {
+          "field": "status",
+          "initial": "draft",
+          "lock_after_start": true,
+          "transitions": [
+            {
+              "name": "submit",
+              "from_states": [
+                "draft"
+              ],
+              "to_state": "submitted",
+              "roles": [
+                "document_clerk"
+              ]
+            },
+            {
+              "name": "mark_checked",
+              "from_states": [
+                "submitted"
+              ],
+              "to_state": "record_checked",
+              "roles": [
+                "admissions_reviewer"
+              ]
+            }
+          ]
+        },
+        "unique_together": [
+          [
+            "applicant",
+            "document"
+          ]
+        ]
+      }
+    ]
+  }
+}

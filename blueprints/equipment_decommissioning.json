@@ -1,0 +1,137 @@
+{
+  "id": "equipment_decommissioning",
+  "aliases": [
+    "equipment decommission review",
+    "equipment retirement requests",
+    "asset decommission register"
+  ],
+  "spec": {
+    "app_name": "EquipmentDecommissioning",
+    "theme": "midnight",
+    "roles": [
+      "equipment_custodian",
+      "asset_manager"
+    ],
+    "entities": [
+      {
+        "name": "AssetCategory",
+        "fields": [
+          {
+            "name": "category_code",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "category_name",
+            "type": "text",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "equipment_custodian": "r",
+          "asset_manager": "crud"
+        }
+      },
+      {
+        "name": "Asset",
+        "fields": [
+          {
+            "name": "category",
+            "type": "foreignkey",
+            "required": true,
+            "to": "AssetCategory"
+          },
+          {
+            "name": "asset_tag",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "name",
+            "type": "text",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "equipment_custodian": "r",
+          "asset_manager": "crud"
+        }
+      },
+      {
+        "name": "DecommissionRequest",
+        "fields": [
+          {
+            "name": "asset",
+            "type": "foreignkey",
+            "required": true,
+            "to": "Asset"
+          },
+          {
+            "name": "reference_code",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "requested_on",
+            "type": "date",
+            "required": true
+          },
+          {
+            "name": "reason",
+            "type": "longtext",
+            "required": true
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": true,
+            "options": [
+              "draft",
+              "submitted",
+              "approved"
+            ]
+          }
+        ],
+        "permissions": {
+          "equipment_custodian": "cru",
+          "asset_manager": "crud"
+        },
+        "workflow": {
+          "field": "status",
+          "initial": "draft",
+          "lock_after_start": true,
+          "transitions": [
+            {
+              "name": "submit",
+              "from_states": [
+                "draft"
+              ],
+              "to_state": "submitted",
+              "roles": [
+                "equipment_custodian"
+              ]
+            },
+            {
+              "name": "approve",
+              "from_states": [
+                "submitted"
+              ],
+              "to_state": "approved",
+              "roles": [
+                "asset_manager"
+              ]
+            }
+          ]
+        },
+        "ownership": {
+          "privileged_roles": [
+            "asset_manager"
+          ]
+        }
+      }
+    ]
+  }
+}

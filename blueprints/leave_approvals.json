@@ -1,0 +1,127 @@
+{
+  "id": "leave_approvals",
+  "aliases": [
+    "employee leave approvals",
+    "staff leave requests",
+    "time off approval process"
+  ],
+  "spec": {
+    "app_name": "LeaveApprovals",
+    "theme": "midnight",
+    "roles": [
+      "employee",
+      "manager"
+    ],
+    "entities": [
+      {
+        "name": "LeaveRequest",
+        "fields": [
+          {
+            "name": "start_date",
+            "type": "date",
+            "required": true
+          },
+          {
+            "name": "end_date",
+            "type": "date",
+            "required": true
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": true,
+            "options": [
+              "draft",
+              "submitted",
+              "approved",
+              "rejected"
+            ]
+          },
+          {
+            "name": "rejection_reason",
+            "type": "longtext"
+          }
+        ],
+        "permissions": {
+          "employee": "crud",
+          "manager": "crud"
+        },
+        "rules": [
+          {
+            "kind": "compare",
+            "field": "end_date",
+            "operator": "gte",
+            "other_field": "start_date",
+            "message": "End date must be on or after start date."
+          },
+          {
+            "kind": "required_if",
+            "field": "rejection_reason",
+            "when_field": "status",
+            "equals": "rejected",
+            "message": "Enter a reason for rejection."
+          }
+        ],
+        "ownership": {
+          "privileged_roles": [
+            "manager"
+          ]
+        },
+        "workflow": {
+          "field": "status",
+          "initial": "draft",
+          "transitions": [
+            {
+              "name": "submit",
+              "from_states": [
+                "draft"
+              ],
+              "to_state": "submitted",
+              "roles": [
+                "employee"
+              ]
+            },
+            {
+              "name": "approve",
+              "from_states": [
+                "submitted"
+              ],
+              "to_state": "approved",
+              "roles": [
+                "manager"
+              ]
+            },
+            {
+              "name": "reject",
+              "from_states": [
+                "submitted"
+              ],
+              "to_state": "rejected",
+              "roles": [
+                "manager"
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "reports": [
+      {
+        "name": "pending_requests",
+        "entity": "LeaveRequest",
+        "operation": "count",
+        "filters": [
+          {
+            "field": "status",
+            "operator": "eq",
+            "value": "submitted"
+          }
+        ],
+        "roles": [
+          "employee",
+          "manager"
+        ]
+      }
+    ]
+  }
+}

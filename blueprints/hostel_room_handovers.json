@@ -1,0 +1,112 @@
+{
+  "id": "hostel_room_handovers",
+  "aliases": [
+    "hostel room key handover",
+    "hostel key issue records",
+    "hostel key return log"
+  ],
+  "spec": {
+    "app_name": "HostelRoomHandovers",
+    "theme": "midnight",
+    "roles": [
+      "handover_clerk",
+      "hostel_supervisor"
+    ],
+    "entities": [
+      {
+        "name": "Room",
+        "fields": [
+          {
+            "name": "number",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "location",
+            "type": "text",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "handover_clerk": "r",
+          "hostel_supervisor": "crud"
+        }
+      },
+      {
+        "name": "KeySet",
+        "fields": [
+          {
+            "name": "tag",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "room",
+            "type": "foreignkey",
+            "required": true,
+            "to": "Room"
+          }
+        ],
+        "permissions": {
+          "handover_clerk": "r",
+          "hostel_supervisor": "crud"
+        }
+      },
+      {
+        "name": "KeyHandover",
+        "fields": [
+          {
+            "name": "key_set",
+            "type": "foreignkey",
+            "required": true,
+            "to": "KeySet"
+          },
+          {
+            "name": "recipient",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "issued_on",
+            "type": "date",
+            "required": true
+          },
+          {
+            "name": "returned_on",
+            "type": "date",
+            "required": false
+          },
+          {
+            "name": "condition",
+            "type": "choice",
+            "required": true,
+            "options": [
+              "intact",
+              "damage_recorded"
+            ]
+          },
+          {
+            "name": "notes",
+            "type": "text",
+            "required": false
+          }
+        ],
+        "permissions": {
+          "handover_clerk": "cr",
+          "hostel_supervisor": "crud"
+        },
+        "rules": [
+          {
+            "kind": "compare",
+            "field": "returned_on",
+            "other_field": "issued_on",
+            "operator": "gte",
+            "message": "Return date must not precede issue."
+          }
+        ]
+      }
+    ]
+  }
+}

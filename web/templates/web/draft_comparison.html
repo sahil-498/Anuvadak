@@ -1,0 +1,16 @@
+{% extends "web/base.html" %}
+{% block title %}Compare designs — Anuvadak{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Compare saved designs</h1>
+  <p>Current saved revision {{ draft.revision }}{% if baseline %} compared with built revision {{ baseline.draft_revision }}{% endif %}.</p>
+  {% if changes is None %}
+    <p>A comparison is unavailable until a previous build has a saved design and the current design is valid.</p>
+  {% elif changes %}
+    <ul>{% for change in changes %}<li>{{ change }}</li>{% endfor %}</ul>
+  {% else %}
+    <p>These designs have the same recorded settings.</p>
+  {% endif %}
+  <p><a href="{% url 'draft_review' draft.pk %}">Back to specification review</a></p>
+</section>
+{% endblock %}

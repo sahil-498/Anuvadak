@@ -1,0 +1,232 @@
+{
+  "id": "hotel",
+  "aliases": [
+    "hotel management",
+    "room booking",
+    "guest management",
+    "hospitality system"
+  ],
+  "spec": {
+    "app_name": "HotelManager",
+    "theme": "midnight",
+    "roles": [
+      "receptionist",
+      "housekeeping",
+      "manager"
+    ],
+    "entities": [
+      {
+        "name": "Guest",
+        "fields": [
+          {
+            "name": "first_name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "last_name",
+            "type": "text",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "email",
+            "type": "text",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "phone_number",
+            "type": "text",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": false,
+            "unique": false,
+            "options": [
+              "prospect",
+              "checked_in",
+              "checked_out"
+            ]
+          }
+        ],
+        "permissions": {
+          "receptionist": "crud",
+          "housekeeping": "r",
+          "manager": "r"
+        }
+      },
+      {
+        "name": "Room",
+        "fields": [
+          {
+            "name": "room_number",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "floor",
+            "type": "integer",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "room_type",
+            "type": "choice",
+            "required": false,
+            "unique": false,
+            "options": [
+              "single",
+              "double",
+              "suite"
+            ]
+          },
+          {
+            "name": "price_per_night",
+            "type": "decimal",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "is_available",
+            "type": "boolean",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "receptionist": "crud",
+          "housekeeping": "r",
+          "manager": "r"
+        }
+      },
+      {
+        "name": "Reservation",
+        "fields": [
+          {
+            "name": "guest",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Guest"
+          },
+          {
+            "name": "room",
+            "type": "foreignkey",
+            "required": false,
+            "unique": false,
+            "to": "Room"
+          },
+          {
+            "name": "check_in_date",
+            "type": "date",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "check_out_date",
+            "type": "date",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": false,
+            "unique": false,
+            "options": [
+              "pending",
+              "confirmed",
+              "cancelled"
+            ]
+          }
+        ],
+        "permissions": {
+          "receptionist": "crud",
+          "housekeeping": "r",
+          "manager": "r"
+        }
+      },
+      {
+        "name": "Service",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "description",
+            "type": "longtext",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "price",
+            "type": "decimal",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "category",
+            "type": "choice",
+            "required": false,
+            "unique": false,
+            "options": [
+              "room_service",
+              "spa",
+              "laundry"
+            ]
+          }
+        ],
+        "permissions": {
+          "receptionist": "crud",
+          "housekeeping": "r",
+          "manager": "r"
+        }
+      },
+      {
+        "name": "ServiceRecord",
+        "fields": [
+          {
+            "name": "reservation",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Reservation"
+          },
+          {
+            "name": "service",
+            "type": "foreignkey",
+            "required": false,
+            "unique": false,
+            "to": "Service"
+          },
+          {
+            "name": "quantity",
+            "type": "integer",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "total_price",
+            "type": "decimal",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "receptionist": "crud",
+          "housekeeping": "r",
+          "manager": "r"
+        }
+      }
+    ]
+  }
+}

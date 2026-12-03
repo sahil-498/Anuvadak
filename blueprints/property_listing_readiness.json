@@ -1,0 +1,150 @@
+{
+  "id": "property_listing_readiness",
+  "aliases": [
+    "property listing readiness review",
+    "real estate listing checklist",
+    "property listing evidence checks"
+  ],
+  "spec": {
+    "app_name": "PropertyListingReadiness",
+    "theme": "midnight",
+    "roles": [
+      "listing_assistant",
+      "listing_manager"
+    ],
+    "entities": [
+      {
+        "name": "ListingChannel",
+        "fields": [
+          {
+            "name": "channel_code",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "publishing_notes",
+            "type": "text",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "listing_assistant": "r",
+          "listing_manager": "crud"
+        }
+      },
+      {
+        "name": "ListingCandidate",
+        "fields": [
+          {
+            "name": "candidate_code",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "location_label",
+            "type": "text",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "listing_assistant": "r",
+          "listing_manager": "crud"
+        }
+      },
+      {
+        "name": "ReadinessReview",
+        "fields": [
+          {
+            "name": "channel",
+            "type": "foreignkey",
+            "required": true,
+            "to": "ListingChannel"
+          },
+          {
+            "name": "property",
+            "type": "foreignkey",
+            "required": true,
+            "to": "ListingCandidate"
+          },
+          {
+            "name": "check_reference",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "evidence_status",
+            "type": "choice",
+            "required": true,
+            "options": [
+              "incomplete",
+              "complete"
+            ]
+          },
+          {
+            "name": "evidence_note",
+            "type": "longtext",
+            "required": false
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": true,
+            "options": [
+              "draft",
+              "submitted",
+              "reviewed"
+            ]
+          }
+        ],
+        "permissions": {
+          "listing_assistant": "cru",
+          "listing_manager": "crud"
+        },
+        "ownership": {
+          "privileged_roles": [
+            "listing_manager"
+          ]
+        },
+        "workflow": {
+          "field": "status",
+          "initial": "draft",
+          "lock_after_start": true,
+          "transitions": [
+            {
+              "name": "submit",
+              "from_states": [
+                "draft"
+              ],
+              "to_state": "submitted",
+              "roles": [
+                "listing_assistant"
+              ]
+            },
+            {
+              "name": "review",
+              "from_states": [
+                "submitted"
+              ],
+              "to_state": "reviewed",
+              "roles": [
+                "listing_manager"
+              ]
+            }
+          ]
+        },
+        "rules": [
+          {
+            "kind": "required_if",
+            "field": "evidence_note",
+            "when_field": "evidence_status",
+            "equals": "complete",
+            "message": "Summarize the evidence when marked complete."
+          }
+        ]
+      }
+    ]
+  }
+}

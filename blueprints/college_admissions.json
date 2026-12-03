@@ -1,0 +1,237 @@
+{
+  "id": "college_admissions",
+  "aliases": [
+    "college admissions",
+    "student admission",
+    "enrollment system",
+    "application tracker"
+  ],
+  "spec": {
+    "app_name": "CollegeAdmissions",
+    "theme": "midnight",
+    "roles": [
+      "admissions_officer",
+      "applicant",
+      "reviewer"
+    ],
+    "entities": [
+      {
+        "name": "Applicant",
+        "fields": [
+          {
+            "name": "first_name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "last_name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "email",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "date_of_birth",
+            "type": "date",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "gpa",
+            "type": "decimal",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "sat_score",
+            "type": "integer",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "applied_on",
+            "type": "date",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "admissions_officer": "crud",
+          "applicant": "r",
+          "reviewer": "r"
+        },
+        "account_binding": true,
+        "account_scope": {
+          "roles": [
+            "applicant"
+          ],
+          "via": []
+        }
+      },
+      {
+        "name": "Program",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "degree_type",
+            "type": "choice",
+            "required": true,
+            "unique": false,
+            "options": [
+              "Associate",
+              "Bachelor",
+              "Master",
+              "Doctorate"
+            ]
+          },
+          {
+            "name": "department",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "required_gpa",
+            "type": "decimal",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "admissions_officer": "crud",
+          "applicant": "r",
+          "reviewer": "r"
+        }
+      },
+      {
+        "name": "Application",
+        "fields": [
+          {
+            "name": "applicant",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Applicant"
+          },
+          {
+            "name": "program",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Program"
+          },
+          {
+            "name": "submission_date",
+            "type": "date",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": true,
+            "unique": false,
+            "options": [
+              "Pending",
+              "Under Review",
+              "Accepted",
+              "Rejected"
+            ]
+          },
+          {
+            "name": "personal_statement",
+            "type": "longtext",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "admissions_officer": "crud",
+          "applicant": "r",
+          "reviewer": "r"
+        },
+        "account_scope": {
+          "roles": [
+            "applicant"
+          ],
+          "via": [
+            "applicant"
+          ]
+        }
+      },
+      {
+        "name": "Reviewer",
+        "fields": [
+          {
+            "name": "first_name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "last_name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "email",
+            "type": "text",
+            "required": true,
+            "unique": true
+          }
+        ],
+        "permissions": {
+          "admissions_officer": "crud",
+          "reviewer": "cru"
+        }
+      },
+      {
+        "name": "Review",
+        "fields": [
+          {
+            "name": "application",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Application"
+          },
+          {
+            "name": "reviewer",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Reviewer"
+          },
+          {
+            "name": "comments",
+            "type": "longtext",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "rating",
+            "type": "integer",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "admissions_officer": "crud",
+          "reviewer": "cru"
+        }
+      }
+    ]
+  }
+}

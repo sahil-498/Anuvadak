@@ -1,0 +1,136 @@
+{
+  "id": "courier_delivery_exceptions",
+  "aliases": [
+    "courier delivery exception review",
+    "courier failed delivery incident",
+    "courier parcel exception records"
+  ],
+  "spec": {
+    "app_name": "CourierDeliveryExceptions",
+    "theme": "midnight",
+    "roles": [
+      "delivery_coordinator",
+      "operations_manager"
+    ],
+    "entities": [
+      {
+        "name": "Consignment",
+        "fields": [
+          {
+            "name": "tracking_number",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "service_zone",
+            "type": "text",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "delivery_coordinator": "r",
+          "operations_manager": "crud"
+        }
+      },
+      {
+        "name": "ExceptionCategory",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "description",
+            "type": "text",
+            "required": false
+          }
+        ],
+        "permissions": {
+          "delivery_coordinator": "r",
+          "operations_manager": "crud"
+        }
+      },
+      {
+        "name": "DeliveryException",
+        "fields": [
+          {
+            "name": "consignment",
+            "type": "foreignkey",
+            "required": true,
+            "to": "Consignment"
+          },
+          {
+            "name": "category",
+            "type": "foreignkey",
+            "required": true,
+            "to": "ExceptionCategory"
+          },
+          {
+            "name": "recorded_on",
+            "type": "date",
+            "required": true
+          },
+          {
+            "name": "description",
+            "type": "longtext",
+            "required": true
+          },
+          {
+            "name": "resolution_note",
+            "type": "longtext",
+            "required": true
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": true,
+            "options": [
+              "draft",
+              "submitted",
+              "reviewed"
+            ]
+          }
+        ],
+        "permissions": {
+          "delivery_coordinator": "cru",
+          "operations_manager": "crud"
+        },
+        "workflow": {
+          "field": "status",
+          "initial": "draft",
+          "lock_after_start": true,
+          "transitions": [
+            {
+              "name": "submit",
+              "from_states": [
+                "draft"
+              ],
+              "to_state": "submitted",
+              "roles": [
+                "delivery_coordinator"
+              ]
+            },
+            {
+              "name": "review",
+              "from_states": [
+                "submitted"
+              ],
+              "to_state": "reviewed",
+              "roles": [
+                "operations_manager"
+              ]
+            }
+          ]
+        },
+        "ownership": {
+          "privileged_roles": [
+            "operations_manager"
+          ]
+        }
+      }
+    ]
+  }
+}

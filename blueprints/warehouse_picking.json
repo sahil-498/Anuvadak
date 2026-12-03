@@ -1,0 +1,32 @@
+{
+  "id": "warehouse_picking",
+  "aliases": ["warehouse order picking", "warehouse picking records", "warehouse pick list", "warehouse pick orders"],
+  "spec": {
+    "app_name": "WarehousePicking",
+    "theme": "midnight",
+    "roles": ["picker", "warehouse_supervisor"],
+    "entities": [
+      {"name": "StockItem", "fields": [
+        {"name": "sku", "type": "text", "required": true, "unique": true},
+        {"name": "name", "type": "text", "required": true},
+        {"name": "location", "type": "text", "required": true}
+      ], "permissions": {"picker": "r", "warehouse_supervisor": "crud"}},
+      {"name": "PickOrder", "fields": [
+        {"name": "reference", "type": "text", "required": true, "unique": true},
+        {"name": "destination", "type": "text", "required": true}
+      ], "permissions": {"picker": "r", "warehouse_supervisor": "crud"}},
+      {"name": "PickLine", "fields": [
+        {"name": "order", "type": "foreignkey", "to": "PickOrder", "required": true},
+        {"name": "item", "type": "foreignkey", "to": "StockItem", "required": true},
+        {"name": "quantity", "type": "integer", "required": true},
+        {"name": "status", "type": "choice", "required": true, "options": ["pending", "picked"]}
+      ], "permissions": {"picker": "cru", "warehouse_supervisor": "crud"},
+        "rules": [{"kind": "range", "field": "quantity", "min": 1, "message": "Quantity must be at least one."}],
+        "unique_together": [["order", "item"]],
+        "workflow": {"field": "status", "initial": "pending", "lock_after_start": true, "transitions": [
+          {"name": "mark_picked", "from_states": ["pending"], "to_state": "picked", "roles": ["picker", "warehouse_supervisor"]}
+        ]}
+      }
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+Your Anuvadak account is confirmed
+
+Your Anuvadak account is verified and ready to use.
+{% if login_url %}
+Sign in to Anuvadak: {{ login_url }}
+{% else %}
+Return to Anuvadak to sign in.
+{% endif %}

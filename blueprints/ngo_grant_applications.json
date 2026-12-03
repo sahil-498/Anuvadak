@@ -1,0 +1,160 @@
+{
+  "id": "ngo_grant_applications",
+  "aliases": [
+    "ngo grant application review",
+    "ngo grant proposal approval",
+    "ngo funding application"
+  ],
+  "spec": {
+    "app_name": "NgoGrantApplications",
+    "theme": "midnight",
+    "roles": [
+      "grant_writer",
+      "grants_manager"
+    ],
+    "entities": [
+      {
+        "name": "Funder",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "contact",
+            "type": "text",
+            "required": false
+          }
+        ],
+        "permissions": {
+          "grant_writer": "r",
+          "grants_manager": "crud"
+        }
+      },
+      {
+        "name": "Program",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "description",
+            "type": "longtext",
+            "required": false
+          }
+        ],
+        "permissions": {
+          "grant_writer": "r",
+          "grants_manager": "crud"
+        }
+      },
+      {
+        "name": "GrantApplication",
+        "fields": [
+          {
+            "name": "funder",
+            "type": "foreignkey",
+            "to": "Funder",
+            "required": true
+          },
+          {
+            "name": "program",
+            "type": "foreignkey",
+            "to": "Program",
+            "required": true
+          },
+          {
+            "name": "amount",
+            "type": "decimal",
+            "required": true
+          },
+          {
+            "name": "currency",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "deadline",
+            "type": "date",
+            "required": true
+          },
+          {
+            "name": "purpose",
+            "type": "longtext",
+            "required": true
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": true,
+            "options": [
+              "draft",
+              "submitted",
+              "approved_for_submission",
+              "declined_internally"
+            ]
+          }
+        ],
+        "permissions": {
+          "grant_writer": "crud",
+          "grants_manager": "crud"
+        },
+        "rules": [
+          {
+            "kind": "range",
+            "field": "amount",
+            "min": 0.01,
+            "message": "Amount must be at least 0.01."
+          }
+        ],
+        "ownership": {
+          "privileged_roles": [
+            "grants_manager"
+          ]
+        },
+        "workflow": {
+          "field": "status",
+          "initial": "draft",
+          "lock_after_start": true,
+          "transitions": [
+            {
+              "name": "submit",
+              "from_states": [
+                "draft"
+              ],
+              "to_state": "submitted",
+              "roles": [
+                "grant_writer"
+              ]
+            },
+            {
+              "name": "approve_submission",
+              "from_states": [
+                "submitted"
+              ],
+              "to_state": "approved_for_submission",
+              "roles": [
+                "grants_manager"
+              ]
+            },
+            {
+              "name": "decline",
+              "from_states": [
+                "submitted"
+              ],
+              "to_state": "declined_internally",
+              "roles": [
+                "grants_manager"
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

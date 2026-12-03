@@ -1,0 +1,118 @@
+{
+  "id": "fleet_mileage",
+  "aliases": [
+    "vehicle fleet mileage log",
+    "rental fleet odometer records",
+    "car rental mileage entries"
+  ],
+  "spec": {
+    "app_name": "FleetMileage",
+    "theme": "midnight",
+    "roles": [
+      "fleet_clerk",
+      "fleet_manager"
+    ],
+    "entities": [
+      {
+        "name": "Vehicle",
+        "fields": [
+          {
+            "name": "registration",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "description",
+            "type": "text",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "fleet_clerk": "r",
+          "fleet_manager": "crud"
+        }
+      },
+      {
+        "name": "TripPurpose",
+        "fields": [
+          {
+            "name": "title",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "description",
+            "type": "text",
+            "required": false
+          }
+        ],
+        "permissions": {
+          "fleet_clerk": "r",
+          "fleet_manager": "crud"
+        }
+      },
+      {
+        "name": "MileageEntry",
+        "fields": [
+          {
+            "name": "vehicle",
+            "type": "foreignkey",
+            "required": true,
+            "to": "Vehicle"
+          },
+          {
+            "name": "purpose",
+            "type": "foreignkey",
+            "required": true,
+            "to": "TripPurpose"
+          },
+          {
+            "name": "logged_on",
+            "type": "date",
+            "required": true
+          },
+          {
+            "name": "opening_km",
+            "type": "integer",
+            "required": true
+          },
+          {
+            "name": "closing_km",
+            "type": "integer",
+            "required": true
+          },
+          {
+            "name": "entry_type",
+            "type": "choice",
+            "required": true,
+            "options": [
+              "business",
+              "operational"
+            ]
+          }
+        ],
+        "permissions": {
+          "fleet_clerk": "cr",
+          "fleet_manager": "crud"
+        },
+        "rules": [
+          {
+            "kind": "range",
+            "field": "opening_km",
+            "min": 0,
+            "message": "Opening mileage cannot be negative."
+          },
+          {
+            "kind": "compare",
+            "field": "closing_km",
+            "other_field": "opening_km",
+            "operator": "gte",
+            "message": "Closing mileage must not be less than opening mileage."
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "id": "parking_appeals",
+  "aliases": ["parking violation appeal review", "parking appeal decisions", "parking citation appeal records"],
+  "spec": {
+    "app_name": "ParkingAppeals", "theme": "midnight", "roles": ["appeals_clerk", "appeals_manager"],
+    "entities": [
+      {"name": "Vehicle", "fields": [
+        {"name": "registration", "type": "text", "required": true, "unique": true},
+        {"name": "description", "type": "text", "required": false}
+      ], "permissions": {"appeals_clerk": "r", "appeals_manager": "crud"}},
+      {"name": "Violation", "fields": [
+        {"name": "reference", "type": "text", "required": true, "unique": true},
+        {"name": "vehicle", "type": "foreignkey", "to": "Vehicle", "required": true},
+        {"name": "issued_on", "type": "date", "required": true},
+        {"name": "reason", "type": "text", "required": true}
+      ], "permissions": {"appeals_clerk": "r", "appeals_manager": "crud"}},
+      {"name": "Appeal", "fields": [
+        {"name": "violation", "type": "foreignkey", "to": "Violation", "required": true, "unique": true},
+        {"name": "received_on", "type": "date", "required": true},
+        {"name": "grounds", "type": "longtext", "required": true},
+        {"name": "status", "type": "choice", "required": true, "options": ["draft", "submitted", "accepted", "rejected"]}
+      ], "permissions": {"appeals_clerk": "cru", "appeals_manager": "crud"},
+        "workflow": {"field": "status", "initial": "draft", "lock_after_start": true, "transitions": [
+          {"name": "submit", "from_states": ["draft"], "to_state": "submitted", "roles": ["appeals_clerk"]},
+          {"name": "accept", "from_states": ["submitted"], "to_state": "accepted", "roles": ["appeals_manager"]},
+          {"name": "reject", "from_states": ["submitted"], "to_state": "rejected", "roles": ["appeals_manager"]}
+        ]}
+      }
+    ]
+  }
+}

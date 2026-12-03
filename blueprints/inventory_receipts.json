@@ -1,0 +1,37 @@
+{
+  "id": "inventory_receipts",
+  "aliases": ["inventory goods receipt", "inventory receipt and stock update", "receive supplier goods into inventory"],
+  "spec": {
+    "app_name": "InventoryReceipts", "theme": "midnight", "roles": ["receiving_clerk", "inventory_manager"],
+    "entities": [
+      {"name": "Supplier", "fields": [
+        {"name": "name", "type": "text", "required": true, "unique": true},
+        {"name": "contact", "type": "text", "required": false}
+      ], "permissions": {"receiving_clerk": "r", "inventory_manager": "crud"}},
+      {"name": "Product", "fields": [
+        {"name": "sku", "type": "text", "required": true, "unique": true},
+        {"name": "name", "type": "text", "required": true},
+        {"name": "on_hand", "type": "integer", "required": true}
+      ], "permissions": {"receiving_clerk": "r", "inventory_manager": "crud"},
+        "rules": [{"kind": "range", "field": "on_hand", "min": 0, "message": "Stock cannot be negative."}]},
+      {"name": "Receipt", "fields": [
+        {"name": "reference", "type": "text", "required": true, "unique": true},
+        {"name": "supplier", "type": "foreignkey", "to": "Supplier", "required": true},
+        {"name": "status", "type": "choice", "required": true, "options": ["draft", "received"]}
+      ], "permissions": {"receiving_clerk": "crud", "inventory_manager": "crud"},
+        "workflow": {"field": "status", "initial": "draft", "lock_after_start": true, "transitions": [
+          {"name": "receive", "from_states": ["draft"], "to_state": "received", "roles": ["inventory_manager"],
+            "effects": [{"kind": "adjust_related_each", "entity": "ReceiptLine", "via": "receipt",
+              "target_relation": "product", "field": "on_hand", "amount_field": "quantity",
+              "direction": "increment", "minimum": 0, "max_items": 100}]}
+        ]}
+      },
+      {"name": "ReceiptLine", "fields": [
+        {"name": "receipt", "type": "foreignkey", "to": "Receipt", "required": true},
+        {"name": "product", "type": "foreignkey", "to": "Product", "required": true},
+        {"name": "quantity", "type": "integer", "required": true}
+      ], "permissions": {"receiving_clerk": "crud", "inventory_manager": "crud"},
+        "rules": [{"kind": "range", "field": "quantity", "min": 1, "message": "Quantity must be at least one."}]}
+    ]
+  }
+}

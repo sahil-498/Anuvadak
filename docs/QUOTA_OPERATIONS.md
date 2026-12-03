@@ -1,0 +1,7 @@
+# Account quota operations
+
+`APPFORGE_DAILY_LIMIT` controls the account's daily slots; `APPFORGE_IP_DAILY_LIMIT` independently controls the existing rolling IP safeguard. Both default to five. The account date uses Django's configured time zone.
+
+Each `web_quotareservation` row identifies its owner, draft, quota date, and numbered slot. A preparing draft holds a slot while the provider runs. A successful preparation keeps it for that draft, including builds on later days and failed build retries. Failed preparations release their row. Legacy drafts receive a slot on their first build. Background jobs record queued, running, succeeded, failed and interrupted work; draft and generation records remain authoritative for review and downloads.
+
+If a worker terminates during preparation or building, the draft can remain in `preparing` or `building`. Enqueueing a new preparation or build and its reservation occurs in a short transaction. An interrupted preparation keeps its reservation while its outcome is uncertain. A prolonged database failure can also prevent a failed preparation's reservation from being released; the failure is logged. Reservations are never released solely because of age. An administrator should inspect the draft, any reservation, and generation records and confirm that no worker is still operating before deciding on manual intervention. There is no automatic recovery or expiry. See [background worker operations](BACKGROUND_WORKERS.md) for verified interruption and explicitly authorized retry.

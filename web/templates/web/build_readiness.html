@@ -1,0 +1,22 @@
+{% extends "web/base.html" %}
+{% block title %}Build readiness — Anuvadak{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Build readiness</h1>
+  {% if readiness.worker == 'unknown' %}
+    <p>Readiness could not be checked. Refresh or ask the operator to check the portal.</p>
+  {% elif readiness.worker == 'stale' %}
+    <p>The worker has not reported recently. Ask the operator to start or check it.</p>
+  {% elif readiness.status != 'ready' %}
+    <p>The worker checked in recently. Ask the operator to check build storage before submitting a build.</p>
+  {% else %}
+    <p>The worker checked in recently and the portal can write to build storage.</p>
+  {% endif %}
+  {% if provider_configured %}
+    <p>The portal has provider configuration. This check does not contact the provider or verify the worker's credentials.</p>
+  {% else %}
+    <p>The portal has no provider configuration. Some requests can use local blueprints. Ask the operator to check the worker's provider configuration if preparation needs a provider.</p>
+  {% endif %}
+  <p><a href="{% url 'home' %}">Back to workbench</a></p>
+</section>
+{% endblock %}

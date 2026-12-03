@@ -1,0 +1,152 @@
+{
+  "id": "equipment_maintenance",
+  "aliases": [
+    "equipment maintenance",
+    "maintenance work orders",
+    "asset repair tracking",
+    "broken asset tracking",
+    "equipment service management"
+  ],
+  "spec": {
+    "app_name": "EquipmentMaintenance",
+    "theme": "midnight",
+    "roles": [
+      "manager",
+      "technician",
+      "viewer"
+    ],
+    "entities": [
+      {
+        "name": "Equipment",
+        "fields": [
+          {
+            "name": "asset_tag",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "location",
+            "type": "text",
+            "required": true,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "manager": "crud",
+          "technician": "ru",
+          "viewer": "r"
+        }
+      },
+      {
+        "name": "MaintenanceCategory",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "description",
+            "type": "longtext",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "manager": "crud",
+          "technician": "ru",
+          "viewer": "r"
+        }
+      },
+      {
+        "name": "WorkOrder",
+        "fields": [
+          {
+            "name": "reference",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "equipment",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Equipment"
+          },
+          {
+            "name": "category",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "MaintenanceCategory"
+          },
+          {
+            "name": "description",
+            "type": "longtext",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": true,
+            "unique": false,
+            "options": [
+              "Open",
+              "In Progress",
+              "Completed"
+            ]
+          },
+          {
+            "name": "requested_on",
+            "type": "date",
+            "required": true,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "manager": "crud",
+          "technician": "ru",
+          "viewer": "r"
+        },
+        "workflow": {
+          "field": "status",
+          "initial": "Open",
+          "transitions": [
+            {
+              "name": "start",
+              "from_states": [
+                "Open"
+              ],
+              "to_state": "In Progress",
+              "roles": [
+                "manager",
+                "technician"
+              ]
+            },
+            {
+              "name": "complete",
+              "from_states": [
+                "In Progress"
+              ],
+              "to_state": "Completed",
+              "roles": [
+                "manager",
+                "technician"
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

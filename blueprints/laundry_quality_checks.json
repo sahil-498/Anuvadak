@@ -1,0 +1,158 @@
+{
+  "id": "laundry_quality_checks",
+  "aliases": [
+    "laundry batch quality checks",
+    "laundry rework inspection",
+    "laundry inspection findings"
+  ],
+  "spec": {
+    "app_name": "LaundryQualityChecks",
+    "theme": "midnight",
+    "roles": [
+      "laundry_inspector",
+      "quality_manager"
+    ],
+    "entities": [
+      {
+        "name": "WashProgram",
+        "fields": [
+          {
+            "name": "program_code",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "description",
+            "type": "text",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "laundry_inspector": "r",
+          "quality_manager": "crud"
+        }
+      },
+      {
+        "name": "WashBatch",
+        "fields": [
+          {
+            "name": "program",
+            "type": "foreignkey",
+            "required": true,
+            "to": "WashProgram"
+          },
+          {
+            "name": "batch_code",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "washed_on",
+            "type": "date",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "laundry_inspector": "r",
+          "quality_manager": "crud"
+        }
+      },
+      {
+        "name": "QualityCheck",
+        "fields": [
+          {
+            "name": "batch",
+            "type": "foreignkey",
+            "required": true,
+            "to": "WashBatch"
+          },
+          {
+            "name": "inspection_code",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "checked_items",
+            "type": "integer",
+            "required": true
+          },
+          {
+            "name": "rework_items",
+            "type": "integer",
+            "required": true
+          },
+          {
+            "name": "notes",
+            "type": "longtext",
+            "required": false
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": true,
+            "options": [
+              "draft",
+              "submitted",
+              "reviewed"
+            ]
+          }
+        ],
+        "permissions": {
+          "laundry_inspector": "cru",
+          "quality_manager": "crud"
+        },
+        "workflow": {
+          "field": "status",
+          "initial": "draft",
+          "lock_after_start": true,
+          "transitions": [
+            {
+              "name": "submit",
+              "from_states": [
+                "draft"
+              ],
+              "to_state": "submitted",
+              "roles": [
+                "laundry_inspector"
+              ]
+            },
+            {
+              "name": "review",
+              "from_states": [
+                "submitted"
+              ],
+              "to_state": "reviewed",
+              "roles": [
+                "quality_manager"
+              ]
+            }
+          ]
+        },
+        "rules": [
+          {
+            "kind": "range",
+            "field": "checked_items",
+            "min": 1,
+            "message": "Inspect at least one item."
+          },
+          {
+            "kind": "range",
+            "field": "rework_items",
+            "min": 0,
+            "message": "The rework count cannot be negative."
+          },
+          {
+            "kind": "compare",
+            "field": "rework_items",
+            "other_field": "checked_items",
+            "operator": "lte",
+            "message": "Rework items cannot exceed checked items."
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "id": "admissions_interviews",
+  "aliases": [
+    "college admissions interview records",
+    "college applicant interview notes",
+    "admissions interview schedule"
+  ],
+  "spec": {
+    "app_name": "AdmissionsInterviews",
+    "theme": "midnight",
+    "roles": [
+      "interview_clerk",
+      "interview_manager"
+    ],
+    "entities": [
+      {
+        "name": "Applicant",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "reference",
+            "type": "text",
+            "required": true,
+            "unique": true
+          }
+        ],
+        "permissions": {
+          "interview_clerk": "r",
+          "interview_manager": "crud"
+        }
+      },
+      {
+        "name": "InterviewPanel",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "program",
+            "type": "text",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "interview_clerk": "r",
+          "interview_manager": "crud"
+        }
+      },
+      {
+        "name": "Interview",
+        "fields": [
+          {
+            "name": "applicant",
+            "type": "foreignkey",
+            "required": true,
+            "to": "Applicant"
+          },
+          {
+            "name": "panel",
+            "type": "foreignkey",
+            "required": true,
+            "to": "InterviewPanel"
+          },
+          {
+            "name": "starts_at",
+            "type": "datetime",
+            "required": true
+          },
+          {
+            "name": "ends_at",
+            "type": "datetime",
+            "required": true
+          },
+          {
+            "name": "attendance",
+            "type": "choice",
+            "required": true,
+            "options": [
+              "scheduled",
+              "attended",
+              "missed"
+            ]
+          },
+          {
+            "name": "notes",
+            "type": "longtext",
+            "required": false
+          }
+        ],
+        "permissions": {
+          "interview_clerk": "cr",
+          "interview_manager": "crud"
+        },
+        "rules": [
+          {
+            "kind": "compare",
+            "field": "ends_at",
+            "other_field": "starts_at",
+            "operator": "gt",
+            "message": "Interview end must be after its start."
+          }
+        ],
+        "unique_together": [
+          [
+            "applicant",
+            "starts_at"
+          ]
+        ]
+      }
+    ]
+  }
+}

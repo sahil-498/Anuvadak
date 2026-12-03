@@ -1,0 +1,227 @@
+{
+  "id": "school",
+  "aliases": [
+    "school management",
+    "student records",
+    "course enrollment records",
+    "classroom records"
+  ],
+  "spec": {
+    "app_name": "SchoolManager",
+    "theme": "midnight",
+    "roles": [
+      "admin",
+      "teacher",
+      "student"
+    ],
+    "entities": [
+      {
+        "name": "Student",
+        "fields": [
+          {
+            "name": "full_name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "email",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "grade_level",
+            "type": "choice",
+            "required": true,
+            "unique": false,
+            "options": [
+              "Kindergarten",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7"
+            ]
+          },
+          {
+            "name": "enrollment_date",
+            "type": "date",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "admin": "crud",
+          "teacher": "r",
+          "student": "r"
+        },
+        "account_scope": {"roles": ["student"], "via": []},
+        "account_binding": true
+      },
+      {
+        "name": "Teacher",
+        "fields": [
+          {
+            "name": "full_name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "email",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "subject",
+            "type": "choice",
+            "required": true,
+            "unique": false,
+            "options": [
+              "Math",
+              "Science",
+              "English",
+              "History",
+              "Art",
+              "Physical Education",
+              "Computer Science"
+            ]
+          },
+          {
+            "name": "hire_date",
+            "type": "date",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "admin": "crud",
+          "teacher": "crud",
+          "student": "r"
+        }
+      },
+      {
+        "name": "Course",
+        "fields": [
+          {
+            "name": "title",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "code",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "course_type",
+            "type": "choice",
+            "required": true,
+            "unique": false,
+            "options": [
+              "Core",
+              "Elective",
+              "Advanced Placement",
+              "Honors"
+            ]
+          },
+          {
+            "name": "teacher",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Teacher"
+          },
+          {
+            "name": "credits",
+            "type": "integer",
+            "required": true,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "admin": "crud",
+          "teacher": "cru",
+          "student": "r"
+        }
+      },
+      {
+        "name": "Enrollment",
+        "fields": [
+          {
+            "name": "student",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Student"
+          },
+          {
+            "name": "course",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Course"
+          },
+          {
+            "name": "enrollment_date",
+            "type": "date",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": true,
+            "unique": false,
+            "options": [
+              "Enrolled",
+              "Completed",
+              "Dropped"
+            ]
+          }
+        ],
+        "permissions": {
+          "admin": "crud",
+          "teacher": "r",
+          "student": "r"
+        },
+        "account_scope": {"roles": ["student"], "via": ["student"]}
+      },
+      {
+        "name": "Classroom",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "capacity",
+            "type": "integer",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "teacher",
+            "type": "foreignkey",
+            "required": false,
+            "unique": false,
+            "to": "Teacher"
+          }
+        ],
+        "permissions": {
+          "admin": "crud",
+          "teacher": "r",
+          "student": "r"
+        }
+      }
+    ]
+  }
+}

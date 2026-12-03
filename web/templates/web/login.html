@@ -1,0 +1,19 @@
+{% extends "web/base.html" %}
+{% load static socialaccount %}
+{% block title %}Log in — Anuvadak{% endblock %}
+{% block content %}
+<div id="portal-react-account"></div>
+<section class="card auth-card">
+  <img class="auth-logo" src="{% static 'web/images/anuvadak-full.png' %}" alt="" width="690" height="480">
+  <h1 class="card-title">Log in to Anuvadak</h1>
+  <p class="text-muted">Log in to generate applications and download your files.</p>
+  <form method="post" class="auth-form" data-auth-pending="Signing in…" novalidate>
+    {% csrf_token %}
+    {{ form.as_p }}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button type="submit" class="btn btn-primary auth-submit" style="margin-top:0.5rem;"><span class="auth-submit-label">Log in</span><span class="auth-submit-pending" aria-hidden="true"><img src="{% static 'web/images/anuvadak-symbol.png' %}" alt="">Signing in…</span></button>
+  </form>
+  {% include 'web/_google_signin.html' %}
+  <p class="auth-footer-link">Don't have an account? <a class="nav-link" style="display:inline; padding:0; text-decoration:underline;" href="{% url 'signup' %}?next={{ next|urlencode }}">Create an account</a></p>
+</section>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+{% block content %}
+<div id="content-main">
+  <p>Manage accounts and records available to you.</p>
+  {% for app in app_list %}
+    {% if app.app_label == "auth" %}
+    <div class="module"><table><caption>Accounts and access</caption>
+      {% for model in app.models %}<tr><th scope="row">{% if model.admin_url %}<a href="{{ model.admin_url }}">{{ model.name }}</a>{% else %}{{ model.name }}{% endif %}</th><td>{% if model.add_url %}<a href="{{ model.add_url }}">Add</a>{% endif %}</td></tr>{% endfor %}
+    </table></div>
+    {% elif app.app_label == "core" %}
+    <div class="module"><table><caption>Business records and settings</caption>
+      {% for model in app.models %}<tr><th scope="row">{% if model.admin_url %}<a href="{{ model.admin_url }}">{{ model.name }}</a>{% else %}{{ model.name }}{% endif %}</th><td>{% if model.add_url %}<a href="{{ model.add_url }}">Add</a>{% endif %}</td></tr>{% endfor %}
+    </table></div>
+    {% endif %}
+  {% empty %}<p>You do not have access to manage records.</p>{% endfor %}
+  <p>Business settings, such as categories and warehouses, appear above when included in this application. Database configuration and migrations are managed in deployment.</p>
+</div>
+{% endblock %}

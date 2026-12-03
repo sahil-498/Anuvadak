@@ -1,0 +1,117 @@
+{
+  "id": "salon_supply_usage",
+  "aliases": [
+    "salon product usage logs",
+    "salon treatment supply usage",
+    "salon consumable usage records"
+  ],
+  "spec": {
+    "app_name": "SalonSupplyUsage",
+    "theme": "midnight",
+    "roles": [
+      "salon_assistant",
+      "salon_manager"
+    ],
+    "entities": [
+      {
+        "name": "SupplyBrand",
+        "fields": [
+          {
+            "name": "brand_code",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "display_name",
+            "type": "text",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "salon_assistant": "r",
+          "salon_manager": "crud"
+        }
+      },
+      {
+        "name": "Consumable",
+        "fields": [
+          {
+            "name": "brand",
+            "type": "foreignkey",
+            "required": true,
+            "to": "SupplyBrand"
+          },
+          {
+            "name": "name",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "unit",
+            "type": "choice",
+            "required": true,
+            "options": [
+              "ml",
+              "g",
+              "item"
+            ]
+          }
+        ],
+        "permissions": {
+          "salon_assistant": "r",
+          "salon_manager": "crud"
+        }
+      },
+      {
+        "name": "UsageLog",
+        "fields": [
+          {
+            "name": "consumable",
+            "type": "foreignkey",
+            "required": true,
+            "to": "Consumable"
+          },
+          {
+            "name": "used_on",
+            "type": "date",
+            "required": true
+          },
+          {
+            "name": "amount",
+            "type": "integer",
+            "required": true
+          },
+          {
+            "name": "station",
+            "type": "choice",
+            "required": true,
+            "options": [
+              "wash",
+              "styling",
+              "nail"
+            ]
+          },
+          {
+            "name": "note",
+            "type": "longtext",
+            "required": false
+          }
+        ],
+        "permissions": {
+          "salon_assistant": "cr",
+          "salon_manager": "crud"
+        },
+        "rules": [
+          {
+            "kind": "range",
+            "field": "amount",
+            "min": 1,
+            "message": "Record a positive amount."
+          }
+        ]
+      }
+    ]
+  }
+}

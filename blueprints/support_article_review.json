@@ -1,0 +1,28 @@
+{
+  "id": "support_article_review",
+  "aliases": ["support article review", "helpdesk article approval", "support article submission"],
+  "spec": {
+    "app_name": "SupportArticleReview", "theme": "midnight", "roles": ["contributor", "knowledge_manager"],
+    "entities": [
+      {"name": "Tag", "fields": [
+        {"name": "name", "type": "text", "required": true, "unique": true},
+        {"name": "description", "type": "text", "required": false}
+      ], "permissions": {"contributor": "r", "knowledge_manager": "crud"}},
+      {"name": "Article", "fields": [
+        {"name": "title", "type": "text", "required": true},
+        {"name": "body", "type": "longtext", "required": true},
+        {"name": "status", "type": "choice", "required": true, "options": ["draft", "submitted", "published"]}
+      ], "permissions": {"contributor": "cru", "knowledge_manager": "crud"},
+        "workflow": {"field": "status", "initial": "draft", "lock_after_start": true, "transitions": [
+          {"name": "submit", "from_states": ["draft"], "to_state": "submitted", "roles": ["contributor"]},
+          {"name": "publish", "from_states": ["submitted"], "to_state": "published", "roles": ["knowledge_manager"]}
+        ]}
+      },
+      {"name": "ArticleTag", "fields": [
+        {"name": "article", "type": "foreignkey", "to": "Article", "required": true},
+        {"name": "tag", "type": "foreignkey", "to": "Tag", "required": true}
+      ], "permissions": {"contributor": "cr", "knowledge_manager": "crud"},
+        "unique_together": [["article", "tag"]]}
+    ]
+  }
+}

@@ -1,0 +1,163 @@
+{
+  "id": "warehouse",
+  "aliases": [
+    "warehouse management",
+    "stock control",
+    "logistics system",
+    "goods storage"
+  ],
+  "spec": {
+    "app_name": "WarehouseManager",
+    "theme": "midnight",
+    "roles": [
+      "manager",
+      "clerk",
+      "auditor"
+    ],
+    "entities": [
+      {
+        "name": "Product",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "sku",
+            "type": "text",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "category",
+            "type": "choice",
+            "required": false,
+            "unique": false,
+            "options": [
+              "raw_material",
+              "finished_goods",
+              "component"
+            ]
+          },
+          {
+            "name": "weight",
+            "type": "decimal",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "manager": "crud",
+          "clerk": "r",
+          "auditor": "r"
+        }
+      },
+      {
+        "name": "Location",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "address",
+            "type": "text",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "manager": "crud",
+          "clerk": "r",
+          "auditor": "r"
+        }
+      },
+      {
+        "name": "Inventory",
+        "fields": [
+          {
+            "name": "product",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Product"
+          },
+          {
+            "name": "location",
+            "type": "foreignkey",
+            "required": false,
+            "unique": false,
+            "to": "Location"
+          },
+          {
+            "name": "quantity",
+            "type": "integer",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": false,
+            "unique": false,
+            "options": [
+              "in_stock",
+              "reserved",
+              "damaged"
+            ]
+          }
+        ],
+        "permissions": {
+          "manager": "crud",
+          "clerk": "r",
+          "auditor": "r"
+        }
+      },
+      {
+        "name": "Shipment",
+        "fields": [
+          {
+            "name": "inventory",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Inventory"
+          },
+          {
+            "name": "shipped_at",
+            "type": "datetime",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "destination",
+            "type": "text",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "method",
+            "type": "choice",
+            "required": false,
+            "unique": false,
+            "options": [
+              "truck",
+              "rail",
+              "air",
+              "sea"
+            ]
+          }
+        ],
+        "permissions": {
+          "manager": "crud",
+          "clerk": "r",
+          "auditor": "r"
+        }
+      }
+    ]
+  }
+}

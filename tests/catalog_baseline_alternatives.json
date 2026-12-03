@@ -1,0 +1,82 @@
+[
+  {
+    "id": "bookstore",
+    "prompt": "Manage bookstore book sales",
+    "entity": "Order",
+    "writer": "owner",
+    "denied_role": "customer",
+    "denied_action": "update"
+  },
+  {
+    "id": "library",
+    "prompt": "Manage library book lending",
+    "entity": "Loan",
+    "writer": "librarian",
+    "denied_role": "member",
+    "denied_action": "update"
+  },
+  {
+    "id": "hotel",
+    "prompt": "Hotel room reservations for guests",
+    "entity": "Reservation",
+    "writer": "receptionist",
+    "denied_role": "housekeeping",
+    "denied_action": "update"
+  },
+  {
+    "id": "hostel",
+    "prompt": "Hostel room bookings for guests",
+    "entity": "Booking",
+    "writer": "receptionist",
+    "denied_role": "housekeeper",
+    "denied_action": "update"
+  },
+  {
+    "id": "inventory",
+    "prompt": "Track product stock and suppliers",
+    "entity": "Product",
+    "writer": "admin",
+    "denied_role": "viewer",
+    "denied_action": "update"
+  },
+  {
+    "id": "warehouse",
+    "prompt": "Track product stock by warehouse location",
+    "entity": "Inventory",
+    "writer": "manager",
+    "denied_role": "clerk",
+    "denied_action": "update"
+  },
+  {
+    "id": "clinic",
+    "prompt": "Clinic appointments for patients",
+    "entity": "Appointment",
+    "writer": "admin",
+    "denied_role": "patient",
+    "denied_action": "update"
+  },
+  {
+    "id": "vet_clinic",
+    "prompt": "Vet appointments for pets",
+    "entity": "Appointment",
+    "writer": "admin",
+    "denied_role": "receptionist",
+    "denied_action": "delete"
+  },
+  {
+    "id": "school",
+    "prompt": "School student course enrollment",
+    "entity": "Enrollment",
+    "writer": "admin",
+    "denied_role": "teacher",
+    "denied_action": "update"
+  },
+  {
+    "id": "tuition_center",
+    "prompt": "Tuition center student course enrollment",
+    "entity": "Enrollment",
+    "writer": "admin",
+    "denied_role": "teacher",
+    "denied_action": "update"
+  }
+]

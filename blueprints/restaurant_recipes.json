@@ -1,0 +1,26 @@
+{
+  "id": "restaurant_recipes",
+  "aliases": ["restaurant recipe ingredients", "restaurant recipe quantities", "restaurant recipe records"],
+  "spec": {
+    "app_name": "RestaurantRecipes",
+    "theme": "midnight",
+    "roles": ["chef", "kitchen_manager"],
+    "entities": [
+      {"name": "Ingredient", "fields": [
+        {"name": "name", "type": "text", "required": true, "unique": true},
+        {"name": "unit", "type": "choice", "required": true, "options": ["grams", "millilitres", "pieces"]}
+      ], "permissions": {"chef": "r", "kitchen_manager": "crud"}},
+      {"name": "Recipe", "fields": [
+        {"name": "name", "type": "text", "required": true, "unique": true},
+        {"name": "instructions", "type": "longtext", "required": true}
+      ], "permissions": {"chef": "cr", "kitchen_manager": "crud"}},
+      {"name": "RecipeIngredient", "fields": [
+        {"name": "recipe", "type": "foreignkey", "to": "Recipe", "required": true},
+        {"name": "ingredient", "type": "foreignkey", "to": "Ingredient", "required": true},
+        {"name": "quantity", "type": "decimal", "required": true}
+      ], "permissions": {"chef": "cr", "kitchen_manager": "crud"},
+        "rules": [{"kind": "range", "field": "quantity", "min": 0.01, "message": "Quantity must be at least 0.01."}],
+        "unique_together": [["recipe", "ingredient"]]}
+    ]
+  }
+}

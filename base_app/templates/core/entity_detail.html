@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}{{ entity.verbose_name }} Detail | LibraryManager{% endblock %}
+{% block page_title %}{{ entity.verbose_name }} Detail{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ object }}</h1>
+    <div class="page-subtitle">{{ entity.verbose_name }}</div>
+  </div>
+  <div class="flex gap-2">
+    <a href="{% url entity.list_url_name %}" class="btn btn-secondary">Back to List</a>
+    {% if can_edit %}
+      <a href="{% url entity.update_url_name object.pk %}" class="btn btn-primary">Edit</a>
+    {% endif %}
+    {% if can_delete %}
+      <a href="{% url entity.delete_url_name object.pk %}" class="btn btn-danger">Delete</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card detail-grid">
+  {% for label, value in fields_data %}
+    <div class="detail-key">{{ label }}</div>
+    <div class="detail-value">{{ value|default_if_none:"-"|linebreaksbr }}</div>
+  {% endfor %}
+</div>
+{% endblock %}

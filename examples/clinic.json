@@ -1,0 +1,89 @@
+{
+  "app_name": "ClinicManager",
+  "theme": "light-clean",
+  "roles": ["admin", "doctor", "receptionist"],
+  "entities": [
+    {
+      "name": "Doctor",
+      "fields": [
+        { "name": "full_name",   "type": "text",   "required": true,  "unique": false },
+        { "name": "specialty",   "type": "choice", "required": true,  "unique": false,
+          "options": ["General Practice", "Cardiology", "Pediatrics", "Orthopedics", "Dermatology"] },
+        { "name": "license_no",  "type": "text",   "required": true,  "unique": true  },
+        { "name": "phone",       "type": "text",   "required": false, "unique": false }
+      ],
+      "permissions": {
+        "admin":         "crud",
+        "receptionist":  "r",
+        "doctor":        "r"
+      }
+    },
+    {
+      "name": "Patient",
+      "fields": [
+        { "name": "full_name",    "type": "text",    "required": true,  "unique": false },
+        { "name": "date_of_birth","type": "date",    "required": true,  "unique": false },
+        { "name": "gender",       "type": "choice",  "required": true,  "unique": false,
+          "options": ["Male", "Female", "Other", "Prefer not to say"] },
+        { "name": "email",        "type": "text",    "required": false, "unique": true  },
+        { "name": "phone",        "type": "text",    "required": false, "unique": false },
+        { "name": "blood_group",  "type": "choice",  "required": false, "unique": false,
+          "options": ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"] }
+      ],
+      "permissions": {
+        "admin":        "crud",
+        "receptionist": "crud",
+        "doctor":       "ru"
+      }
+    },
+    {
+      "name": "Appointment",
+      "fields": [
+        { "name": "patient",          "type": "foreignkey", "to": "Patient", "required": true,  "unique": false },
+        { "name": "doctor",           "type": "foreignkey", "to": "Doctor",  "required": true,  "unique": false },
+        { "name": "scheduled_at",     "type": "datetime",   "required": true,  "unique": false },
+        { "name": "appointment_type", "type": "choice",     "required": true,  "unique": false,
+          "options": ["Consultation", "Follow-up", "Emergency", "Routine Check"] },
+        { "name": "status",           "type": "choice",     "required": true,  "unique": false,
+          "options": ["Scheduled", "Completed", "Cancelled", "No-show"] },
+        { "name": "notes",            "type": "longtext",   "required": false, "unique": false }
+      ],
+      "permissions": {
+        "admin":        "crud",
+        "receptionist": "crud",
+        "doctor":       "ru"
+      }
+    },
+    {
+      "name": "Prescription",
+      "fields": [
+        { "name": "appointment",   "type": "foreignkey", "to": "Appointment", "required": true,  "unique": false },
+        { "name": "medication",    "type": "text",       "required": true,  "unique": false },
+        { "name": "dosage",        "type": "text",       "required": true,  "unique": false },
+        { "name": "frequency",     "type": "choice",     "required": true,  "unique": false,
+          "options": ["Once daily", "Twice daily", "Three times daily", "As needed"] },
+        { "name": "issued_on",     "type": "date",       "required": true,  "unique": false },
+        { "name": "instructions",  "type": "longtext",   "required": false, "unique": false }
+      ],
+      "permissions": {
+        "admin":   "crud",
+        "doctor":  "crud"
+      }
+    },
+    {
+      "name": "Invoice",
+      "fields": [
+        { "name": "patient",        "type": "foreignkey", "to": "Patient", "required": true,  "unique": false },
+        { "name": "amount",         "type": "decimal",    "required": true,  "unique": false },
+        { "name": "payment_status", "type": "choice",     "required": true,  "unique": false,
+          "options": ["Unpaid", "Paid", "Partially Paid", "Waived"] },
+        { "name": "issued_on",      "type": "date",       "required": true,  "unique": false },
+        { "name": "paid_on",        "type": "date",       "required": false, "unique": false }
+      ],
+      "permissions": {
+        "admin":        "crud",
+        "receptionist": "crud"
+      }
+    }
+  ]
+}

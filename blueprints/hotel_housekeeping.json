@@ -1,0 +1,140 @@
+{
+  "id": "hotel_housekeeping",
+  "aliases": [
+    "hotel housekeeping tasks",
+    "hotel room cleaning rounds",
+    "hotel housekeeping inspection"
+  ],
+  "spec": {
+    "app_name": "HotelHousekeeping",
+    "theme": "midnight",
+    "roles": [
+      "room_attendant",
+      "housekeeping_supervisor"
+    ],
+    "entities": [
+      {
+        "name": "Room",
+        "fields": [
+          {
+            "name": "number",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "floor",
+            "type": "integer",
+            "required": false
+          }
+        ],
+        "permissions": {
+          "room_attendant": "r",
+          "housekeeping_supervisor": "crud"
+        }
+      },
+      {
+        "name": "CleaningStandard",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "instructions",
+            "type": "longtext",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "room_attendant": "r",
+          "housekeeping_supervisor": "crud"
+        }
+      },
+      {
+        "name": "CleaningTask",
+        "fields": [
+          {
+            "name": "room",
+            "type": "foreignkey",
+            "required": true,
+            "to": "Room"
+          },
+          {
+            "name": "standard",
+            "type": "foreignkey",
+            "required": true,
+            "to": "CleaningStandard"
+          },
+          {
+            "name": "scheduled_on",
+            "type": "date",
+            "required": true
+          },
+          {
+            "name": "finished_on",
+            "type": "date",
+            "required": true
+          },
+          {
+            "name": "notes",
+            "type": "text",
+            "required": false
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": true,
+            "options": [
+              "draft",
+              "submitted",
+              "inspected"
+            ]
+          }
+        ],
+        "permissions": {
+          "room_attendant": "cru",
+          "housekeeping_supervisor": "crud"
+        },
+        "workflow": {
+          "field": "status",
+          "initial": "draft",
+          "lock_after_start": true,
+          "transitions": [
+            {
+              "name": "submit",
+              "from_states": [
+                "draft"
+              ],
+              "to_state": "submitted",
+              "roles": [
+                "room_attendant"
+              ]
+            },
+            {
+              "name": "inspect",
+              "from_states": [
+                "submitted"
+              ],
+              "to_state": "inspected",
+              "roles": [
+                "housekeeping_supervisor"
+              ]
+            }
+          ]
+        },
+        "rules": [
+          {
+            "kind": "compare",
+            "field": "finished_on",
+            "other_field": "scheduled_on",
+            "operator": "gte",
+            "message": "Finish date must not precede the scheduled date."
+          }
+        ]
+      }
+    ]
+  }
+}

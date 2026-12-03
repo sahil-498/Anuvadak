@@ -1,0 +1,33 @@
+{
+  "id": "warehouse_damage_reports",
+  "aliases": ["warehouse damage", "warehouse damaged stock review", "warehouse damaged stock"],
+  "spec": {
+    "app_name": "WarehouseDamageReports",
+    "theme": "midnight",
+    "roles": ["reporter", "warehouse_manager"],
+    "entities": [
+      {"name": "StockItem", "fields": [
+        {"name": "sku", "type": "text", "required": true, "unique": true},
+        {"name": "name", "type": "text", "required": true}
+      ], "permissions": {"reporter": "r", "warehouse_manager": "crud"}},
+      {"name": "Location", "fields": [
+        {"name": "code", "type": "text", "required": true, "unique": true},
+        {"name": "description", "type": "text", "required": false}
+      ], "permissions": {"reporter": "r", "warehouse_manager": "crud"}},
+      {"name": "DamageReport", "fields": [
+        {"name": "item", "type": "foreignkey", "to": "StockItem", "required": true},
+        {"name": "location", "type": "foreignkey", "to": "Location", "required": true},
+        {"name": "quantity", "type": "integer", "required": true},
+        {"name": "description", "type": "text", "required": true},
+        {"name": "status", "type": "choice", "required": true, "options": ["draft", "submitted", "reviewed"]}
+      ], "permissions": {"reporter": "crud", "warehouse_manager": "crud"},
+        "rules": [{"kind": "range", "field": "quantity", "min": 1, "message": "Quantity must be at least one."}],
+        "ownership": {"privileged_roles": ["warehouse_manager"]},
+        "workflow": {"field": "status", "initial": "draft", "lock_after_start": true, "transitions": [
+          {"name": "submit", "from_states": ["draft"], "to_state": "submitted", "roles": ["reporter"]},
+          {"name": "review", "from_states": ["submitted"], "to_state": "reviewed", "roles": ["warehouse_manager"]}
+        ]}
+      }
+    ]
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "id": "coworking_visitors",
+  "aliases": [
+    "coworking visitor visit records",
+    "coworking guest check in log",
+    "coworking visitor sign in records"
+  ],
+  "spec": {
+    "app_name": "CoworkingVisitors",
+    "theme": "midnight",
+    "roles": [
+      "desk_host",
+      "site_manager"
+    ],
+    "entities": [
+      {
+        "name": "Location",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "address",
+            "type": "text",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "desk_host": "r",
+          "site_manager": "crud"
+        }
+      },
+      {
+        "name": "Host",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "staff_reference",
+            "type": "text",
+            "required": true,
+            "unique": true
+          }
+        ],
+        "permissions": {
+          "desk_host": "r",
+          "site_manager": "crud"
+        }
+      },
+      {
+        "name": "VisitorVisit",
+        "fields": [
+          {
+            "name": "location",
+            "type": "foreignkey",
+            "required": true,
+            "to": "Location"
+          },
+          {
+            "name": "host",
+            "type": "foreignkey",
+            "required": true,
+            "to": "Host"
+          },
+          {
+            "name": "visitor_name",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "arrived_at",
+            "type": "datetime",
+            "required": true
+          },
+          {
+            "name": "purpose",
+            "type": "choice",
+            "required": true,
+            "options": [
+              "meeting",
+              "tour",
+              "delivery"
+            ]
+          },
+          {
+            "name": "departed_at",
+            "type": "datetime",
+            "required": false
+          }
+        ],
+        "permissions": {
+          "desk_host": "cr",
+          "site_manager": "crud"
+        },
+        "rules": [
+          {
+            "kind": "compare",
+            "field": "departed_at",
+            "other_field": "arrived_at",
+            "operator": "gte",
+            "message": "Departure must not precede arrival."
+          }
+        ]
+      }
+    ]
+  }
+}

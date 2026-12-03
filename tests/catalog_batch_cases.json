@@ -1,0 +1,3559 @@
+[
+  {
+    "id": "hotel_housekeeping",
+    "domain": "hotel",
+    "roles": [
+      "room_attendant",
+      "housekeeping_supervisor"
+    ],
+    "entity": "CleaningTask",
+    "seed": [
+      [
+        "Room",
+        "room",
+        {
+          "number": "204",
+          "floor": 2
+        }
+      ],
+      [
+        "CleaningStandard",
+        "standard",
+        {
+          "name": "Departure clean",
+          "instructions": "Complete the room checklist."
+        }
+      ]
+    ],
+    "create": {
+      "room": "$room",
+      "standard": "$standard",
+      "scheduled_on": "2026-01-02",
+      "finished_on": "2026-01-02",
+      "notes": "Room ready"
+    },
+    "invalid": [
+      [
+        {
+          "finished_on": "2026-01-01"
+        },
+        "Finish date must not precede the scheduled date."
+      ]
+    ],
+    "workflow": [
+      "draft",
+      "submit",
+      "submitted",
+      "inspect",
+      "inspected"
+    ],
+    "routes": [
+      {
+        "id": "hotel_housekeeping",
+        "prompt": "hotel housekeeping cleaning tasks",
+        "base": "hotel_housekeeping",
+        "calls": []
+      },
+      {
+        "id": "hotel_housekeeping",
+        "prompt": "record room cleaning tasks for hotel housekeeping",
+        "base": "hotel_housekeeping",
+        "calls": []
+      },
+      {
+        "id": "hotel",
+        "prompt": "hotel room guest records",
+        "base": "hotel",
+        "calls": []
+      }
+    ],
+    "limit": "Authorized staff share tasks. The app records completion and inspection. Staff assign schedules manually and manage room availability separately."
+  },
+  {
+    "id": "admissions_document_review",
+    "domain": "college_admissions",
+    "roles": [
+      "document_clerk",
+      "admissions_reviewer"
+    ],
+    "entity": "DocumentReceipt",
+    "seed": [
+      [
+        "Applicant",
+        "applicant",
+        {
+          "name": "Sample applicant",
+          "reference": "A-123"
+        }
+      ],
+      [
+        "DocumentType",
+        "document",
+        {
+          "name": "Degree record"
+        }
+      ]
+    ],
+    "create": {
+      "applicant": "$applicant",
+      "document": "$document",
+      "received_on": "2026-01-03",
+      "reference": "Receipt 52"
+    },
+    "unique": true,
+    "workflow": [
+      "draft",
+      "submit",
+      "submitted",
+      "mark_checked",
+      "record_checked"
+    ],
+    "routes": [
+      {
+        "id": "admissions_document_review",
+        "prompt": "college admissions document checklist",
+        "base": "admissions_document_review",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      },
+      {
+        "id": "admissions_document_review",
+        "prompt": "record document receipts for college applicants",
+        "base": "admissions_document_review",
+        "calls": [
+          "patch"
+        ]
+      },
+      {
+        "id": "college_admissions",
+        "prompt": "college admission application review",
+        "base": "college_admissions",
+        "calls": []
+      }
+    ],
+    "limit": "Authorized staff share receipt records. The checked status records a staff action. File uploads, document authenticity checks and admissions decisions are outside scope."
+  },
+  {
+    "id": "veterinary_vaccinations",
+    "domain": "vet_clinic",
+    "roles": [
+      "vet_assistant",
+      "veterinarian"
+    ],
+    "entity": "Vaccination",
+    "seed": [
+      [
+        "Animal",
+        "animal",
+        {
+          "name": "Sample dog",
+          "reference": "A-5",
+          "species": "dog"
+        }
+      ],
+      [
+        "Vaccine",
+        "vaccine",
+        {
+          "name": "Example veterinary product"
+        }
+      ]
+    ],
+    "create": {
+      "animal": "$animal",
+      "vaccine": "$vaccine",
+      "administered_on": "2026-02-01",
+      "recorded_due_on": "2027-02-01",
+      "lot_reference": "SYN-203",
+      "source": "internal_record"
+    },
+    "invalid": [
+      [
+        {
+          "recorded_due_on": "2026-01-01"
+        },
+        "Recorded due date must not precede administration."
+      ]
+    ],
+    "unique": true,
+    "update": [
+      "source",
+      "external_record"
+    ],
+    "routes": [
+      {
+        "id": "veterinary_vaccinations",
+        "prompt": "veterinary vaccination records",
+        "base": "veterinary_vaccinations",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      },
+      {
+        "id": "veterinary_vaccinations",
+        "prompt": "record vaccinations for animals at a vet",
+        "base": "veterinary_vaccinations",
+        "calls": [
+          "patch"
+        ]
+      },
+      {
+        "id": "vet_clinic",
+        "prompt": "veterinary appointments pet treatments",
+        "base": "vet_clinic",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      }
+    ],
+    "limit": "Authorized staff share historical records. Doses, product selection, vaccination schedules and safety advice are outside scope. A due date is entered manually."
+  },
+  {
+    "id": "restaurant_food_safety",
+    "domain": "restaurant",
+    "roles": [
+      "kitchen_inspector",
+      "kitchen_supervisor"
+    ],
+    "entity": "SanitationCheck",
+    "seed": [
+      [
+        "KitchenArea",
+        "area",
+        {
+          "name": "Prep area"
+        }
+      ],
+      [
+        "CheckItem",
+        "item",
+        {
+          "title": "Surface check",
+          "instruction": "Record the result."
+        }
+      ]
+    ],
+    "create": {
+      "area": "$area",
+      "item": "$item",
+      "checked_on": "2026-01-05",
+      "result": "fail",
+      "finding": "Surface needs attention."
+    },
+    "invalid": [
+      [
+        {
+          "finding": ""
+        },
+        "Record a finding for a failed check."
+      ]
+    ],
+    "workflow": [
+      "draft",
+      "submit",
+      "submitted",
+      "review",
+      "reviewed"
+    ],
+    "routes": [
+      {
+        "id": "restaurant_food_safety",
+        "prompt": "restaurant sanitation inspection",
+        "base": "restaurant_food_safety",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      },
+      {
+        "id": "restaurant_food_safety",
+        "prompt": "record kitchen sanitation check results",
+        "base": "restaurant_food_safety",
+        "calls": [
+          "patch"
+        ]
+      },
+      {
+        "id": "restaurant",
+        "prompt": "restaurant menu orders and tables",
+        "base": "restaurant",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      }
+    ],
+    "limit": "Authorized kitchen staff share records. A supervisor reviews findings. The app does not certify regulatory compliance or prescribe corrective action."
+  },
+  {
+    "id": "warehouse_putaway",
+    "domain": "warehouse",
+    "roles": [
+      "putaway_operator",
+      "putaway_supervisor"
+    ],
+    "entity": "PutawayTask",
+    "seed": [
+      [
+        "InboundItem",
+        "item",
+        {
+          "receipt_reference": "R-30",
+          "sku": "BOX",
+          "description": "Sample boxes"
+        }
+      ],
+      [
+        "StorageBin",
+        "bin",
+        {
+          "code": "BIN-2",
+          "zone": "Zone A"
+        }
+      ]
+    ],
+    "create": {
+      "item": "$item",
+      "bin": "$bin",
+      "quantity": 12,
+      "assigned_on": "2026-01-02"
+    },
+    "invalid": [
+      [
+        {
+          "quantity": 0
+        },
+        "Quantity must be at least one."
+      ]
+    ],
+    "workflow": [
+      "draft",
+      "submit",
+      "submitted",
+      "confirm",
+      "confirmed"
+    ],
+    "routes": [
+      {
+        "id": "warehouse_putaway",
+        "prompt": "warehouse putaway tasks",
+        "base": "warehouse_putaway",
+        "calls": [
+          "patch"
+        ]
+      },
+      {
+        "id": "warehouse_putaway",
+        "prompt": "record inbound item putaway into storage bins",
+        "base": "warehouse_putaway",
+        "calls": [
+          "patch"
+        ]
+      },
+      {
+        "id": "warehouse_picking",
+        "prompt": "pick orders in warehouse",
+        "base": "warehouse_picking",
+        "calls": [
+          "patch"
+        ]
+      },
+      {
+        "id": "warehouse",
+        "prompt": "warehouse inventory shipment records",
+        "base": "warehouse",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      }
+    ],
+    "limit": "Authorized warehouse staff share records. A supervisor confirms the recorded assignment. Stock counts, bin capacity and physical placement are managed separately."
+  },
+  {
+    "id": "staff_certifications",
+    "domain": "hr",
+    "roles": [
+      "credential_clerk",
+      "credential_manager"
+    ],
+    "entity": "Credential",
+    "seed": [
+      [
+        "Employee",
+        "person",
+        {
+          "name": "Sample staff",
+          "reference": "EMP-1"
+        }
+      ],
+      [
+        "CredentialType",
+        "type",
+        {
+          "name": "Operator training certificate",
+          "issuer": "Example training center"
+        }
+      ]
+    ],
+    "create": {
+      "employee": "$person",
+      "credential_type": "$type",
+      "certificate_number": "CERT-4",
+      "issued_on": "2026-02-04",
+      "expires_on": "2027-02-04",
+      "evidence": "copy_received"
+    },
+    "invalid": [
+      [
+        {
+          "expires_on": "2026-02-03"
+        },
+        "Expiry must not precede issue."
+      ]
+    ],
+    "unique": true,
+    "update": [
+      "evidence",
+      "original_seen"
+    ],
+    "routes": [
+      {
+        "id": "staff_certifications",
+        "prompt": "hr credential types and employee credentials",
+        "base": "staff_certifications",
+        "calls": [
+          "patch"
+        ]
+      },
+      {
+        "id": "staff_certifications",
+        "prompt": "staff certification records",
+        "base": "hr",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      },
+      {
+        "id": "staff_certifications",
+        "prompt": "hr employee credential expiry",
+        "base": "staff_certifications",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      },
+      {
+        "id": "hr",
+        "prompt": "hr employee records",
+        "base": "hr",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      },
+      {
+        "id": "training_completion",
+        "prompt": "employee training completion records",
+        "base": "training_completion",
+        "calls": [
+          "patch"
+        ]
+      }
+    ],
+    "limit": "Authorized staff share credential records. Staff can record renewals as new certificate numbers. Issuer verification, reminders and employee self-service are outside scope."
+  },
+  {
+    "id": "bookstore_customer_returns",
+    "domain": "bookstore",
+    "roles": [
+      "returns_clerk",
+      "returns_manager"
+    ],
+    "entity": "ReturnRequest",
+    "seed": [
+      [
+        "Book",
+        "book",
+        {
+          "title": "Sample book",
+          "isbn": "ISBN-41"
+        }
+      ],
+      [
+        "SaleLine",
+        "sale",
+        {
+          "reference": "SALE-11",
+          "book": "$book",
+          "sold_on": "2026-01-02"
+        }
+      ]
+    ],
+    "create": {
+      "sale": "$sale",
+      "received_on": "2026-01-05",
+      "condition": "resalable",
+      "reason": "Wrong edition"
+    },
+    "unique": true,
+    "owned": true,
+    "search": "Wrong edition",
+    "workflow": [
+      "draft",
+      "submit",
+      "submitted",
+      "accept_return",
+      "accepted"
+    ],
+    "routes": [
+      {
+        "id": "bookstore_customer_returns",
+        "prompt": "bookstore customer return intake",
+        "base": "bookstore_customer_returns",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      },
+      {
+        "id": "bookstore_customer_returns",
+        "prompt": "bookstore return request sale",
+        "base": "bookstore_customer_returns",
+        "calls": [
+          "patch"
+        ]
+      },
+      {
+        "id": "bookstore",
+        "prompt": "bookstore book sales records",
+        "base": "bookstore",
+        "calls": []
+      },
+      {
+        "id": "library_circulation",
+        "prompt": "library circulation book loan",
+        "base": "library_circulation",
+        "calls": []
+      }
+    ],
+    "limit": "Clerks see only their own return requests and managers see all. One request per sale line. The decision does not issue a refund, add stock, or provide customer self-service."
+  },
+  {
+    "id": "event_speaker_review",
+    "domain": "event_planning",
+    "roles": [
+      "program_coordinator",
+      "program_chair"
+    ],
+    "entity": "TalkProposal",
+    "seed": [
+      [
+        "Event",
+        "event",
+        {
+          "name": "Example conference",
+          "held_on": "2026-06-01"
+        }
+      ],
+      [
+        "Speaker",
+        "speaker",
+        {
+          "name": "Sample speaker",
+          "email": "speaker@example.test"
+        }
+      ]
+    ],
+    "create": {
+      "event": "$event",
+      "speaker": "$speaker",
+      "title": "Source review",
+      "abstract": "A sample talk.",
+      "minutes": 30
+    },
+    "invalid": [
+      [
+        {
+          "minutes": 0
+        },
+        "Duration must be at least one minute."
+      ]
+    ],
+    "unique": true,
+    "owned": true,
+    "search": "Source review",
+    "workflow": [
+      "draft",
+      "submit",
+      "submitted",
+      "shortlist",
+      "shortlisted"
+    ],
+    "routes": [
+      {
+        "id": "event_speaker_review",
+        "prompt": "event talk proposal speaker",
+        "base": "event_speaker_review",
+        "calls": [
+          "patch"
+        ]
+      },
+      {
+        "id": "event_speaker_review",
+        "prompt": "event speaker proposal review",
+        "base": "event_speaker_review",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      },
+      {
+        "id": "event_speaker_review",
+        "prompt": "shortlist talk proposals for conference speakers",
+        "base": "event_speaker_review",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      },
+      {
+        "id": "event_planning",
+        "prompt": "event planning venue records",
+        "base": "event_planning",
+        "calls": [
+          "patch"
+        ]
+      },
+      {
+        "id": "event_feedback",
+        "prompt": "event attendee feedback records",
+        "base": "event_feedback",
+        "calls": [
+          "patch"
+        ]
+      }
+    ],
+    "limit": "Coordinators own their proposals and chairs can review all. Authorized staff share speaker contacts. Shortlisting does not notify speakers, schedule sessions or publish a program."
+  },
+  {
+    "id": "restaurant_menu_review",
+    "domain": "restaurant",
+    "roles": [
+      "menu_editor",
+      "menu_manager"
+    ],
+    "entity": "PriceProposal",
+    "seed": [
+      [
+        "MenuItem",
+        "item",
+        {
+          "name": "Rice bowl",
+          "listed_price": "10.00"
+        }
+      ],
+      [
+        "MenuSection",
+        "section",
+        {
+          "name": "Lunch",
+          "service_period": "Midday"
+        }
+      ]
+    ],
+    "create": {
+      "item": "$item",
+      "section": "$section",
+      "proposed_price": "12.50",
+      "effective_on": "2026-04-01",
+      "rationale": "Update for lunch service."
+    },
+    "invalid": [
+      [
+        {
+          "proposed_price": "-1"
+        },
+        "Proposed price cannot be negative."
+      ]
+    ],
+    "workflow": [
+      "draft",
+      "submit",
+      "submitted",
+      "approve",
+      "approved"
+    ],
+    "routes": [
+      {
+        "id": "restaurant_menu_review",
+        "prompt": "restaurant menu price proposal",
+        "base": "restaurant_menu_review",
+        "calls": [
+          "patch"
+        ]
+      },
+      {
+        "id": "restaurant_menu_review",
+        "prompt": "review proposed prices for restaurant menu items",
+        "base": "restaurant_menu_review",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      },
+      {
+        "id": "restaurant",
+        "prompt": "restaurant menu orders and tables",
+        "base": "restaurant",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      },
+      {
+        "id": "restaurant_recipes",
+        "prompt": "restaurant recipe ingredients",
+        "base": "restaurant_recipes",
+        "calls": [
+          "patch"
+        ]
+      }
+    ],
+    "limit": "Authorized staff share proposals. Manager approval records a decision. Staff apply approved changes separately to the menu or point of sale."
+  },
+  {
+    "id": "courier_route_manifests",
+    "domain": "courier",
+    "roles": [
+      "route_dispatcher",
+      "dispatch_manager"
+    ],
+    "entity": "ManifestEntry",
+    "seed": [
+      [
+        "Route",
+        "route",
+        {
+          "code": "ROUTE-10",
+          "description": "North loop"
+        }
+      ],
+      [
+        "Parcel",
+        "parcel",
+        {
+          "tracking_number": "PKG-13",
+          "drop_zone": "North depot"
+        }
+      ]
+    ],
+    "create": {
+      "route": "$route",
+      "parcel": "$parcel",
+      "dispatch_on": "2026-01-05",
+      "stop_number": 1,
+      "handover": "scheduled"
+    },
+    "invalid": [
+      [
+        {
+          "stop_number": 0
+        },
+        "Stop number must be at least one."
+      ]
+    ],
+    "unique": true,
+    "update": [
+      "handover",
+      "handed_over"
+    ],
+    "routes": [
+      {
+        "id": "courier_route_manifests",
+        "prompt": "courier route manifest records",
+        "base": "courier_route_manifests",
+        "calls": [
+          "patch"
+        ]
+      },
+      {
+        "id": "courier_route_manifests",
+        "prompt": "record parcel dispatch and stop numbers for courier routes",
+        "base": "courier_route_manifests",
+        "calls": [
+          "patch"
+        ]
+      },
+      {
+        "id": "courier",
+        "prompt": "courier package delivery tracking",
+        "base": "courier",
+        "calls": []
+      }
+    ],
+    "limit": "Dispatch staff share route records. A parcel can appear once per dispatch date. Stops are entered manually. This neither plans a route nor verifies delivery."
+  },
+  {
+    "id": "library_hold_requests",
+    "domain": "library",
+    "roles": [
+      "desk_clerk",
+      "hold_supervisor"
+    ],
+    "entity": "Hold",
+    "seed": [
+      [
+        "BookTitle",
+        "book",
+        {
+          "title": "Sample title",
+          "isbn": "TEST-ISBN"
+        }
+      ],
+      [
+        "Borrower",
+        "borrower",
+        {
+          "name": "Sample borrower",
+          "card_reference": "CARD-41"
+        }
+      ]
+    ],
+    "create": {
+      "book": "$book",
+      "borrower": "$borrower",
+      "requested_on": "2026-06-01",
+      "pickup_by": "2026-06-10"
+    },
+    "invalid": [
+      [
+        {
+          "pickup_by": "2026-05-01"
+        },
+        "Pickup date must not precede the request date."
+      ]
+    ],
+    "workflow": [
+      "draft",
+      "submit",
+      "submitted",
+      "mark_ready",
+      "ready_for_pickup"
+    ],
+    "routes": [
+      {
+        "id": "library_hold_requests",
+        "prompt": "library book hold",
+        "base": "library_hold_requests",
+        "calls": []
+      },
+      {
+        "id": "library_hold_requests",
+        "prompt": "record hold requests for library borrowers",
+        "base": "library_hold_requests",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      },
+      {
+        "id": "library",
+        "prompt": "library catalog books and authors",
+        "base": "library",
+        "calls": []
+      },
+      {
+        "id": "library_circulation",
+        "prompt": "library circulation book loan",
+        "base": "library_circulation",
+        "calls": []
+      }
+    ],
+    "limit": "Staff share hold records. Readiness is a staff decision. The app does not check available copies, enforce queue order or notify borrowers."
+  },
+  {
+    "id": "it_asset_requests",
+    "domain": "helpdesk_tickets",
+    "roles": [
+      "asset_requester",
+      "it_coordinator"
+    ],
+    "entity": "AssetRequest",
+    "seed": [
+      [
+        "AssetType",
+        "type",
+        {
+          "name": "Workstation",
+          "description": "Internal workstation equipment"
+        }
+      ],
+      [
+        "CostCentre",
+        "cost",
+        {
+          "code": "OPS",
+          "name": "Operations"
+        }
+      ]
+    ],
+    "create": {
+      "asset_type": "$type",
+      "cost_centre": "$cost",
+      "units": 1,
+      "needed_on": "2026-07-01",
+      "justification": "New desk"
+    },
+    "invalid": [
+      [
+        {
+          "units": 0
+        },
+        "Request at least one unit."
+      ]
+    ],
+    "owned": true,
+    "search": "New desk",
+    "workflow": [
+      "draft",
+      "submit",
+      "submitted",
+      "review",
+      "reviewed"
+    ],
+    "routes": [
+      {
+        "id": "it_asset_requests",
+        "prompt": "helpdesk asset requests",
+        "base": "it_asset_requests",
+        "calls": [
+          "patch"
+        ]
+      },
+      {
+        "id": "it_asset_requests",
+        "prompt": "review requests for internal it assets",
+        "base": "it_asset_requests",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      },
+      {
+        "id": "helpdesk_tickets",
+        "prompt": "helpdesk support ticket records",
+        "base": "helpdesk_tickets",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      },
+      {
+        "id": "purchase_requisitions",
+        "prompt": "inventory supplier requisition",
+        "base": "purchase_requisitions",
+        "calls": [
+          "patch"
+        ]
+      }
+    ],
+    "limit": "Requesters own their requests and IT coordinators can review all. Staff acquire or allocate assets separately. The app does not reserve stock or record a supplier purchase."
+  },
+  {
+    "id": "tuition_coursework",
+    "domain": "tuition_center",
+    "roles": [
+      "course_tutor",
+      "coursework_manager"
+    ],
+    "entity": "Coursework",
+    "seed": [
+      [
+        "Learner",
+        "learner",
+        {
+          "name": "Example learner",
+          "reference": "L-43"
+        }
+      ],
+      [
+        "Assignment",
+        "assignment",
+        {
+          "title": "Practice set",
+          "topic": "Fractions",
+          "due_on": "2026-06-12"
+        }
+      ]
+    ],
+    "create": {
+      "learner": "$learner",
+      "assignment": "$assignment",
+      "received_on": "2026-06-11",
+      "result": "recorded"
+    },
+    "unique": true,
+    "update": [
+      "result",
+      "reviewed"
+    ],
+    "routes": [
+      {
+        "id": "tuition_coursework",
+        "prompt": "tuition assignment coursework",
+        "base": "tuition_coursework",
+        "calls": [
+          "patch"
+        ]
+      },
+      {
+        "id": "tuition_coursework",
+        "prompt": "record coursework submissions for tutoring assignments",
+        "base": "tuition_coursework",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      },
+      {
+        "id": "tuition_center",
+        "prompt": "tuition center student course enrollment",
+        "base": "tuition_center",
+        "calls": []
+      },
+      {
+        "id": "school_examinations",
+        "prompt": "record marks for school exams",
+        "base": "school_examinations",
+        "calls": [
+          "patch"
+        ]
+      }
+    ],
+    "limit": "Authorized tutors share coursework metadata. A manager can mark it reviewed. There are no file uploads, learner access, automatic grading or late penalties."
+  },
+  {
+    "id": "courier_delivery_exceptions",
+    "domain": "courier",
+    "roles": [
+      "delivery_coordinator",
+      "operations_manager"
+    ],
+    "entity": "DeliveryException",
+    "seed": [
+      [
+        "Consignment",
+        "parcel",
+        {
+          "tracking_number": "PKG-225",
+          "service_zone": "North"
+        }
+      ],
+      [
+        "ExceptionCategory",
+        "category",
+        {
+          "name": "Address mismatch"
+        }
+      ]
+    ],
+    "create": {
+      "consignment": "$parcel",
+      "category": "$category",
+      "recorded_on": "2026-06-05",
+      "description": "Address mismatch recorded",
+      "resolution_note": "Confirm the address with dispatch."
+    },
+    "owned": true,
+    "search": "Address mismatch",
+    "workflow": [
+      "draft",
+      "submit",
+      "submitted",
+      "review",
+      "reviewed"
+    ],
+    "routes": [
+      {
+        "id": "courier_delivery_exceptions",
+        "prompt": "courier delivery exception review",
+        "base": "courier_delivery_exceptions",
+        "calls": []
+      },
+      {
+        "id": "courier_delivery_exceptions",
+        "prompt": "courier consignment delivery exception",
+        "base": "courier_delivery_exceptions",
+        "calls": []
+      },
+      {
+        "id": "courier",
+        "prompt": "courier package delivery tracking",
+        "base": "courier",
+        "calls": []
+      },
+      {
+        "id": "courier_route_manifests",
+        "prompt": "courier route manifest records",
+        "base": "courier_route_manifests",
+        "calls": [
+          "patch"
+        ]
+      }
+    ],
+    "limit": "Coordinators own exception records. Managers review all. Tracking numbers are shared internally. The app records a response note and does not dispatch a redelivery, notify customers or verify delivery."
+  },
+  {
+    "id": "hotel_room_blocks",
+    "domain": "hotel",
+    "roles": [
+      "front_desk",
+      "room_supervisor"
+    ],
+    "entity": "RoomBlock",
+    "seed": [
+      [
+        "Room",
+        "room",
+        {
+          "number": "305",
+          "floor": 3
+        }
+      ],
+      [
+        "BlockReason",
+        "reason",
+        {
+          "name": "Plumbing work",
+          "description": "Maintenance coordination"
+        }
+      ]
+    ],
+    "create": {
+      "room": "$room",
+      "reason": "$reason",
+      "starts_on": "2026-06-05",
+      "ends_on": "2026-06-07",
+      "status": "scheduled"
+    },
+    "unique": true,
+    "invalid": [
+      [
+        {
+          "ends_on": "2026-06-01"
+        },
+        "Block end must not precede its start."
+      ]
+    ],
+    "update": [
+      "status",
+      "reported_clear"
+    ],
+    "routes": [
+      {
+        "id": "hotel_room_blocks",
+        "prompt": "hotel room block records",
+        "base": "hotel_room_blocks",
+        "calls": [
+          "patch"
+        ]
+      },
+      {
+        "id": "hotel_room_blocks",
+        "prompt": "record hotel room blocks for service outages",
+        "base": "hotel_room_blocks",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      },
+      {
+        "id": "hotel",
+        "prompt": "hotel room guest records",
+        "base": "hotel",
+        "calls": []
+      },
+      {
+        "id": "hotel_housekeeping",
+        "prompt": "hotel housekeeping cleaning tasks",
+        "base": "hotel_housekeeping",
+        "calls": []
+      }
+    ],
+    "limit": "Authorized staff share room blocks. This records an out-of-service period. It does not update a reservation system, block bookings or detect overlapping periods."
+  },
+  {
+    "id": "coworking_visitors",
+    "domain": "coworking_space",
+    "roles": [
+      "desk_host",
+      "site_manager"
+    ],
+    "entity": "VisitorVisit",
+    "seed": [
+      [
+        "Location",
+        "site",
+        {
+          "name": "North site",
+          "address": "Example address"
+        }
+      ],
+      [
+        "Host",
+        "host",
+        {
+          "name": "Example host",
+          "staff_reference": "HOST-5"
+        }
+      ]
+    ],
+    "create": {
+      "location": "$site",
+      "host": "$host",
+      "visitor_name": "Sample visitor",
+      "arrived_at": "2026-06-01T10:00",
+      "departed_at": "2026-06-01T11:00",
+      "purpose": "meeting"
+    },
+    "invalid": [
+      [
+        {
+          "departed_at": "2026-06-01T09:00"
+        },
+        "Departure must not precede arrival."
+      ]
+    ],
+    "update": [
+      "purpose",
+      "tour"
+    ],
+    "routes": [
+      {
+        "id": "coworking_visitors",
+        "prompt": "coworking visitor host",
+        "base": "coworking_visitors",
+        "calls": [
+          "patch"
+        ]
+      },
+      {
+        "id": "coworking_visitors",
+        "prompt": "log coworking visitor arrivals and departures",
+        "base": "coworking_visitors",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      },
+      {
+        "id": "coworking_space",
+        "prompt": "coworking space rooms member reservations",
+        "base": "coworking_space",
+        "calls": []
+      }
+    ],
+    "limit": "Authorized staff share visit records. An administrator corrects entries. This does not grant building access, verify visitor identity, or integrate with door hardware."
+  },
+  {
+    "id": "pharmacy_supplier_returns",
+    "domain": "pharmacy",
+    "roles": [
+      "return_preparer",
+      "return_supervisor"
+    ],
+    "entity": "SupplierReturn",
+    "seed": [
+      [
+        "Medication",
+        "med",
+        {
+          "name": "Example item",
+          "catalog_code": "MED-5"
+        }
+      ],
+      [
+        "Supplier",
+        "supplier",
+        {
+          "name": "Example supplier",
+          "reference": "SUP-5"
+        }
+      ]
+    ],
+    "create": {
+      "medication": "$med",
+      "supplier": "$supplier",
+      "lot_code": "TEST-1",
+      "quantity": 3,
+      "reason": "Supplier instructed return"
+    },
+    "invalid": [
+      [
+        {
+          "quantity": 0
+        },
+        "Return quantity must be at least one."
+      ]
+    ],
+    "workflow": [
+      "draft",
+      "submit",
+      "submitted",
+      "clear_return",
+      "cleared_for_return"
+    ],
+    "routes": [
+      {
+        "id": "pharmacy_supplier_returns",
+        "prompt": "pharmacy medication supplier return",
+        "base": "pharmacy_supplier_returns",
+        "calls": []
+      },
+      {
+        "id": "pharmacy_supplier_returns",
+        "prompt": "record medicines returned to a pharmacy supplier",
+        "base": "pharmacy",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      },
+      {
+        "id": "pharmacy",
+        "prompt": "pharmacy medication prescriptions",
+        "base": "pharmacy",
+        "calls": []
+      }
+    ],
+    "limit": "Authorized staff share return records. A supervisor records an internal clearance. This does not provide medicine handling guidance, create a shipment, change inventory, or settle supplier credit."
+  },
+  {
+    "id": "restaurant_waste_records",
+    "domain": "restaurant",
+    "roles": [
+      "waste_recorder",
+      "kitchen_manager"
+    ],
+    "entity": "WasteEntry",
+    "seed": [
+      [
+        "Ingredient",
+        "ingredient",
+        {
+          "name": "Example produce",
+          "unit": "kilograms"
+        }
+      ],
+      [
+        "WasteReason",
+        "reason",
+        {
+          "name": "Preparation loss",
+          "description": "Preparation trimmings"
+        }
+      ]
+    ],
+    "create": {
+      "ingredient": "$ingredient",
+      "reason": "$reason",
+      "discarded_on": "2026-06-01",
+      "quantity": "2.50",
+      "disposition": "compost"
+    },
+    "invalid": [
+      [
+        {
+          "quantity": "0"
+        },
+        "Waste quantity must be at least 0.01."
+      ]
+    ],
+    "update": [
+      "disposition",
+      "other"
+    ],
+    "routes": [
+      {
+        "id": "restaurant_waste_records",
+        "prompt": "restaurant ingredient waste records",
+        "base": "restaurant_waste_records",
+        "calls": [
+          "patch"
+        ]
+      },
+      {
+        "id": "restaurant_waste_records",
+        "prompt": "log restaurant food waste quantities",
+        "base": "restaurant_waste_records",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      },
+      {
+        "id": "restaurant_recipes",
+        "prompt": "restaurant recipe ingredients",
+        "base": "restaurant_recipes",
+        "calls": [
+          "patch"
+        ]
+      },
+      {
+        "id": "restaurant",
+        "prompt": "restaurant menu orders and tables",
+        "base": "restaurant",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      }
+    ],
+    "limit": "Authorized kitchen staff share waste records. Waste quantities use the ingredient's declared unit. It does not reconcile stock, convert units, or determine disposal compliance."
+  },
+  {
+    "id": "fleet_mileage",
+    "domain": "car_rental",
+    "roles": [
+      "fleet_clerk",
+      "fleet_manager"
+    ],
+    "entity": "MileageEntry",
+    "seed": [
+      [
+        "Vehicle",
+        "vehicle",
+        {
+          "registration": "TEST-10",
+          "description": "Sample fleet car"
+        }
+      ],
+      [
+        "TripPurpose",
+        "purpose",
+        {
+          "title": "Move between branches"
+        }
+      ]
+    ],
+    "create": {
+      "vehicle": "$vehicle",
+      "purpose": "$purpose",
+      "logged_on": "2026-06-01",
+      "opening_km": 101,
+      "closing_km": 120,
+      "entry_type": "business"
+    },
+    "invalid": [
+      [
+        {
+          "closing_km": 100
+        },
+        "Closing mileage must not be less than opening mileage."
+      ]
+    ],
+    "update": [
+      "entry_type",
+      "operational"
+    ],
+    "routes": [
+      {
+        "id": "fleet_mileage",
+        "prompt": "car rental mileage entry",
+        "base": "fleet_mileage",
+        "calls": [
+          "patch"
+        ]
+      },
+      {
+        "id": "fleet_mileage",
+        "prompt": "record odometer mileage for a rental car fleet",
+        "base": "fleet_mileage",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      },
+      {
+        "id": "car_rental",
+        "prompt": "car rental vehicle customer records",
+        "base": "car_rental",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      }
+    ],
+    "limit": "Authorized fleet staff share mileage records. The app checks each entry independently. It does not verify odometer readings, enforce continuity across trips, track GPS or manage reservations."
+  },
+  {
+    "id": "event_sponsor_deliverables",
+    "domain": "event_planning",
+    "roles": [
+      "sponsorship_clerk",
+      "sponsorship_manager"
+    ],
+    "entity": "Deliverable",
+    "seed": [
+      [
+        "Event",
+        "event",
+        {
+          "name": "Sample event",
+          "held_on": "2026-08-10"
+        }
+      ],
+      [
+        "Sponsor",
+        "sponsor",
+        {
+          "name": "Example sponsor"
+        }
+      ]
+    ],
+    "create": {
+      "event": "$event",
+      "sponsor": "$sponsor",
+      "title": "Sponsor logo on sign",
+      "due_on": "2026-08-05",
+      "evidence_note": "Staff observed the sign."
+    },
+    "unique": true,
+    "workflow": [
+      "draft",
+      "submit",
+      "submitted",
+      "confirm_delivery",
+      "confirmed"
+    ],
+    "routes": [
+      {
+        "id": "event_sponsor_deliverables",
+        "prompt": "event sponsor deliverable",
+        "base": "event_sponsor_deliverables",
+        "calls": [
+          "patch"
+        ]
+      },
+      {
+        "id": "event_sponsor_deliverables",
+        "prompt": "record fulfillment of event sponsor benefits",
+        "base": "event_sponsor_deliverables",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      },
+      {
+        "id": "event_planning",
+        "prompt": "event planning venue records",
+        "base": "event_planning",
+        "calls": [
+          "patch"
+        ]
+      },
+      {
+        "id": "event_speaker_review",
+        "prompt": "event talk proposal speaker",
+        "base": "event_speaker_review",
+        "calls": [
+          "patch"
+        ]
+      }
+    ],
+    "limit": "Authorized staff share sponsor deliverables. Managers confirm staff evidence notes. It does not collect payments, publish ads, verify delivery externally, or provide sponsor self-service."
+  },
+  {
+    "id": "library_catalog_corrections",
+    "domain": "library",
+    "roles": [
+      "catalog_reviewer",
+      "catalog_manager"
+    ],
+    "entity": "CatalogCorrection",
+    "seed": [
+      [
+        "BibliographicRecord",
+        "book",
+        {
+          "title": "Sample title",
+          "catalog_reference": "LIB-5"
+        }
+      ],
+      [
+        "CorrectionCategory",
+        "category",
+        {
+          "name": "Title transcription",
+          "guidance": "Record the proposed text."
+        }
+      ]
+    ],
+    "create": {
+      "record": "$book",
+      "category": "$category",
+      "proposed_text": "Corrected title",
+      "reason": "Transcription discrepancy"
+    },
+    "owned": true,
+    "search": "Corrected title",
+    "workflow": [
+      "draft",
+      "submit",
+      "submitted",
+      "approve",
+      "approved"
+    ],
+    "routes": [
+      {
+        "id": "library_catalog_corrections",
+        "prompt": "library catalog correction category",
+        "base": "library_catalog_corrections",
+        "calls": [
+          "patch"
+        ]
+      },
+      {
+        "id": "library_catalog_corrections",
+        "prompt": "review corrections to the library book catalog",
+        "base": "library_catalog_corrections",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      },
+      {
+        "id": "library",
+        "prompt": "library catalog books and authors",
+        "base": "library",
+        "calls": []
+      }
+    ],
+    "limit": "Each reviewer owns their proposed changes. A manager reviews all proposals. Approval records a decision, and catalog staff apply the correction separately."
+  },
+  {
+    "id": "service_change_requests",
+    "domain": "helpdesk_tickets",
+    "roles": [
+      "change_author",
+      "change_coordinator"
+    ],
+    "entity": "ServiceChange",
+    "seed": [
+      [
+        "Service",
+        "service",
+        {
+          "name": "Internal document catalog",
+          "business_owner": "Operations team"
+        }
+      ],
+      [
+        "ChangeWindow",
+        "window",
+        {
+          "reference": "WINDOW-1",
+          "starts_at": "2026-06-06T11:00:00+00:00",
+          "ends_at": "2026-06-06T12:00:00+00:00"
+        }
+      ]
+    ],
+    "create": {
+      "service": "$service",
+      "window": "$window",
+      "summary": "Update labels",
+      "rollback_plan": "Restore prior label list",
+      "impact": "low"
+    },
+    "invalid": [
+      [
+        {
+          "rollback_plan": ""
+        },
+        "This field is required."
+      ]
+    ],
+    "owned": true,
+    "search": "Update labels",
+    "workflow": [
+      "draft",
+      "submit",
+      "submitted",
+      "authorize",
+      "authorized"
+    ],
+    "routes": [
+      {
+        "id": "service_change_requests",
+        "prompt": "helpdesk service change window",
+        "base": "service_change_requests",
+        "calls": [
+          "patch"
+        ]
+      },
+      {
+        "id": "service_change_requests",
+        "prompt": "review proposed service changes in an IT helpdesk",
+        "base": "service_change_requests",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      },
+      {
+        "id": "helpdesk_tickets",
+        "prompt": "helpdesk support ticket records",
+        "base": "helpdesk_tickets",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      },
+      {
+        "id": "it_asset_requests",
+        "prompt": "helpdesk asset requests",
+        "base": "it_asset_requests",
+        "calls": [
+          "patch"
+        ]
+      }
+    ],
+    "limit": "Authors see their own changes. Coordinators review them and maintain windows. The app records authorization and rollback notes. It does not execute changes, enforce window overlap or perform rollbacks."
+  },
+  {
+    "id": "admissions_interviews",
+    "domain": "college_admissions",
+    "roles": [
+      "interview_clerk",
+      "interview_manager"
+    ],
+    "entity": "Interview",
+    "seed": [
+      [
+        "Applicant",
+        "applicant",
+        {
+          "name": "Sample applicant",
+          "reference": "A-341"
+        }
+      ],
+      [
+        "InterviewPanel",
+        "panel",
+        {
+          "name": "Panel one",
+          "program": "Example program"
+        }
+      ]
+    ],
+    "create": {
+      "applicant": "$applicant",
+      "panel": "$panel",
+      "starts_at": "2026-07-01T11:00",
+      "ends_at": "2026-07-01T11:30",
+      "attendance": "scheduled"
+    },
+    "invalid": [
+      [
+        {
+          "ends_at": "2026-07-01T11:00"
+        },
+        "Interview end must be after its start."
+      ]
+    ],
+    "unique": true,
+    "update": [
+      "attendance",
+      "attended"
+    ],
+    "routes": [
+      {
+        "id": "admissions_interviews",
+        "prompt": "college admissions interview panel",
+        "base": "admissions_interviews",
+        "calls": [
+          "patch"
+        ]
+      },
+      {
+        "id": "admissions_interviews",
+        "prompt": "record admissions interviews for college applicants",
+        "base": "admissions_interviews",
+        "calls": []
+      },
+      {
+        "id": "college_admissions",
+        "prompt": "college admission application review",
+        "base": "college_admissions",
+        "calls": []
+      },
+      {
+        "id": "admissions_document_review",
+        "prompt": "college admissions document receipt",
+        "base": "admissions_document_review",
+        "calls": [
+          "patch"
+        ]
+      }
+    ],
+    "limit": "Authorized admissions staff share interview information. Records are entered manually. The app does not detect overlapping sessions or make or recommend admissions decisions."
+  },
+  {
+    "id": "tuition_fee_schedules",
+    "domain": "tuition_center",
+    "roles": [
+      "fee_clerk",
+      "fee_manager"
+    ],
+    "entity": "Installment",
+    "seed": [
+      [
+        "Learner",
+        "learner",
+        {
+          "name": "Sample learner",
+          "reference": "L-45"
+        }
+      ],
+      [
+        "FeePlan",
+        "plan",
+        {
+          "code": "TERM-1",
+          "label": "First term",
+          "currency": "INR"
+        }
+      ]
+    ],
+    "create": {
+      "learner": "$learner",
+      "plan": "$plan",
+      "sequence": 1,
+      "amount": "100.00",
+      "due_on": "2026-07-01",
+      "state": "planned"
+    },
+    "invalid": [
+      [
+        {
+          "amount": "0"
+        },
+        "Installment amount must be at least 0.01."
+      ]
+    ],
+    "unique": true,
+    "update": [
+      "state",
+      "waived"
+    ],
+    "routes": [
+      {
+        "id": "tuition_fee_schedules",
+        "prompt": "tuition fee plan installment",
+        "base": "tuition_fee_schedules",
+        "calls": [
+          "patch"
+        ]
+      },
+      {
+        "id": "tuition_fee_schedules",
+        "prompt": "record learner fee installments and due dates for tuition",
+        "base": "tuition_fee_schedules",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      },
+      {
+        "id": "tuition_center",
+        "prompt": "tuition center student course enrollment",
+        "base": "tuition_center",
+        "calls": []
+      }
+    ],
+    "limit": "Authorized tuition staff share schedules. Each installment is entered manually. The app does not settle payments, generate a payment ledger, apply late fees or expose a learner portal."
+  },
+  {
+    "id": "hostel_room_handovers",
+    "domain": "hostel",
+    "roles": [
+      "handover_clerk",
+      "hostel_supervisor"
+    ],
+    "entity": "KeyHandover",
+    "seed": [
+      [
+        "Room",
+        "room",
+        {
+          "number": "H4",
+          "location": "North hallway"
+        }
+      ],
+      [
+        "KeySet",
+        "key",
+        {
+          "tag": "KEY-4",
+          "room": "$room"
+        }
+      ]
+    ],
+    "create": {
+      "key_set": "$key",
+      "recipient": "Sample resident",
+      "issued_on": "2026-08-10",
+      "returned_on": "",
+      "condition": "intact"
+    },
+    "invalid": [
+      [
+        {
+          "returned_on": "2026-08-09"
+        },
+        "Return date must not precede issue."
+      ]
+    ],
+    "update": [
+      "condition",
+      "damage_recorded"
+    ],
+    "routes": [
+      {
+        "id": "hostel_room_handovers",
+        "prompt": "hostel room key handover",
+        "base": "hostel_room_handovers",
+        "calls": []
+      },
+      {
+        "id": "hostel_room_handovers",
+        "prompt": "track key sets issued to hostel residents",
+        "base": "hostel_room_handovers",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      },
+      {
+        "id": "hostel",
+        "prompt": "hostel room guest records",
+        "base": "hostel",
+        "calls": []
+      }
+    ],
+    "limit": "Authorized hostel staff share key custody records. It does not unlock a room, prevent overlapping issues, track deposits, or verify identity."
+  },
+  {
+    "id": "laundry_quality_checks",
+    "domain": "laundry",
+    "roles": [
+      "laundry_inspector",
+      "quality_manager"
+    ],
+    "entity": "QualityCheck",
+    "seed": [
+      [
+        "WashProgram",
+        "reference",
+        {
+          "program_code": "COTTON",
+          "description": "Cotton regular cycle"
+        }
+      ],
+      [
+        "WashBatch",
+        "batch",
+        {
+          "batch_code": "QA-002",
+          "washed_on": "2026-11-13",
+          "program": "$reference"
+        }
+      ]
+    ],
+    "create": {
+      "batch": "$batch",
+      "inspection_code": "QC-101",
+      "checked_items": 12,
+      "rework_items": 2,
+      "notes": "Staining check"
+    },
+    "invalid": [
+      [
+        {
+          "rework_items": 13
+        },
+        "Rework items cannot exceed checked items."
+      ]
+    ],
+    "unique": true,
+    "workflow": [
+      "draft",
+      "submit",
+      "submitted",
+      "review",
+      "reviewed"
+    ],
+    "routes": [
+      {
+        "id": "laundry_quality_checks",
+        "prompt": "laundry batch quality check",
+        "base": "laundry_quality_checks",
+        "calls": [
+          "patch"
+        ]
+      },
+      {
+        "id": "laundry_quality_checks",
+        "prompt": "laundry rework items",
+        "base": "laundry_quality_checks",
+        "calls": [
+          "patch"
+        ]
+      },
+      {
+        "id": "laundry",
+        "prompt": "laundry customer orders and invoices",
+        "base": "laundry",
+        "calls": []
+      }
+    ],
+    "limit": "Staff only. No rewash scheduling, consumer access or automated notification."
+  },
+  {
+    "id": "salon_supply_usage",
+    "domain": "salon",
+    "roles": [
+      "salon_assistant",
+      "salon_manager"
+    ],
+    "entity": "UsageLog",
+    "seed": [
+      [
+        "SupplyBrand",
+        "reference",
+        {
+          "brand_code": "B-102",
+          "display_name": "Example Professional"
+        }
+      ],
+      [
+        "Consumable",
+        "supply",
+        {
+          "name": "Shampoo",
+          "unit": "ml",
+          "brand": "$reference"
+        }
+      ]
+    ],
+    "create": {
+      "consumable": "$supply",
+      "used_on": "2026-11-13",
+      "amount": 20,
+      "station": "wash",
+      "note": "Morning session"
+    },
+    "invalid": [
+      [
+        {
+          "amount": 0
+        },
+        "Record a positive amount."
+      ]
+    ],
+    "update": [
+      "note",
+      "Corrected station note"
+    ],
+    "routes": [
+      {
+        "id": "salon_supply_usage",
+        "prompt": "salon consumable usage records",
+        "base": "salon_supply_usage",
+        "calls": [
+          "patch"
+        ]
+      },
+      {
+        "id": "salon_supply_usage",
+        "prompt": "salon treatment supplies amount used",
+        "base": "salon_supply_usage",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      },
+      {
+        "id": "salon",
+        "prompt": "salon client appointments and services",
+        "base": "salon",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      }
+    ],
+    "limit": "Staff only. No client data, stock adjustments, ordering or treatment advice."
+  },
+  {
+    "id": "parking_lot_inspections",
+    "domain": "parking",
+    "roles": [
+      "parking_inspector",
+      "facility_manager"
+    ],
+    "entity": "ConditionInspection",
+    "seed": [
+      [
+        "ParkingFacility",
+        "reference",
+        {
+          "facility_code": "LOT-20",
+          "address": "Example Cross Street"
+        }
+      ],
+      [
+        "ParkingZone",
+        "zone",
+        {
+          "zone_code": "C-1",
+          "location": "West entrance",
+          "facility": "$reference"
+        }
+      ]
+    ],
+    "create": {
+      "zone": "$zone",
+      "inspected_on": "2026-11-13",
+      "surface": "worn",
+      "finding": "Faded markings"
+    },
+    "owned": true,
+    "search": "Faded markings",
+    "unique": true,
+    "workflow": [
+      "draft",
+      "submit",
+      "submitted",
+      "review",
+      "reviewed"
+    ],
+    "routes": [
+      {
+        "id": "parking_lot_inspections",
+        "prompt": "parking zone condition inspection",
+        "base": "parking_lot_inspections",
+        "calls": [
+          "patch"
+        ]
+      },
+      {
+        "id": "parking_lot_inspections",
+        "prompt": "inspect parking lot surface damage",
+        "base": "parking",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      },
+      {
+        "id": "parking_permits",
+        "prompt": "parking permits vehicles",
+        "base": "parking_permits",
+        "calls": []
+      },
+      {
+        "id": "parking",
+        "prompt": "parking vehicle spot records",
+        "base": "parking",
+        "calls": []
+      }
+    ],
+    "limit": "Inspectors see their own reports; managers see all. No repair dispatch, permit decisions or vehicle data."
+  },
+  {
+    "id": "hotel_rate_review",
+    "domain": "hotel",
+    "roles": [
+      "rate_coordinator",
+      "revenue_manager"
+    ],
+    "entity": "RateProposal",
+    "seed": [
+      [
+        "RatePlan",
+        "reference",
+        {
+          "plan_code": "FLEX",
+          "occupancy_terms": "Flexible rate for double occupancy"
+        }
+      ],
+      [
+        "RoomCategory",
+        "category",
+        {
+          "name": "Standard suite",
+          "base_occupancy": 2
+        }
+      ]
+    ],
+    "create": {
+      "room_category": "$category",
+      "rate_label": "Weekend proposal",
+      "effective_on": "2026-12-20",
+      "nightly_rate": "34.50",
+      "justification": "Winter rate review",
+      "rate_plan": "$reference"
+    },
+    "invalid": [
+      [
+        {
+          "nightly_rate": "-1"
+        },
+        "The nightly rate cannot be negative."
+      ]
+    ],
+    "owned": true,
+    "search": "Weekend proposal",
+    "workflow": [
+      "draft",
+      "submit",
+      "submitted",
+      "approve",
+      "approved"
+    ],
+    "routes": [
+      {
+        "id": "hotel_rate_review",
+        "prompt": "hotel nightly rate proposal",
+        "base": "hotel_rate_review",
+        "calls": [
+          "patch"
+        ]
+      },
+      {
+        "id": "hotel_rate_review",
+        "prompt": "review hotel room rate changes",
+        "base": "hotel_rate_review",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      },
+      {
+        "id": "hotel_room_blocks",
+        "prompt": "hotel room blocks",
+        "base": "hotel_room_blocks",
+        "calls": [
+          "patch"
+        ]
+      },
+      {
+        "id": "hotel",
+        "prompt": "hotel guest room records",
+        "base": "hotel",
+        "calls": []
+      }
+    ],
+    "limit": "Creator and manager access. Approval does not change reservations, publish prices or charge guests."
+  },
+  {
+    "id": "coworking_membership_pauses",
+    "domain": "coworking_space",
+    "roles": [
+      "membership_coordinator",
+      "membership_manager"
+    ],
+    "entity": "MembershipPause",
+    "seed": [
+      [
+        "Plan",
+        "reference",
+        {
+          "plan_code": "STANDARD",
+          "title": "Standard month-to-month"
+        }
+      ],
+      [
+        "Member",
+        "member",
+        {
+          "member_code": "M-442",
+          "display_name": "Sam Example",
+          "plan": "$reference"
+        }
+      ]
+    ],
+    "create": {
+      "member": "$member",
+      "starts_on": "2026-12-01",
+      "ends_on": "2026-12-15",
+      "reason": "travel"
+    },
+    "invalid": [
+      [
+        {
+          "ends_on": "2026-11-10"
+        },
+        "The end date must not precede the start date."
+      ]
+    ],
+    "owned": true,
+    "search": "travel",
+    "workflow": [
+      "draft",
+      "submit",
+      "submitted",
+      "approve",
+      "approved"
+    ],
+    "routes": [
+      {
+        "id": "coworking_membership_pauses",
+        "prompt": "coworking membership pause",
+        "base": "coworking_membership_pauses",
+        "calls": [
+          "patch"
+        ]
+      },
+      {
+        "id": "coworking_membership_pauses",
+        "prompt": "coworking member travel hold dates",
+        "base": "coworking_space",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      },
+      {
+        "id": "coworking_space",
+        "prompt": "coworking member room reservation",
+        "base": "coworking_space",
+        "calls": []
+      }
+    ],
+    "limit": "Staff manage pause requests. Approval records a decision without disabling door access, changing billing or preventing overlapping pauses."
+  },
+  {
+    "id": "ngo_campaign_budget_reviews",
+    "domain": "ngo_donations",
+    "roles": [
+      "fundraising_officer",
+      "fundraising_manager"
+    ],
+    "entity": "BudgetProposal",
+    "seed": [
+      [
+        "BudgetCategory",
+        "reference",
+        {
+          "category_code": "OUTREACH",
+          "name": "Community outreach"
+        }
+      ],
+      [
+        "FundraisingCampaign",
+        "campaign",
+        {
+          "name": "Reading room campaign",
+          "opens_on": "2026-12-01"
+        }
+      ]
+    ],
+    "create": {
+      "campaign": "$campaign",
+      "title": "Printed outreach materials",
+      "amount_requested": "100.00",
+      "purpose": "Campaign leaflets",
+      "budget_category": "$reference"
+    },
+    "invalid": [
+      [
+        {
+          "amount_requested": "0.00"
+        },
+        "Propose a positive budget."
+      ]
+    ],
+    "owned": true,
+    "search": "Printed outreach materials",
+    "workflow": [
+      "draft",
+      "submit",
+      "submitted",
+      "approve",
+      "approved"
+    ],
+    "limit": "Creator and manager access. Approval records the planned amount. No donor disbursement, expenses or payment settlement.",
+    "routes": [
+      {
+        "id": "ngo_campaign_budget_reviews",
+        "prompt": "ngo campaign budget proposal",
+        "base": "ngo_campaign_budget_reviews",
+        "calls": [
+          "patch"
+        ]
+      },
+      {
+        "id": "ngo_campaign_budget_reviews",
+        "prompt": "review budgets for a charity fundraising campaign",
+        "base": "ngo_campaign_budget_reviews",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      },
+      {
+        "id": "ngo_donations",
+        "prompt": "ngo donor donation records",
+        "base": "ngo_donations",
+        "calls": []
+      }
+    ]
+  },
+  {
+    "id": "equipment_decommissioning",
+    "domain": "equipment_maintenance",
+    "roles": [
+      "equipment_custodian",
+      "asset_manager"
+    ],
+    "entity": "DecommissionRequest",
+    "seed": [
+      [
+        "AssetCategory",
+        "reference",
+        {
+          "category_code": "TRAINING",
+          "category_name": "Training instrumentation"
+        }
+      ],
+      [
+        "Asset",
+        "asset",
+        {
+          "asset_tag": "TST-402",
+          "name": "Pressure gauge trainer",
+          "category": "$reference"
+        }
+      ]
+    ],
+    "create": {
+      "asset": "$asset",
+      "reference_code": "REMOVE-001",
+      "requested_on": "2026-12-01",
+      "reason": "Outdated training unit"
+    },
+    "owned": true,
+    "search": "REMOVE-001",
+    "unique": true,
+    "workflow": [
+      "draft",
+      "submit",
+      "submitted",
+      "approve",
+      "approved"
+    ],
+    "limit": "Creator and manager access. No asset disposal, write-off, maintenance action or automated inventory changes.",
+    "routes": [
+      {
+        "id": "equipment_decommissioning",
+        "prompt": "equipment decommission request",
+        "base": "equipment_decommissioning",
+        "calls": [
+          "patch"
+        ]
+      },
+      {
+        "id": "equipment_decommissioning",
+        "prompt": "approve retiring worn equipment assets",
+        "base": "equipment_decommissioning",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      },
+      {
+        "id": "equipment_maintenance",
+        "prompt": "equipment repair work orders",
+        "base": "equipment_maintenance",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "inventory_reorder_settings",
+    "domain": "inventory",
+    "roles": [
+      "inventory_analyst",
+      "stock_manager"
+    ],
+    "entity": "ReorderSetting",
+    "seed": [
+      [
+        "SupplySource",
+        "reference",
+        {
+          "source_code": "SUP-27",
+          "display_name": "Example Packaging",
+          "source_kind": "vendor"
+        }
+      ],
+      [
+        "StockProduct",
+        "product",
+        {
+          "sku": "BIN-220",
+          "name": "Archive boxes",
+          "source": "$reference"
+        }
+      ]
+    ],
+    "create": {
+      "product": "$product",
+      "minimum_stock": 4,
+      "target_stock": 20,
+      "review_note": "Quarterly review"
+    },
+    "invalid": [
+      [
+        {
+          "target_stock": 2
+        },
+        "Target stock must meet the minimum."
+      ]
+    ],
+    "update": [
+      "review_note",
+      "Checked by stock manager"
+    ],
+    "unique": true,
+    "limit": "Staff only. Records threshold settings without reading stock balances, ordering, alerts or replenishment.",
+    "routes": [
+      {
+        "id": "inventory_reorder_settings",
+        "prompt": "inventory stock product minimum target stock",
+        "base": "inventory_reorder_settings",
+        "calls": [
+          "patch"
+        ]
+      },
+      {
+        "id": "inventory_reorder_settings",
+        "prompt": "inventory reorder threshold settings",
+        "base": "inventory_reorder_settings",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      },
+      {
+        "id": "inventory_reorder_settings",
+        "prompt": "stock product minimum and target stock levels",
+        "base": "inventory_reorder_settings",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      },
+      {
+        "id": "inventory",
+        "prompt": "inventory products and stock movements",
+        "base": "inventory",
+        "calls": []
+      }
+    ]
+  },
+  {
+    "id": "warehouse_loading_checks",
+    "domain": "warehouse",
+    "roles": [
+      "dispatch_clerk",
+      "dispatch_manager"
+    ],
+    "entity": "LoadingCheck",
+    "seed": [
+      [
+        "LoadingDock",
+        "reference",
+        {
+          "dock_code": "DOCK-2",
+          "location_label": "West dispatch"
+        }
+      ],
+      [
+        "OutboundLoad",
+        "load",
+        {
+          "load_code": "LOAD-125",
+          "dispatch_on": "2026-12-01",
+          "dock": "$reference"
+        }
+      ]
+    ],
+    "create": {
+      "load": "$load",
+      "expected_packages": 14,
+      "loaded_packages": 12,
+      "checked_by_label": "Dock 2 checker",
+      "notes": "Two packages short"
+    },
+    "invalid": [
+      [
+        {
+          "loaded_packages": 15
+        },
+        "Loaded packages cannot exceed the expected count."
+      ]
+    ],
+    "unique": true,
+    "workflow": [
+      "draft",
+      "submit",
+      "submitted",
+      "confirm",
+      "confirmed"
+    ],
+    "limit": "Dispatch team access. Confirmation accepts documented counts including a partial load; it does not dispatch a vehicle or adjust stock.",
+    "routes": [
+      {
+        "id": "warehouse_loading_checks",
+        "prompt": "warehouse expected packages",
+        "base": "warehouse_loading_checks",
+        "calls": [
+          "patch"
+        ]
+      },
+      {
+        "id": "warehouse_loading_checks",
+        "prompt": "warehouse outbound loading check",
+        "base": "warehouse_loading_checks",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      },
+      {
+        "id": "warehouse_loading_checks",
+        "prompt": "record expected and loaded packages for outbound warehouse loads",
+        "base": "warehouse_loading_checks",
+        "calls": [
+          "patch"
+        ]
+      },
+      {
+        "id": "warehouse_putaway",
+        "prompt": "warehouse putaway bin log",
+        "base": "warehouse_putaway",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rental_condition_reports",
+    "domain": "car_rental",
+    "roles": [
+      "rental_inspector",
+      "rental_manager"
+    ],
+    "entity": "ConditionReport",
+    "seed": [
+      [
+        "InspectionSite",
+        "reference",
+        {
+          "site_code": "DEPOT-1",
+          "location_label": "Main vehicle depot"
+        }
+      ],
+      [
+        "RentalVehicle",
+        "vehicle",
+        {
+          "vehicle_code": "CAR-125",
+          "model_name": "Demo hatchback"
+        }
+      ]
+    ],
+    "create": {
+      "vehicle": "$vehicle",
+      "report_code": "COND-225",
+      "inspected_on": "2026-12-01",
+      "phase": "return",
+      "condition_grade": "minor",
+      "observations": "Rear panel mark documented",
+      "site": "$reference"
+    },
+    "owned": true,
+    "search": "COND-225",
+    "unique": true,
+    "workflow": [
+      "draft",
+      "submit",
+      "submitted",
+      "review",
+      "reviewed"
+    ],
+    "limit": "Creator and manager access. No customer record linkage, photos, automated damage charges or repair dispatch.",
+    "routes": [
+      {
+        "id": "rental_condition_reports",
+        "prompt": "car rental vehicle condition",
+        "base": "rental_condition_reports",
+        "calls": []
+      },
+      {
+        "id": "rental_condition_reports",
+        "prompt": "review condition of rental vehicles when returned",
+        "base": "rental_condition_reports",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      },
+      {
+        "id": "fleet_mileage",
+        "prompt": "car rental fleet odometer records",
+        "base": "fleet_mileage",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "library_interlibrary_requests",
+    "domain": "library",
+    "roles": [
+      "interlibrary_clerk",
+      "lending_supervisor"
+    ],
+    "entity": "Request",
+    "seed": [
+      [
+        "MaterialFormat",
+        "reference",
+        {
+          "format_label": "Print monograph",
+          "lending_notes": "Partner lending rules as supplied"
+        }
+      ],
+      [
+        "PartnerLibrary",
+        "partner",
+        {
+          "library_code": "PARTNER-2",
+          "name": "Hilltop Research Library"
+        }
+      ]
+    ],
+    "create": {
+      "lending_library": "$partner",
+      "request_code": "ILL-102",
+      "title": "Local archive handbook",
+      "requested_on": "2026-11-29",
+      "request_note": "Staff request",
+      "material_format": "$reference"
+    },
+    "unique": true,
+    "workflow": [
+      "draft",
+      "submit",
+      "submitted",
+      "mark_received",
+      "received"
+    ],
+    "limit": "Staff only. Manually tracks a requested and received title. No partner messaging, circulation synchronization, due dates or borrower accounts.",
+    "routes": [
+      {
+        "id": "library_interlibrary_requests",
+        "prompt": "library partner library request",
+        "base": "library_interlibrary_requests",
+        "calls": []
+      },
+      {
+        "id": "library_interlibrary_requests",
+        "prompt": "library interlibrary borrowing request",
+        "base": "library_interlibrary_requests",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      },
+      {
+        "id": "library_interlibrary_requests",
+        "prompt": "record title requests to partner libraries",
+        "base": "library_interlibrary_requests",
+        "calls": [
+          "patch"
+        ]
+      },
+      {
+        "id": "library_circulation",
+        "prompt": "library checkout return circulation",
+        "base": "library_circulation",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      },
+      {
+        "id": "library_hold_requests",
+        "prompt": "library title hold request",
+        "base": "library_hold_requests",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pharmacy_storage_readings",
+    "domain": "pharmacy",
+    "roles": [
+      "pharmacy_storekeeper",
+      "pharmacy_supervisor"
+    ],
+    "entity": "TemperatureReading",
+    "seed": [
+      [
+        "StorageRoom",
+        "reference",
+        {
+          "room_code": "RM-12",
+          "location_label": "Example stockroom",
+          "area_type": "stockroom"
+        }
+      ],
+      [
+        "StorageUnit",
+        "cabinet",
+        {
+          "unit_code": "STOR-17",
+          "location_label": "Storage bench",
+          "room": "$reference"
+        }
+      ]
+    ],
+    "create": {
+      "storage_unit": "$cabinet",
+      "recorded_at": "2026-11-29T10:00",
+      "celsius": "4.50",
+      "note": "Morning manual reading"
+    },
+    "invalid": [
+      [
+        {
+          "celsius": "250"
+        },
+        "Use the supported recording range of -100 to 150 Celsius."
+      ]
+    ],
+    "unique": true,
+    "update": [
+      "note",
+      "Checked at shift handover"
+    ],
+    "limit": "Staff only. Range checks input plausibility. No automatic sensors, alerting, medicine-specific thresholds or safety decisions.",
+    "routes": [
+      {
+        "id": "pharmacy_storage_readings",
+        "prompt": "pharmacy storage temperature reading",
+        "base": "pharmacy_storage_readings",
+        "calls": [
+          "patch"
+        ]
+      },
+      {
+        "id": "pharmacy_storage_readings",
+        "prompt": "enter cabinet temperatures at a pharmacy",
+        "base": "pharmacy_storage_readings",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      },
+      {
+        "id": "pharmacy",
+        "prompt": "pharmacy medication prescriptions",
+        "base": "pharmacy",
+        "calls": []
+      }
+    ]
+  },
+  {
+    "id": "event_volunteer_shifts",
+    "domain": "event_planning",
+    "roles": [
+      "volunteer_coordinator",
+      "event_manager"
+    ],
+    "entity": "Shift",
+    "seed": [
+      [
+        "Volunteer",
+        "volunteer",
+        {
+          "volunteer_code": "VOL-471",
+          "display_name": "Volunteer Example"
+        }
+      ],
+      [
+        "DutyStation",
+        "station",
+        {
+          "name": "Information Desk",
+          "location_label": "North hall",
+          "station_kind": "information"
+        }
+      ]
+    ],
+    "create": {
+      "volunteer": "$volunteer",
+      "station": "$station",
+      "starts_at": "2026-11-29T10:00",
+      "ends_at": "2026-11-29T12:00",
+      "task_note": "Hand out schedules"
+    },
+    "invalid": [
+      [
+        {
+          "ends_at": "2026-11-29T09:00"
+        },
+        "A shift must end after it starts."
+      ]
+    ],
+    "unique": true,
+    "update": [
+      "task_note",
+      "Hand out schedules and maps"
+    ],
+    "limit": "Staff-only roster. Duplicate start times for one volunteer are blocked. No overlap detection, volunteer self-service or automated reminders.",
+    "routes": [
+      {
+        "id": "event_volunteer_shifts",
+        "prompt": "event planning shift duty station",
+        "base": "event_volunteer_shifts",
+        "calls": [
+          "patch"
+        ]
+      },
+      {
+        "id": "event_volunteer_shifts",
+        "prompt": "event volunteer shift roster",
+        "base": "ngo_donations",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      },
+      {
+        "id": "event_volunteer_shifts",
+        "prompt": "plan volunteer duty stations for an event",
+        "base": "ngo_donations",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      },
+      {
+        "id": "event_planning",
+        "prompt": "event planning venue records",
+        "base": "event_planning",
+        "calls": [
+          "patch"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "veterinary_referrals",
+    "domain": "vet_clinic",
+    "roles": [
+      "referring_vet",
+      "referral_coordinator"
+    ],
+    "entity": "Referral",
+    "seed": [
+      [
+        "ReferralPractice",
+        "reference",
+        {
+          "practice_name": "Example specialist practice",
+          "specialty": "Diagnostic services"
+        }
+      ],
+      [
+        "Pet",
+        "pet",
+        {
+          "case_code": "PET-904",
+          "name": "Example pet"
+        }
+      ]
+    ],
+    "create": {
+      "pet": "$pet",
+      "reference_code": "REF-77",
+      "requested_on": "2026-11-29",
+      "referral_reason": "Further follow-up requested",
+      "receiving_practice": "$reference"
+    },
+    "owned": true,
+    "search": "REF-77",
+    "unique": true,
+    "workflow": [
+      "draft",
+      "submit",
+      "submitted",
+      "accept",
+      "accepted"
+    ],
+    "limit": "Record and approve a staff referral. No advice, owner access, treatment decisions, booking or external chart exchange.",
+    "routes": [
+      {
+        "id": "veterinary_referrals",
+        "prompt": "vet clinic pet referral",
+        "base": "veterinary_referrals",
+        "calls": [
+          "patch"
+        ]
+      },
+      {
+        "id": "veterinary_referrals",
+        "prompt": "manage referrals to specialist practices for pets",
+        "base": "veterinary_referrals",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      },
+      {
+        "id": "veterinary_vaccinations",
+        "prompt": "vet clinic vaccination record",
+        "base": "veterinary_vaccinations",
+        "calls": [
+          "patch"
+        ]
+      },
+      {
+        "id": "vet_clinic",
+        "prompt": "vet clinic pet appointments",
+        "base": "vet_clinic",
+        "calls": []
+      }
+    ]
+  },
+  {
+    "id": "gym_equipment_orientations",
+    "domain": "gym",
+    "roles": [
+      "gym_trainer",
+      "gym_supervisor"
+    ],
+    "entity": "Orientation",
+    "seed": [
+      [
+        "Member",
+        "member",
+        {
+          "member_code": "MEM-151",
+          "display_name": "Member Example"
+        }
+      ],
+      [
+        "EquipmentStation",
+        "station",
+        {
+          "station_name": "Station A",
+          "location_label": "Training room",
+          "equipment_kind": "strength"
+        }
+      ]
+    ],
+    "create": {
+      "member": "$member",
+      "station": "$station",
+      "completed_on": "2026-11-29",
+      "trainer_note": "Orientation recorded by staff"
+    },
+    "unique": true,
+    "update": [
+      "trainer_note",
+      "Supervised orientation recorded"
+    ],
+    "limit": "Staff only. Records one completed orientation per member and station. No instruction, competency guarantee, renewals or equipment access control.",
+    "routes": [
+      {
+        "id": "gym_equipment_orientations",
+        "prompt": "gym member equipment orientation",
+        "base": "gym_equipment_orientations",
+        "calls": [
+          "patch"
+        ]
+      },
+      {
+        "id": "gym_equipment_orientations",
+        "prompt": "record completed equipment orientations at a gym",
+        "base": "gym_equipment_orientations",
+        "calls": [
+          "patch"
+        ]
+      },
+      {
+        "id": "gym",
+        "prompt": "gym with trainers and members",
+        "base": "gym",
+        "calls": []
+      },
+      {
+        "id": "gym_progress",
+        "prompt": "gym member measurement",
+        "base": "gym_progress",
+        "calls": [
+          "patch"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "inventory_writeoffs",
+    "domain": "inventory",
+    "roles": [
+      "stock_clerk",
+      "inventory_controller"
+    ],
+    "entity": "Writeoff",
+    "custom_check": "stock_writeoff",
+    "limit": "Staff only. Posting decreases recorded stock in this generated app. No accounting valuation, waste transfer, or effects in another app. Controllers can maintain product balances directly.",
+    "routes": [
+      {
+        "id": "inventory_writeoffs",
+        "prompt": "inventory stock product writeoff",
+        "base": "inventory_writeoffs",
+        "calls": [
+          "patch"
+        ]
+      },
+      {
+        "id": "inventory_writeoffs",
+        "prompt": "record damaged stock write off quantities",
+        "base": "inventory",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      },
+      {
+        "id": "inventory_receipts",
+        "prompt": "inventory goods receipt",
+        "base": "inventory_receipts",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      },
+      {
+        "id": "inventory",
+        "prompt": "inventory products and stock movements",
+        "base": "inventory",
+        "calls": []
+      }
+    ]
+  },
+  {
+    "id": "salon_staff_availability",
+    "domain": "salon",
+    "roles": [
+      "salon_receptionist",
+      "salon_manager"
+    ],
+    "entity": "AvailabilityWindow",
+    "seed": [
+      [
+        "SalonBranch",
+        "reference",
+        {
+          "branch_code": "SAL-1",
+          "location_name": "Example branch"
+        }
+      ],
+      [
+        "Stylist",
+        "stylist",
+        {
+          "stylist_code": "STAFF-66",
+          "display_name": "Staff Example"
+        }
+      ]
+    ],
+    "create": {
+      "stylist": "$stylist",
+      "starts_at": "2026-11-29T10:00",
+      "ends_at": "2026-11-29T18:00",
+      "category": "available",
+      "note": "Workday entry",
+      "branch": "$reference"
+    },
+    "invalid": [
+      [
+        {
+          "ends_at": "2026-11-29T08:00"
+        },
+        "A window must end after it begins."
+      ]
+    ],
+    "unique": true,
+    "update": [
+      "note",
+      "Corrected workday note"
+    ],
+    "limit": "Staff-only availability records. No overlap prevention, payroll, scheduling automation, or appointment enforcement.",
+    "routes": [
+      {
+        "id": "salon_staff_availability",
+        "prompt": "salon stylist availability window",
+        "base": "salon_staff_availability",
+        "calls": [
+          "patch"
+        ]
+      },
+      {
+        "id": "salon_staff_availability",
+        "prompt": "record available hours for each salon stylist",
+        "base": "salon",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      },
+      {
+        "id": "salon",
+        "prompt": "salon client appointments and services",
+        "base": "salon",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "school_transport_rosters",
+    "domain": "school",
+    "roles": [
+      "transport_clerk",
+      "transport_manager"
+    ],
+    "entity": "RiderAssignment",
+    "seed": [
+      [
+        "Rider",
+        "rider",
+        {
+          "rider_code": "RID-2",
+          "display_name": "Student Example"
+        }
+      ],
+      [
+        "BusRoute",
+        "route",
+        {
+          "route_code": "BUS-1",
+          "route_name": "Morning route",
+          "run_type": "morning"
+        }
+      ],
+      [
+        "BusStop",
+        "stop",
+        {
+          "route": "$route",
+          "stop_name": "School entrance",
+          "stop_order": 2
+        }
+      ]
+    ],
+    "create": {
+      "rider": "$rider",
+      "stop": "$stop",
+      "assigned_on": "2026-11-29",
+      "note": "Morning assignment"
+    },
+    "unique": true,
+    "update": [
+      "note",
+      "Updated by transport office"
+    ],
+    "limit": "Transport-office staff only. Keeps assignments to named stops. No routing, tracking, public pickup details, capacity, or guardian access.",
+    "routes": [
+      {
+        "id": "school_transport_rosters",
+        "prompt": "school bus stop rider assignment",
+        "base": "school_transport_rosters",
+        "calls": [
+          "patch"
+        ]
+      },
+      {
+        "id": "school_transport_rosters",
+        "prompt": "roster pupils for school transport bus stops",
+        "base": "school_transport_rosters",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      },
+      {
+        "id": "school",
+        "prompt": "school student course enrollment",
+        "base": "school",
+        "calls": []
+      }
+    ]
+  },
+  {
+    "id": "property_listing_readiness",
+    "domain": "real_estate",
+    "roles": [
+      "listing_assistant",
+      "listing_manager"
+    ],
+    "entity": "ReadinessReview",
+    "seed": [
+      [
+        "ListingChannel",
+        "reference",
+        {
+          "channel_code": "WEB",
+          "publishing_notes": "Website submission checklist"
+        }
+      ],
+      [
+        "ListingCandidate",
+        "property",
+        {
+          "location_label": "Example district",
+          "candidate_code": "LIST-32"
+        }
+      ]
+    ],
+    "create": {
+      "property": "$property",
+      "check_reference": "CK-55",
+      "evidence_status": "complete",
+      "evidence_note": "Reviewed description and contact details",
+      "channel": "$reference"
+    },
+    "invalid": [
+      [
+        {
+          "evidence_note": ""
+        },
+        "Summarize the evidence when marked complete."
+      ]
+    ],
+    "owned": true,
+    "search": "CK-55",
+    "unique": true,
+    "workflow": [
+      "draft",
+      "submit",
+      "submitted",
+      "review",
+      "reviewed"
+    ],
+    "limit": "Creator and manager access. Review records evidence completeness as entered. It does not publish listings, assess legal compliance or verify evidence externally.",
+    "routes": [
+      {
+        "id": "property_listing_readiness",
+        "prompt": "real estate property listing readiness",
+        "base": "property_listing_readiness",
+        "calls": []
+      },
+      {
+        "id": "property_listing_readiness",
+        "prompt": "review property listing evidence checklist",
+        "base": "property_listing_readiness",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      },
+      {
+        "id": "real_estate",
+        "prompt": "real estate property listings",
+        "base": "real_estate",
+        "calls": []
+      },
+      {
+        "id": "property_offers",
+        "prompt": "real estate property buyer offers",
+        "base": "property_offers",
+        "calls": [
+          "patch"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ngo_volunteer_hours",
+    "domain": "ngo_donations",
+    "roles": [
+      "volunteer_coordinator",
+      "programme_manager"
+    ],
+    "entity": "ServiceEntry",
+    "seed": [
+      [
+        "Volunteer",
+        "volunteer",
+        {
+          "volunteer_code": "VOL-9",
+          "display_name": "Volunteer Example"
+        }
+      ],
+      [
+        "Activity",
+        "activity",
+        {
+          "activity_name": "Sort donated books",
+          "location_label": "Community room",
+          "programme_area": "outreach"
+        }
+      ]
+    ],
+    "create": {
+      "volunteer": "$volunteer",
+      "activity": "$activity",
+      "served_on": "2026-11-29",
+      "hours": "2.00",
+      "note": "Evening session"
+    },
+    "invalid": [
+      [
+        {
+          "hours": "25"
+        },
+        "Record from 0.01 to 24 hours per entry."
+      ]
+    ],
+    "unique": true,
+    "update": [
+      "note",
+      "Reviewed evening session"
+    ],
+    "limit": "Staff only. Limits each entry and prevents duplicate activity and day combinations. No payroll, day-total limit, reminders or timesheet approvals.",
+    "routes": [
+      {
+        "id": "ngo_volunteer_hours",
+        "prompt": "ngo volunteer service hours",
+        "base": "ngo_volunteer_hours",
+        "calls": [
+          "patch"
+        ]
+      },
+      {
+        "id": "ngo_volunteer_hours",
+        "prompt": "record time spent on a charity activity by volunteers",
+        "base": "ngo_volunteer_hours",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      },
+      {
+        "id": "ngo_donations",
+        "prompt": "ngo donor donation records",
+        "base": "ngo_donations",
+        "calls": []
+      }
+    ]
+  },
+  {
+    "id": "hostel_bed_inventory",
+    "domain": "hostel",
+    "roles": [
+      "hostel_attendant",
+      "hostel_manager"
+    ],
+    "entity": "Bed",
+    "seed": [
+      [
+        "Building",
+        "reference",
+        {
+          "building_code": "BLDG-1",
+          "name": "Residence North"
+        }
+      ],
+      [
+        "DormRoom",
+        "room",
+        {
+          "room_code": "D-12",
+          "wing_label": "North",
+          "building": "$reference"
+        }
+      ]
+    ],
+    "create": {
+      "room": "$room",
+      "bed_label": "Bunk 2 top",
+      "bed_kind": "top_bunk",
+      "condition": "usable",
+      "note": "Existing fixture"
+    },
+    "unique": true,
+    "update": [
+      "note",
+      "Inspected by hostel manager"
+    ],
+    "limit": "Staff only. Records individual beds with unique room labels and condition. No assignment, availability calendar, conflict prevention or bookings.",
+    "routes": [
+      {
+        "id": "hostel_bed_inventory",
+        "prompt": "hostel bed condition records",
+        "base": "hostel_bed_inventory",
+        "calls": [
+          "patch"
+        ]
+      },
+      {
+        "id": "hostel_bed_inventory",
+        "prompt": "record bunks and their condition by hostel room",
+        "base": "hostel",
+        "calls": [
+          "patch",
+          "full"
+        ]
+      },
+      {
+        "id": "hostel",
+        "prompt": "hostel room guest records",
+        "base": "hostel",
+        "calls": []
+      },
+      {
+        "id": "hostel_room_handovers",
+        "prompt": "hostel room key handover",
+        "base": "hostel_room_handovers",
+        "calls": []
+      }
+    ]
+  }
+]

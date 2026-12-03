@@ -1,0 +1,272 @@
+{
+  "id": "ngo_donations",
+  "aliases": [
+    "ngo donations",
+    "donation tracker",
+    "charity management",
+    "fundraising system"
+  ],
+  "spec": {
+    "app_name": "NgoDonations",
+    "theme": "midnight",
+    "roles": [
+      "admin",
+      "coordinator",
+      "donor"
+    ],
+    "entities": [
+      {
+        "name": "Donor",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "email",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "phone",
+            "type": "text",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "address",
+            "type": "text",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "donor_type",
+            "type": "choice",
+            "required": false,
+            "unique": false,
+            "options": [
+              "Individual",
+              "Corporate",
+              "Foundation"
+            ]
+          }
+        ],
+        "permissions": {
+          "admin": "crud",
+          "coordinator": "cru",
+          "donor": "r"
+        },
+        "account_binding": true,
+        "account_scope": {
+          "roles": [
+            "donor"
+          ],
+          "via": []
+        }
+      },
+      {
+        "name": "Campaign",
+        "fields": [
+          {
+            "name": "title",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "description",
+            "type": "longtext",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "start_date",
+            "type": "date",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "end_date",
+            "type": "date",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": true,
+            "unique": false,
+            "options": [
+              "Planned",
+              "Active",
+              "Completed",
+              "Cancelled"
+            ]
+          }
+        ],
+        "permissions": {
+          "admin": "crud",
+          "coordinator": "cru",
+          "donor": "r"
+        }
+      },
+      {
+        "name": "Donation",
+        "fields": [
+          {
+            "name": "donor",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Donor"
+          },
+          {
+            "name": "campaign",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Campaign"
+          },
+          {
+            "name": "amount",
+            "type": "decimal",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "donation_date",
+            "type": "date",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "method",
+            "type": "choice",
+            "required": false,
+            "unique": false,
+            "options": [
+              "Cash",
+              "Check",
+              "Credit Card",
+              "Online"
+            ]
+          },
+          {
+            "name": "receipt_sent",
+            "type": "boolean",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "admin": "crud",
+          "coordinator": "cru",
+          "donor": "r"
+        },
+        "account_scope": {
+          "roles": [
+            "donor"
+          ],
+          "via": [
+            "donor"
+          ]
+        }
+      },
+      {
+        "name": "Volunteer",
+        "fields": [
+          {
+            "name": "full_name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "email",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "phone",
+            "type": "text",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "campaign",
+            "type": "foreignkey",
+            "required": false,
+            "unique": false,
+            "to": "Campaign"
+          },
+          {
+            "name": "role",
+            "type": "choice",
+            "required": false,
+            "unique": false,
+            "options": [
+              "Coordinator",
+              "Field Worker",
+              "Support"
+            ]
+          },
+          {
+            "name": "joined_on",
+            "type": "date",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "admin": "crud",
+          "coordinator": "cru"
+        }
+      },
+      {
+        "name": "Expense",
+        "fields": [
+          {
+            "name": "campaign",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Campaign"
+          },
+          {
+            "name": "description",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "amount",
+            "type": "decimal",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "incurred_on",
+            "type": "date",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "approved_by",
+            "type": "foreignkey",
+            "required": false,
+            "unique": false,
+            "to": "Volunteer"
+          }
+        ],
+        "permissions": {
+          "admin": "crud",
+          "coordinator": "cru"
+        }
+      }
+    ]
+  }
+}

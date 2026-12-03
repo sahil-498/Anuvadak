@@ -1,0 +1,144 @@
+{
+  "id": "it_asset_requests",
+  "aliases": [
+    "helpdesk device approval requests",
+    "helpdesk equipment request intake",
+    "it device request review"
+  ],
+  "spec": {
+    "app_name": "ItAssetRequests",
+    "theme": "midnight",
+    "roles": [
+      "asset_requester",
+      "it_coordinator"
+    ],
+    "entities": [
+      {
+        "name": "AssetType",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "description",
+            "type": "text",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "asset_requester": "r",
+          "it_coordinator": "crud"
+        }
+      },
+      {
+        "name": "CostCentre",
+        "fields": [
+          {
+            "name": "code",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "name",
+            "type": "text",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "asset_requester": "r",
+          "it_coordinator": "crud"
+        }
+      },
+      {
+        "name": "AssetRequest",
+        "fields": [
+          {
+            "name": "asset_type",
+            "type": "foreignkey",
+            "required": true,
+            "to": "AssetType"
+          },
+          {
+            "name": "cost_centre",
+            "type": "foreignkey",
+            "required": true,
+            "to": "CostCentre"
+          },
+          {
+            "name": "units",
+            "type": "integer",
+            "required": true
+          },
+          {
+            "name": "needed_on",
+            "type": "date",
+            "required": true
+          },
+          {
+            "name": "justification",
+            "type": "longtext",
+            "required": true
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": true,
+            "options": [
+              "draft",
+              "submitted",
+              "reviewed"
+            ]
+          }
+        ],
+        "permissions": {
+          "asset_requester": "cru",
+          "it_coordinator": "crud"
+        },
+        "workflow": {
+          "field": "status",
+          "initial": "draft",
+          "lock_after_start": true,
+          "transitions": [
+            {
+              "name": "submit",
+              "from_states": [
+                "draft"
+              ],
+              "to_state": "submitted",
+              "roles": [
+                "asset_requester"
+              ]
+            },
+            {
+              "name": "review",
+              "from_states": [
+                "submitted"
+              ],
+              "to_state": "reviewed",
+              "roles": [
+                "it_coordinator"
+              ]
+            }
+          ]
+        },
+        "ownership": {
+          "privileged_roles": [
+            "it_coordinator"
+          ]
+        },
+        "rules": [
+          {
+            "kind": "range",
+            "field": "units",
+            "min": 1,
+            "message": "Request at least one unit."
+          }
+        ]
+      }
+    ]
+  }
+}

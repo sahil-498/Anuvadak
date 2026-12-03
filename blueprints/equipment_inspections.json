@@ -1,0 +1,33 @@
+{
+  "id": "equipment_inspections",
+  "aliases": ["equipment inspections tracking", "equipment inspection review", "equipment inspection findings"],
+  "spec": {
+    "app_name": "EquipmentInspections",
+    "theme": "midnight",
+    "roles": ["inspector", "inspection_manager"],
+    "entities": [
+      {"name": "Equipment", "fields": [
+        {"name": "asset_number", "type": "text", "required": true, "unique": true},
+        {"name": "name", "type": "text", "required": true}
+      ], "permissions": {"inspector": "r", "inspection_manager": "crud"}},
+      {"name": "InspectionType", "fields": [
+        {"name": "name", "type": "text", "required": true, "unique": true},
+        {"name": "guidance", "type": "longtext", "required": false}
+      ], "permissions": {"inspector": "r", "inspection_manager": "crud"}},
+      {"name": "Inspection", "fields": [
+        {"name": "equipment", "type": "foreignkey", "to": "Equipment", "required": true},
+        {"name": "inspection_type", "type": "foreignkey", "to": "InspectionType", "required": true},
+        {"name": "inspected_on", "type": "date", "required": true},
+        {"name": "result", "type": "choice", "required": true, "options": ["pass", "fail", "not_applicable"]},
+        {"name": "findings", "type": "longtext", "required": true},
+        {"name": "status", "type": "choice", "required": true, "options": ["draft", "submitted", "reviewed"]}
+      ], "permissions": {"inspector": "crud", "inspection_manager": "crud"},
+        "ownership": {"privileged_roles": ["inspection_manager"]},
+        "workflow": {"field": "status", "initial": "draft", "lock_after_start": true, "transitions": [
+          {"name": "submit", "from_states": ["draft"], "to_state": "submitted", "roles": ["inspector"]},
+          {"name": "review", "from_states": ["submitted"], "to_state": "reviewed", "roles": ["inspection_manager"]}
+        ]}
+      }
+    ]
+  }
+}

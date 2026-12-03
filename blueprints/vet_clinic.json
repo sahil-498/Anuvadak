@@ -1,0 +1,191 @@
+{
+  "id": "vet_clinic",
+  "aliases": [
+    "vet clinic",
+    "veterinary management",
+    "pet care",
+    "animal hospital"
+  ],
+  "spec": {
+    "app_name": "VetClinicManager",
+    "theme": "midnight",
+    "roles": [
+      "vet",
+      "receptionist",
+      "admin"
+    ],
+    "entities": [
+      {
+        "name": "Owner",
+        "fields": [
+          {
+            "name": "full_name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "phone_number",
+            "type": "text",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "email",
+            "type": "text",
+            "required": false,
+            "unique": true
+          },
+          {
+            "name": "address",
+            "type": "longtext",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "vet": "r",
+          "receptionist": "cru",
+          "admin": "crud"
+        }
+      },
+      {
+        "name": "Pet",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "species",
+            "type": "choice",
+            "required": true,
+            "unique": false,
+            "options": [
+              "Dog",
+              "Cat",
+              "Bird",
+              "Reptile",
+              "Other"
+            ]
+          },
+          {
+            "name": "breed",
+            "type": "text",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "birth_date",
+            "type": "date",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "owner",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Owner"
+          }
+        ],
+        "permissions": {
+          "vet": "cru",
+          "receptionist": "cr",
+          "admin": "crud"
+        }
+      },
+      {
+        "name": "Appointment",
+        "fields": [
+          {
+            "name": "pet",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Pet"
+          },
+          {
+            "name": "owner",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Owner"
+          },
+          {
+            "name": "appointment_date",
+            "type": "datetime",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "reason",
+            "type": "longtext",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": true,
+            "unique": false,
+            "options": [
+              "Scheduled",
+              "Completed",
+              "Cancelled",
+              "No-Show"
+            ]
+          }
+        ],
+        "permissions": {
+          "vet": "cru",
+          "receptionist": "cru",
+          "admin": "crud"
+        }
+      },
+      {
+        "name": "Treatment",
+        "fields": [
+          {
+            "name": "appointment",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Appointment"
+          },
+          {
+            "name": "description",
+            "type": "longtext",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "medication",
+            "type": "text",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "cost",
+            "type": "decimal",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "performed_on",
+            "type": "datetime",
+            "required": true,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "vet": "crud",
+          "receptionist": "r",
+          "admin": "crud"
+        }
+      }
+    ]
+  }
+}

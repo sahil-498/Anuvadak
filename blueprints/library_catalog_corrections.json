@@ -1,0 +1,131 @@
+{
+  "id": "library_catalog_corrections",
+  "aliases": [
+    "library catalogue correction review",
+    "library catalog correction requests",
+    "book catalog correction records"
+  ],
+  "spec": {
+    "app_name": "LibraryCatalogCorrections",
+    "theme": "midnight",
+    "roles": [
+      "catalog_reviewer",
+      "catalog_manager"
+    ],
+    "entities": [
+      {
+        "name": "BibliographicRecord",
+        "fields": [
+          {
+            "name": "title",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "catalog_reference",
+            "type": "text",
+            "required": true,
+            "unique": true
+          }
+        ],
+        "permissions": {
+          "catalog_reviewer": "r",
+          "catalog_manager": "crud"
+        }
+      },
+      {
+        "name": "CorrectionCategory",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "guidance",
+            "type": "text",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "catalog_reviewer": "r",
+          "catalog_manager": "crud"
+        }
+      },
+      {
+        "name": "CatalogCorrection",
+        "fields": [
+          {
+            "name": "record",
+            "type": "foreignkey",
+            "required": true,
+            "to": "BibliographicRecord"
+          },
+          {
+            "name": "category",
+            "type": "foreignkey",
+            "required": true,
+            "to": "CorrectionCategory"
+          },
+          {
+            "name": "proposed_text",
+            "type": "longtext",
+            "required": true
+          },
+          {
+            "name": "reason",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": true,
+            "options": [
+              "draft",
+              "submitted",
+              "approved"
+            ]
+          }
+        ],
+        "permissions": {
+          "catalog_reviewer": "cru",
+          "catalog_manager": "crud"
+        },
+        "workflow": {
+          "field": "status",
+          "initial": "draft",
+          "lock_after_start": true,
+          "transitions": [
+            {
+              "name": "submit",
+              "from_states": [
+                "draft"
+              ],
+              "to_state": "submitted",
+              "roles": [
+                "catalog_reviewer"
+              ]
+            },
+            {
+              "name": "approve",
+              "from_states": [
+                "submitted"
+              ],
+              "to_state": "approved",
+              "roles": [
+                "catalog_manager"
+              ]
+            }
+          ]
+        },
+        "ownership": {
+          "privileged_roles": [
+            "catalog_manager"
+          ]
+        }
+      }
+    ]
+  }
+}

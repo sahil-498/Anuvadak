@@ -1,0 +1,42 @@
+{
+  "app_name": "SalesInventory",
+  "theme": "light-clean",
+  "roles": ["sales"],
+  "entities": [
+    {"name": "Product", "fields": [
+      {"name": "name", "type": "text", "required": true},
+      {"name": "stock", "type": "integer", "required": true}
+    ], "permissions": {"sales": "crud"}, "rules": [
+      {"kind": "range", "field": "stock", "min": 0, "message": "Stock cannot be negative."}
+    ]},
+    {"name": "Order", "fields": [
+      {"name": "reference", "type": "text", "required": true},
+      {"name": "placed_on", "type": "date", "required": true},
+      {"name": "status", "type": "choice", "required": true, "options": ["draft", "confirmed", "cancelled"]}
+    ], "permissions": {"sales": "crud"},
+     "calculations": [{"name": "total", "expression": {"op": "sum_related", "entity": "OrderLine", "via": "order", "field": "line_total"}}],
+     "workflow": {"field": "status", "initial": "draft", "transitions": [
+       {"name": "confirm", "from_states": ["draft"], "to_state": "confirmed", "roles": ["sales"], "effects": [
+         {"kind": "adjust_related_each", "entity": "OrderLine", "via": "order", "target_relation": "product", "field": "stock", "amount_field": "quantity", "direction": "decrement", "minimum": 0, "max_items": 100}
+       ]},
+       {"name": "cancel", "from_states": ["confirmed"], "to_state": "cancelled", "roles": ["sales"], "effects": [
+         {"kind": "adjust_related_each", "entity": "OrderLine", "via": "order", "target_relation": "product", "field": "stock", "amount_field": "quantity", "direction": "increment", "minimum": 0, "max_items": 100}
+       ]}
+     ]}},
+    {"name": "OrderLine", "fields": [
+      {"name": "order", "type": "foreignkey", "to": "Order", "required": true},
+      {"name": "product", "type": "foreignkey", "to": "Product", "required": true},
+      {"name": "quantity", "type": "integer", "required": true},
+      {"name": "unit_price", "type": "decimal", "required": true}
+    ], "permissions": {"sales": "crud"}, "rules": [
+      {"kind": "range", "field": "quantity", "min": 1, "message": "Quantity must be positive."},
+      {"kind": "range", "field": "unit_price", "min": 0, "message": "Price cannot be negative."}
+    ], "calculations": [
+      {"name": "line_total", "expression": {"op": "multiply", "left": {"op": "field", "field": "quantity"}, "right": {"op": "field", "field": "unit_price"}}}
+    ]}
+  ],
+  "reports": [
+    {"name": "monthly_sales", "entity": "Order", "operation": "sum", "field": "total",
+     "group_by": "placed_on", "group_interval": "month", "filters": [{"field": "status", "operator": "eq", "value": "confirmed"}], "roles": ["sales"]}
+  ]
+}

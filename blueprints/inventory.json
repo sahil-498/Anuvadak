@@ -1,0 +1,236 @@
+{
+  "id": "inventory",
+  "aliases": [
+    "inventory management",
+    "stock tracker",
+    "inventory stock tracker",
+    "supplier product records",
+    "product stock records"
+  ],
+  "spec": {
+    "app_name": "InventoryManager",
+    "theme": "midnight",
+    "roles": [
+      "admin",
+      "warehouse_staff",
+      "viewer"
+    ],
+    "entities": [
+      {
+        "name": "Supplier",
+        "fields": [
+          {
+            "name": "company_name",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "contact_email",
+            "type": "text",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "phone",
+            "type": "text",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "country",
+            "type": "text",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "admin": "crud",
+          "warehouse_staff": "r",
+          "viewer": "r"
+        }
+      },
+      {
+        "name": "Category",
+        "fields": [
+          {
+            "name": "label",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "description",
+            "type": "longtext",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "admin": "crud",
+          "warehouse_staff": "r",
+          "viewer": "r"
+        }
+      },
+      {
+        "name": "Product",
+        "fields": [
+          {
+            "name": "sku",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "product_name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "quantity",
+            "type": "integer",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "unit_price",
+            "type": "decimal",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": true,
+            "unique": false,
+            "options": [
+              "In Stock",
+              "Low Stock",
+              "Out of Stock",
+              "Discontinued"
+            ]
+          },
+          {
+            "name": "category",
+            "type": "foreignkey",
+            "required": false,
+            "unique": false,
+            "to": "Category"
+          },
+          {
+            "name": "supplier",
+            "type": "foreignkey",
+            "required": false,
+            "unique": false,
+            "to": "Supplier"
+          },
+          {
+            "name": "reorder_level",
+            "type": "integer",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "admin": "crud",
+          "warehouse_staff": "ru",
+          "viewer": "r"
+        }
+      },
+      {
+        "name": "StockMovement",
+        "fields": [
+          {
+            "name": "product",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Product"
+          },
+          {
+            "name": "movement_type",
+            "type": "choice",
+            "required": true,
+            "unique": false,
+            "options": [
+              "Inbound",
+              "Outbound",
+              "Adjustment"
+            ]
+          },
+          {
+            "name": "quantity",
+            "type": "integer",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "moved_on",
+            "type": "datetime",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "notes",
+            "type": "longtext",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "admin": "crud",
+          "warehouse_staff": "cru",
+          "viewer": "r"
+        }
+      },
+      {
+        "name": "PurchaseOrder",
+        "fields": [
+          {
+            "name": "order_ref",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "supplier",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Supplier"
+          },
+          {
+            "name": "order_date",
+            "type": "date",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "order_status",
+            "type": "choice",
+            "required": true,
+            "unique": false,
+            "options": [
+              "Draft",
+              "Submitted",
+              "Received",
+              "Cancelled"
+            ]
+          },
+          {
+            "name": "total_cost",
+            "type": "decimal",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "admin": "crud",
+          "warehouse_staff": "cr",
+          "viewer": "r"
+        }
+      }
+    ]
+  }
+}

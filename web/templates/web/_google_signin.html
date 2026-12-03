@@ -1,0 +1,16 @@
+{% load socialaccount %}
+{% if google_enabled %}
+<div class="auth-divider"><span>or</span></div>
+<form method="post" class="auth-google-form" action="{% provider_login_url 'google' process='login' next=next %}">
+  {% csrf_token %}
+  <button type="submit" class="auth-google-button">
+    <svg class="auth-google-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+      <path fill="#4285F4" d="M43.61 24.46c0-1.36-.12-2.67-.35-3.93H24v7.43h11.01a9.4 9.4 0 0 1-4.08 6.17v4.82h6.56c3.84-3.54 6.12-8.75 6.12-14.49z"/>
+      <path fill="#34A853" d="M24 44.5c5.48 0 10.07-1.82 13.43-4.95l-6.56-4.82c-1.82 1.22-4.15 1.95-6.87 1.95-5.3 0-9.8-3.58-11.4-8.39H5.84v4.97A20.3 20.3 0 0 0 24 44.5z"/>
+      <path fill="#FBBC05" d="M12.6 28.29A12.2 12.2 0 0 1 11.96 24c0-1.49.25-2.93.64-4.29v-4.97H5.84A20.3 20.3 0 0 0 3.68 24c0 3.32.79 6.46 2.16 9.26l6.76-4.97z"/>
+      <path fill="#EA4335" d="M24 11.32c2.98 0 5.64 1.03 7.75 3.05l5.8-5.8C34.06 5.32 29.48 3.5 24 3.5A20.3 20.3 0 0 0 5.84 14.74l6.76 4.97c1.6-4.81 6.1-8.39 11.4-8.39z"/>
+    </svg>
+    <span>Continue with Google</span>
+  </button>
+</form>
+{% endif %}

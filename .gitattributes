@@ -1,0 +1,3 @@
+# Model integrity checks pin the exact shipped bytes on every platform.
+models/domain_clf.joblib -text
+models/ner_model/** -text

@@ -1,0 +1,13 @@
+﻿:root {
+  --bg: #f4f1ea;
+  --surface: #ffffff;
+  --text: #111111;
+  --muted: #555555;
+  --accent: #ff5a1f;
+  --border: #111111;
+  --radius: 0;
+  --shadow: 4px 4px 0 #111111;
+  --font-body: "Courier New", monospace;
+  --font-heading: "Courier New", monospace;
+  --danger: #d00000;
+}

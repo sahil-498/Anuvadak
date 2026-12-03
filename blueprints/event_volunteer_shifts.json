@@ -1,0 +1,119 @@
+{
+  "id": "event_volunteer_shifts",
+  "aliases": [
+    "event volunteer shift records",
+    "event volunteer duty assignments",
+    "event volunteer roster"
+  ],
+  "spec": {
+    "app_name": "EventVolunteerShifts",
+    "theme": "midnight",
+    "roles": [
+      "volunteer_coordinator",
+      "event_manager"
+    ],
+    "entities": [
+      {
+        "name": "Volunteer",
+        "fields": [
+          {
+            "name": "volunteer_code",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "display_name",
+            "type": "text",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "volunteer_coordinator": "r",
+          "event_manager": "crud"
+        }
+      },
+      {
+        "name": "DutyStation",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "location_label",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "station_kind",
+            "type": "choice",
+            "required": true,
+            "options": [
+              "information",
+              "registration",
+              "logistics"
+            ]
+          }
+        ],
+        "permissions": {
+          "volunteer_coordinator": "r",
+          "event_manager": "crud"
+        }
+      },
+      {
+        "name": "Shift",
+        "fields": [
+          {
+            "name": "volunteer",
+            "type": "foreignkey",
+            "required": true,
+            "to": "Volunteer"
+          },
+          {
+            "name": "station",
+            "type": "foreignkey",
+            "required": true,
+            "to": "DutyStation"
+          },
+          {
+            "name": "starts_at",
+            "type": "datetime",
+            "required": true
+          },
+          {
+            "name": "ends_at",
+            "type": "datetime",
+            "required": true
+          },
+          {
+            "name": "task_note",
+            "type": "longtext",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "volunteer_coordinator": "cr",
+          "event_manager": "crud"
+        },
+        "unique_together": [
+          [
+            "volunteer",
+            "starts_at"
+          ]
+        ],
+        "rules": [
+          {
+            "kind": "compare",
+            "field": "ends_at",
+            "other_field": "starts_at",
+            "operator": "gt",
+            "message": "A shift must end after it starts."
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "school_attendance",
+  "aliases": ["school class attendance", "school student attendance records", "school attendance register"],
+  "spec": {
+    "app_name": "SchoolAttendance",
+    "theme": "midnight",
+    "roles": ["administrator", "teacher", "attendance_auditor"],
+    "entities": [
+      {"name": "Student", "fields": [
+        {"name": "student_number", "type": "text", "required": true, "unique": true},
+        {"name": "full_name", "type": "text", "required": true}
+      ], "permissions": {"administrator": "crud", "teacher": "r", "attendance_auditor": "r"}},
+      {"name": "ClassSession", "fields": [
+        {"name": "class_name", "type": "text", "required": true},
+        {"name": "session_date", "type": "date", "required": true}
+      ], "permissions": {"administrator": "crud", "teacher": "cru", "attendance_auditor": "r"}},
+      {"name": "Attendance", "fields": [
+        {"name": "student", "type": "foreignkey", "to": "Student", "required": true},
+        {"name": "session", "type": "foreignkey", "to": "ClassSession", "required": true},
+        {"name": "status", "type": "choice", "required": true, "options": ["present", "absent", "late"]},
+        {"name": "note", "type": "text", "required": false}
+      ], "permissions": {"administrator": "crud", "teacher": "cru", "attendance_auditor": "r"},
+        "unique_together": [["student", "session"]]}
+    ]
+  }
+}

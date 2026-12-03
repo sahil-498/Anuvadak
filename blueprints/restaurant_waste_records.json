@@ -1,0 +1,113 @@
+{
+  "id": "restaurant_waste_records",
+  "aliases": [
+    "restaurant ingredient waste records",
+    "kitchen food waste log",
+    "restaurant waste tracking",
+    "record food thrown away by restaurants"
+  ],
+  "spec": {
+    "app_name": "RestaurantWasteRecords",
+    "theme": "midnight",
+    "roles": [
+      "waste_recorder",
+      "kitchen_manager"
+    ],
+    "entities": [
+      {
+        "name": "Ingredient",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "unit",
+            "type": "choice",
+            "required": true,
+            "options": [
+              "kilograms",
+              "litres",
+              "items"
+            ]
+          }
+        ],
+        "permissions": {
+          "waste_recorder": "r",
+          "kitchen_manager": "crud"
+        }
+      },
+      {
+        "name": "WasteReason",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "description",
+            "type": "text",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "waste_recorder": "r",
+          "kitchen_manager": "crud"
+        }
+      },
+      {
+        "name": "WasteEntry",
+        "fields": [
+          {
+            "name": "ingredient",
+            "type": "foreignkey",
+            "required": true,
+            "to": "Ingredient"
+          },
+          {
+            "name": "reason",
+            "type": "foreignkey",
+            "required": true,
+            "to": "WasteReason"
+          },
+          {
+            "name": "discarded_on",
+            "type": "date",
+            "required": true
+          },
+          {
+            "name": "quantity",
+            "type": "decimal",
+            "required": true
+          },
+          {
+            "name": "disposition",
+            "type": "choice",
+            "required": true,
+            "options": [
+              "compost",
+              "general_waste",
+              "other"
+            ]
+          }
+        ],
+        "permissions": {
+          "waste_recorder": "cr",
+          "kitchen_manager": "crud"
+        },
+        "rules": [
+          {
+            "kind": "range",
+            "field": "quantity",
+            "min": 0.01,
+            "message": "Waste quantity must be at least 0.01."
+          }
+        ]
+      }
+    ]
+  }
+}

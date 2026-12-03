@@ -1,0 +1,113 @@
+{
+  "id": "hotel_room_blocks",
+  "aliases": [
+    "hotel room block records",
+    "hotel room service outage",
+    "hotel out of service room records"
+  ],
+  "spec": {
+    "app_name": "HotelRoomBlocks",
+    "theme": "midnight",
+    "roles": [
+      "front_desk",
+      "room_supervisor"
+    ],
+    "entities": [
+      {
+        "name": "Room",
+        "fields": [
+          {
+            "name": "number",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "floor",
+            "type": "integer",
+            "required": false
+          }
+        ],
+        "permissions": {
+          "front_desk": "r",
+          "room_supervisor": "crud"
+        }
+      },
+      {
+        "name": "BlockReason",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "description",
+            "type": "text",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "front_desk": "r",
+          "room_supervisor": "crud"
+        }
+      },
+      {
+        "name": "RoomBlock",
+        "fields": [
+          {
+            "name": "room",
+            "type": "foreignkey",
+            "required": true,
+            "to": "Room"
+          },
+          {
+            "name": "reason",
+            "type": "foreignkey",
+            "required": true,
+            "to": "BlockReason"
+          },
+          {
+            "name": "starts_on",
+            "type": "date",
+            "required": true
+          },
+          {
+            "name": "ends_on",
+            "type": "date",
+            "required": true
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": true,
+            "options": [
+              "scheduled",
+              "reported_clear"
+            ]
+          }
+        ],
+        "permissions": {
+          "front_desk": "cr",
+          "room_supervisor": "crud"
+        },
+        "rules": [
+          {
+            "kind": "compare",
+            "field": "ends_on",
+            "other_field": "starts_on",
+            "operator": "gte",
+            "message": "Block end must not precede its start."
+          }
+        ],
+        "unique_together": [
+          [
+            "room",
+            "starts_on"
+          ]
+        ]
+      }
+    ]
+  }
+}

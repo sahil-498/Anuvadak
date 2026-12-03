@@ -1,0 +1,36 @@
+{
+  "supported": [
+    {"id":"garden_inspections","family":"community_garden","split":"development","app_name":"GardenPlotChecks","parent":"Plot","entity":"PlotInspection","field":"soil_note","value":"Mulch replenished","mode":"crud"},
+    {"id":"observatory_alignment","family":"observatory","split":"holdout","app_name":"NightAlignmentLogs","parent":"Telescope","entity":"AlignmentReading","field":"alignment_note","value":"Reference star centered","mode":"crud"},
+    {"id":"heritage_signs","family":"wayfinding_heritage","split":"holdout","app_name":"TrailSignRegister","parent":"TrailSection","entity":"SignCheck","field":"condition_note","value":"Lettering clear","mode":"crud"},
+    {"id":"weather_loggers","family":"weather_station","split":"holdout","app_name":"FieldLoggerChecks","parent":"WeatherStation","entity":"LoggerCheck","field":"battery_note","value":"Spare battery fitted","mode":"crud"},
+    {"id":"language_archives","family":"language_archive","split":"holdout","app_name":"RecordingIndex","parent":"LanguageCollection","entity":"RecordingNote","field":"transcript_note","value":"Speaker labels reviewed","mode":"crud"},
+    {"id":"darkroom_batches","family":"community_darkroom","split":"holdout","app_name":"DarkroomFilmBatches","parent":"DevelopingStation","entity":"FilmBatch","field":"process_note","value":"Temperature logged","mode":"crud"},
+    {"id":"storm_drain_checks","family":"municipal_drainage","split":"holdout","app_name":"DrainInspectionRecords","parent":"DrainZone","entity":"DrainCheck","field":"obstruction_note","value":"Grate cleared","mode":"crud"},
+    {"id":"marina_soundings","family":"marina_surveys","split":"holdout","app_name":"MarinaSoundings","parent":"WaterfrontSection","entity":"DepthCheck","field":"depth_note","value":"Water level recorded","mode":"crud"},
+    {"id":"radio_reception","family":"community_radio","split":"holdout","app_name":"RadioSignalReports","parent":"ListeningSite","entity":"SignalReading","field":"reception_note","value":"Signal stable","mode":"crud"},
+    {"id":"seed_library_accessions","family":"seed_preservation","split":"holdout","app_name":"SeedAccessionRecords","parent":"SeedCollection","entity":"SeedAccession","field":"provenance_note","value":"Donation logged","mode":"crud"},
+    {"id":"theater_fittings","family":"theater_wardrobe","split":"development","app_name":"WardrobeFittingPeriods","parent":"Costume","entity":"FittingPeriod","field":"fitting_note","value":"Final fitting recorded","mode":"dates"},
+    {"id":"kiln_runs","family":"community_ceramics","split":"holdout","app_name":"CeramicFiringWindows","parent":"Kiln","entity":"FiringWindow","field":"firing_note","value":"Cooling completed","mode":"dates"},
+    {"id":"mural_installations","family":"public_art","split":"holdout","app_name":"MuralInstallPeriods","parent":"WallSite","entity":"InstallationPeriod","field":"surface_note","value":"Primer dry","mode":"dates"},
+    {"id":"mobile_exhibits","family":"traveling_exhibits","split":"holdout","app_name":"ExhibitDisplayPeriods","parent":"Exhibit","entity":"DisplayPeriod","field":"display_note","value":"Display opened","mode":"dates"},
+    {"id":"museum_conservation","family":"museum_conservation","split":"development","app_name":"ObjectTreatmentReview","parent":"Artifact","entity":"TreatmentProposal","field":"treatment_note","value":"Dry surface cleaning proposed","mode":"workflow"},
+    {"id":"reef_buoy_review","family":"coastal_marker_mapping","split":"holdout","app_name":"BuoyChartReview","parent":"NavigationMarker","entity":"MarkerNotice","field":"position_note","value":"Marker location reviewed","mode":"workflow"},
+    {"id":"puppet_repairs","family":"puppet_conservation","split":"holdout","app_name":"PuppetRestorationReview","parent":"Puppet","entity":"RestorationProposal","field":"repair_note","value":"Control strings reviewed","mode":"workflow"},
+    {"id":"instrument_donations","family":"instrument_accessions","split":"holdout","app_name":"InstrumentAccessionReview","parent":"Instrument","entity":"AccessionProposal","field":"accession_note","value":"Collection fit assessed","mode":"workflow"},
+    {"id":"map_corrections","family":"civic_cartography","split":"development","app_name":"MapCorrectionReview","parent":"MapSheet","entity":"SurveyCorrection","field":"survey_note","value":"Missing footpath recorded","mode":"owned"},
+    {"id":"oral_history_corrections","family":"oral_history","split":"holdout","app_name":"InterviewCorrectionReview","parent":"Interview","entity":"TranscriptCorrection","field":"correction_note","value":"Timestamp corrected","mode":"owned"}
+  ],
+  "review": [
+    {"id":"creator_or_assignee","expected":"ambiguous","category":"own_records","base":"map_corrections","request":"Operator may read only their own SurveyCorrection."},
+    {"id":"archive_removal","expected":"ambiguous","category":"delete_ambiguous","base":"language_archives","request":"Remove RecordingNote."},
+    {"id":"label_or_relation","expected":"ambiguous","category":"field_or_entity","base":"heritage_signs","request":"Add material to SignCheck."},
+    {"id":"superuser_approval_boundary","expected":"ambiguous","category":"approval","base":"museum_conservation","request":"Only supervisor may approve submitted TreatmentProposal."},
+    {"id":"requester_self_approval","expected":"ambiguous","category":"self_approval_clarify","base":"instrument_donations","request":"Clarify whether an approver may approve their own request."},
+    {"id":"partial_receiving","expected":"unsupported","category":"partial_receipt","base":"instrument_donations","request":"Allow partial receipts for each instrument order."},
+    {"id":"deny_self_approval","expected":"unsupported","category":"self_approval","base":"museum_conservation","request":"Supervisors cannot approve their own treatment proposals."},
+    {"id":"irreducible_privacy","expected":"unsupported","category":"security_unrecognized","base":"oral_history_corrections","request":"Provide confidentiality for parts of transcripts based on any custom policy."},
+    {"id":"live_camera","expected":"rejected","category":"unsupported_workflow","base":"weather_loggers","request":"Include real-time camera monitoring."},
+    {"id":"overlapping_bookings","expected":"unsupported","category":"booking_overlap","base":"theater_fittings","request":"Reject overlapping fittings for the same costume across different records."}
+  ]
+}

@@ -1,0 +1,18 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block title %}Google sign-in — Anuvadak{% endblock %}
+{% block content %}
+<section class="card auth-card">
+  <img class="auth-logo" src="{% static 'web/images/anuvadak-full.png' %}" alt="Anuvadak" width="150">
+  {% if account_exists %}
+  <h1 class="card-title">Sign in to connect Google</h1>
+  <p>An Anuvadak account already uses this email. Sign in to that account first, then select <strong>Connect Google</strong> from the navigation.</p>
+  {% else %}
+  <h1 class="card-title">Google sign-in couldn't be completed</h1>
+  {% if diagnostic_message %}<p>{{ diagnostic_message }}</p>{% endif %}
+  <p>We couldn't complete Google sign-in. Please try again. If you already have an Anuvadak account, you can sign in with your existing credentials and connect Google.</p>
+  {% endif %}
+  <a class="btn btn-primary" href="{% url 'login' %}">Go to login</a>
+  <p class="auth-footer-link"><a class="nav-link" href="{% url 'signup' %}">Back to sign up</a></p>
+</section>
+{% endblock %}

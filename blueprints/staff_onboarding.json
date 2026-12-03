@@ -1,0 +1,32 @@
+{
+  "id": "staff_onboarding",
+  "aliases": ["staff onboarding checklist", "employee onboarding tasks", "employee onboarding checklist"],
+  "spec": {
+    "app_name": "StaffOnboarding",
+    "theme": "midnight",
+    "roles": ["onboarding_coordinator", "hr_manager"],
+    "entities": [
+      {"name": "Employee", "fields": [
+        {"name": "name", "type": "text", "required": true},
+        {"name": "staff_reference", "type": "text", "required": true, "unique": true},
+        {"name": "start_date", "type": "date", "required": true}
+      ], "permissions": {"onboarding_coordinator": "r", "hr_manager": "crud"}},
+      {"name": "ChecklistItem", "fields": [
+        {"name": "title", "type": "text", "required": true, "unique": true},
+        {"name": "guidance", "type": "longtext", "required": false}
+      ], "permissions": {"onboarding_coordinator": "r", "hr_manager": "crud"}},
+      {"name": "OnboardingTask", "fields": [
+        {"name": "employee", "type": "foreignkey", "to": "Employee", "required": true},
+        {"name": "item", "type": "foreignkey", "to": "ChecklistItem", "required": true},
+        {"name": "due_on", "type": "date", "required": true},
+        {"name": "notes", "type": "text", "required": false},
+        {"name": "status", "type": "choice", "required": true, "options": ["pending", "completed"]}
+      ], "permissions": {"onboarding_coordinator": "cru", "hr_manager": "crud"},
+        "unique_together": [["employee", "item"]],
+        "workflow": {"field": "status", "initial": "pending", "lock_after_start": true, "transitions": [
+          {"name": "complete", "from_states": ["pending"], "to_state": "completed", "roles": ["onboarding_coordinator", "hr_manager"]}
+        ]}
+      }
+    ]
+  }
+}

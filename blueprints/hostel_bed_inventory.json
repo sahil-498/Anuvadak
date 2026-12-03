@@ -1,0 +1,115 @@
+{
+  "id": "hostel_bed_inventory",
+  "aliases": [
+    "hostel bed inventory records",
+    "hostel bed condition register",
+    "hostel bunk asset records"
+  ],
+  "spec": {
+    "app_name": "HostelBedInventory",
+    "theme": "midnight",
+    "roles": [
+      "hostel_attendant",
+      "hostel_manager"
+    ],
+    "entities": [
+      {
+        "name": "Building",
+        "fields": [
+          {
+            "name": "building_code",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "name",
+            "type": "text",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "hostel_attendant": "r",
+          "hostel_manager": "crud"
+        }
+      },
+      {
+        "name": "DormRoom",
+        "fields": [
+          {
+            "name": "building",
+            "type": "foreignkey",
+            "required": true,
+            "to": "Building"
+          },
+          {
+            "name": "room_code",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "wing_label",
+            "type": "text",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "hostel_attendant": "r",
+          "hostel_manager": "crud"
+        }
+      },
+      {
+        "name": "Bed",
+        "fields": [
+          {
+            "name": "room",
+            "type": "foreignkey",
+            "required": true,
+            "to": "DormRoom"
+          },
+          {
+            "name": "bed_label",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "bed_kind",
+            "type": "choice",
+            "required": true,
+            "options": [
+              "single",
+              "top_bunk",
+              "bottom_bunk"
+            ]
+          },
+          {
+            "name": "condition",
+            "type": "choice",
+            "required": true,
+            "options": [
+              "usable",
+              "needs_repair",
+              "retired"
+            ]
+          },
+          {
+            "name": "note",
+            "type": "longtext",
+            "required": false
+          }
+        ],
+        "permissions": {
+          "hostel_attendant": "cr",
+          "hostel_manager": "crud"
+        },
+        "unique_together": [
+          [
+            "room",
+            "bed_label"
+          ]
+        ]
+      }
+    ]
+  }
+}

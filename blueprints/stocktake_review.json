@@ -1,0 +1,34 @@
+{
+  "id": "stocktake_review",
+  "aliases": ["inventory stocktake count review", "inventory stocktake review", "inventory physical count review"],
+  "spec": {
+    "app_name": "StocktakeReview",
+    "theme": "midnight",
+    "roles": ["counter", "stocktake_manager"],
+    "entities": [
+      {"name": "StockItem", "fields": [
+        {"name": "sku", "type": "text", "required": true, "unique": true},
+        {"name": "name", "type": "text", "required": true}
+      ], "permissions": {"counter": "r", "stocktake_manager": "crud"}},
+      {"name": "CountSession", "fields": [
+        {"name": "label", "type": "text", "required": true},
+        {"name": "physical_count_area", "type": "text", "required": false},
+        {"name": "counted_on", "type": "date", "required": true}
+      ], "permissions": {"counter": "r", "stocktake_manager": "crud"}},
+      {"name": "CountLine", "fields": [
+        {"name": "session", "type": "foreignkey", "to": "CountSession", "required": true},
+        {"name": "item", "type": "foreignkey", "to": "StockItem", "required": true},
+        {"name": "quantity", "type": "integer", "required": true},
+        {"name": "notes", "type": "text", "required": false},
+        {"name": "status", "type": "choice", "required": true, "options": ["draft", "submitted", "reviewed"]}
+      ], "permissions": {"counter": "crud", "stocktake_manager": "crud"},
+        "rules": [{"kind": "range", "field": "quantity", "min": 0, "message": "Count cannot be negative."}],
+        "ownership": {"privileged_roles": ["stocktake_manager"]},
+        "workflow": {"field": "status", "initial": "draft", "lock_after_start": true, "transitions": [
+          {"name": "submit", "from_states": ["draft"], "to_state": "submitted", "roles": ["counter"]},
+          {"name": "review", "from_states": ["submitted"], "to_state": "reviewed", "roles": ["stocktake_manager"]}
+        ]}
+      }
+    ]
+  }
+}

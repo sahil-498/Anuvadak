@@ -1,0 +1,104 @@
+{
+  "id": "expense_claims",
+  "aliases": [
+    "employee expense claims",
+    "expense reimbursement requests",
+    "staff expense approval",
+    "expense claims workflow"
+  ],
+  "spec": {
+    "app_name": "ExpenseClaims",
+    "theme": "midnight",
+    "roles": [
+      "employee",
+      "manager"
+    ],
+    "entities": [
+      {
+        "name": "ExpenseClaim",
+        "fields": [
+          {
+            "name": "description",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "amount",
+            "type": "decimal",
+            "required": true,
+            "decimal_places": 2
+          },
+          {
+            "name": "incurred_on",
+            "type": "date",
+            "required": true
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": true,
+            "options": [
+              "draft",
+              "submitted",
+              "approved",
+              "rejected"
+            ]
+          }
+        ],
+        "permissions": {
+          "employee": "crud",
+          "manager": "crud"
+        },
+        "rules": [
+          {
+            "kind": "range",
+            "field": "amount",
+            "min": 0.01,
+            "message": "Amount must be positive."
+          }
+        ],
+        "ownership": {
+          "privileged_roles": [
+            "manager"
+          ]
+        },
+        "workflow": {
+          "field": "status",
+          "initial": "draft",
+          "transitions": [
+            {
+              "name": "submit",
+              "from_states": [
+                "draft"
+              ],
+              "to_state": "submitted",
+              "roles": [
+                "employee"
+              ]
+            },
+            {
+              "name": "approve",
+              "from_states": [
+                "submitted"
+              ],
+              "to_state": "approved",
+              "roles": [
+                "manager"
+              ]
+            },
+            {
+              "name": "reject",
+              "from_states": [
+                "submitted"
+              ],
+              "to_state": "rejected",
+              "roles": [
+                "manager"
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

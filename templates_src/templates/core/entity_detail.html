@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% load core_tags %}
+
+{% block title %}{{ entity.verbose_name }} Detail | {{ app_name }}{% endblock %}
+{% block page_title %}{{ entity.verbose_name }} Detail{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ object }}</h1>
+    <div class="page-subtitle">{{ entity.verbose_name }}</div>
+  </div>
+  <div class="flex gap-2">
+    <a href="{% url entity.list_url_name %}" class="btn btn-secondary">Back to List</a>
+    {% if can_edit %}
+      <a href="{% url entity.update_url_name object.pk %}" class="btn btn-primary">Edit</a>
+    {% endif %}
+    {% if can_delete %}
+      <a href="{% url entity.delete_url_name object.pk %}" class="btn btn-danger">Delete</a>
+    {% endif %}
+  </div>
+</div>
+{% if workflow_label %}
+<p>{{ workflow_label }} changes through permitted actions.{% if not transitions %} No actions are currently available.{% endif %}</p>
+{% endif %}
+{% if transitions %}
+<div class="flex gap-2">
+  {% for transition in transitions %}
+  <form method="post" action="{% url entity.model_name|add:'_transition' object.pk transition.name %}">
+    {% csrf_token %}
+    <input type="hidden" name="revision" value="{{ object.appforge_revision }}">
+    <button class="btn btn-primary" type="submit">{{ transition.name }}</button>
+  </form>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="card detail-grid">
+  {% for name, value in calculation_values %}
+    <div class="detail-key">{{ name|replace:"_"|title }} (calculated, read-only)</div>
+    <div class="detail-value">{{ value|default_if_none:"-" }}</div>
+  {% endfor %}
+  {% for label, value in fields_data %}
+    <div class="detail-key">{{ label }}</div>
+    <div class="detail-value">{{ value|default_if_none:"-"|linebreaksbr }}</div>
+  {% endfor %}
+</div>
+{% if calculation_values %}<p>Calculated values may depend on records visible to you; a zero can have multiple causes.</p>{% endif %}
+{% for related, field in allocation_navigation %}<p><a class="btn btn-primary" href="{% url related.create_url_name %}?parent_field={{ field|urlencode }}&amp;parent_id={{ object.pk }}">Record {{ related.verbose_name }}</a></p>{% endfor %}
+{% for collection in related_collections %}
+<section class="card">
+  <h2>{{ collection.entity.verbose_name_plural }}</h2>
+  {% if collection.can_add %}<a href="{% url collection.entity.create_url_name %}?parent_field={{ collection.field|urlencode }}&amp;parent_id={{ object.pk }}">Add {{ collection.entity.verbose_name }}</a>{% endif %}
+  {% if collection.rows %}<ul>{% for row in collection.rows %}<li><a href="{% url collection.entity.detail_url_name row.object.pk %}">{{ row.object }}</a><ul>{% for label, value in row.fields %}<li>{{ label }}: {{ value|default_if_none:"-" }}</li>{% endfor %}{% for name, value in row.calculations %}<li>{{ name|replace:"_"|title }} (calculated): {{ value|default_if_none:"-" }}</li>{% endfor %}</ul></li>{% endfor %}</ul>{% else %}<p>No related records yet.</p>{% endif %}
+  {% if collection.more %}<p>Showing the first 20 accessible records.</p>{% endif %}
+</section>
+{% endfor %}
+{% if related_navigation %}
+<p>Browse related record types (lists contain all records you can access):</p>
+<ul>{% for related, label in related_navigation %}<li><a href="{% url related.list_url_name %}">{{ related.verbose_name_plural }}</a> ({{ label }})</li>{% endfor %}</ul>
+{% endif %}
+{% endblock %}

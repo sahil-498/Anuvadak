@@ -1,0 +1,198 @@
+{
+  "id": "bookstore",
+  "aliases": [
+    "bookstore management",
+    "book shop",
+    "book sales",
+    "book retail"
+  ],
+  "spec": {
+    "app_name": "BookstoreManager",
+    "theme": "midnight",
+    "roles": [
+      "owner",
+      "staff",
+      "customer"
+    ],
+    "entities": [
+      {
+        "name": "Author",
+        "fields": [
+          {
+            "name": "full_name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "birth_date",
+            "type": "date",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "nationality",
+            "type": "text",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "owner": "crud",
+          "staff": "cru",
+          "customer": "r"
+        }
+      },
+      {
+        "name": "Book",
+        "fields": [
+          {
+            "name": "title",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "isbn",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "genre",
+            "type": "choice",
+            "required": false,
+            "unique": false,
+            "options": [
+              "Fiction",
+              "Non-Fiction",
+              "Science",
+              "Fantasy",
+              "Biography"
+            ]
+          },
+          {
+            "name": "author",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Author"
+          },
+          {
+            "name": "price",
+            "type": "decimal",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "published_on",
+            "type": "date",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "owner": "crud",
+          "staff": "cru",
+          "customer": "r"
+        }
+      },
+      {
+        "name": "Customer",
+        "fields": [
+          {
+            "name": "full_name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "email",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "loyalty_level",
+            "type": "choice",
+            "required": false,
+            "unique": false,
+            "options": [
+              "Bronze",
+              "Silver",
+              "Gold"
+            ]
+          },
+          {
+            "name": "joined_on",
+            "type": "date",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "owner": "crud",
+          "staff": "cr",
+          "customer": "r"
+        },
+        "account_scope": {"roles": ["customer"], "via": []},
+        "account_binding": true
+      },
+      {
+        "name": "Order",
+        "fields": [
+          {
+            "name": "order_number",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "customer",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Customer"
+          },
+          {
+            "name": "book",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Book"
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": true,
+            "unique": false,
+            "options": [
+              "Pending",
+              "Shipped",
+              "Delivered",
+              "Cancelled"
+            ]
+          },
+          {
+            "name": "ordered_on",
+            "type": "datetime",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "quantity",
+            "type": "integer",
+            "required": true,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "owner": "crud",
+          "staff": "cru",
+          "customer": "r"
+        },
+        "account_scope": {"roles": ["customer"], "via": ["customer"]}
+      }
+    ]
+  }
+}

@@ -1,0 +1,269 @@
+{
+  "id": "tuition_center",
+  "aliases": [
+    "tuition center",
+    "tutoring management",
+    "coaching institute",
+    "private lessons"
+  ],
+  "spec": {
+    "app_name": "TuitionCenter",
+    "theme": "midnight",
+    "roles": [
+      "admin",
+      "teacher",
+      "student"
+    ],
+    "entities": [
+      {
+        "name": "Student",
+        "fields": [
+          {
+            "name": "first_name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "last_name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "email",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "grade_level",
+            "type": "choice",
+            "required": true,
+            "unique": false,
+            "options": [
+              "Kindergarten",
+              "Grade 1",
+              "Grade 2",
+              "Grade 3",
+              "Grade 4",
+              "Grade 5",
+              "Grade 6",
+              "Grade 7"
+            ]
+          },
+          {
+            "name": "date_of_birth",
+            "type": "date",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "admin": "crud",
+          "teacher": "r",
+          "student": "r"
+        },
+        "account_binding": true,
+        "account_scope": {
+          "roles": [
+            "student"
+          ],
+          "via": []
+        }
+      },
+      {
+        "name": "Teacher",
+        "fields": [
+          {
+            "name": "first_name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "last_name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "email",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "subject_expertise",
+            "type": "text",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "hire_date",
+            "type": "date",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "admin": "crud",
+          "teacher": "crud",
+          "student": "r"
+        }
+      },
+      {
+        "name": "Course",
+        "fields": [
+          {
+            "name": "title",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "description",
+            "type": "longtext",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "course_type",
+            "type": "choice",
+            "required": true,
+            "unique": false,
+            "options": [
+              "Math",
+              "Science",
+              "Language",
+              "Arts",
+              "Computer Science"
+            ]
+          },
+          {
+            "name": "start_date",
+            "type": "date",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "end_date",
+            "type": "date",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "teacher",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Teacher"
+          }
+        ],
+        "permissions": {
+          "admin": "crud",
+          "teacher": "crud",
+          "student": "r"
+        }
+      },
+      {
+        "name": "Enrollment",
+        "fields": [
+          {
+            "name": "student",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Student"
+          },
+          {
+            "name": "course",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Course"
+          },
+          {
+            "name": "enrollment_date",
+            "type": "date",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": true,
+            "unique": false,
+            "options": [
+              "active",
+              "completed",
+              "dropped"
+            ]
+          }
+        ],
+        "permissions": {
+          "admin": "crud",
+          "teacher": "r",
+          "student": "r"
+        },
+        "account_scope": {
+          "roles": [
+            "student"
+          ],
+          "via": [
+            "student"
+          ]
+        }
+      },
+      {
+        "name": "Payment",
+        "fields": [
+          {
+            "name": "enrollment",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Enrollment"
+          },
+          {
+            "name": "amount",
+            "type": "decimal",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "payment_date",
+            "type": "date",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": true,
+            "unique": false,
+            "options": [
+              "pending",
+              "paid",
+              "failed"
+            ]
+          }
+        ],
+        "permissions": {
+          "admin": "crud",
+          "teacher": "r",
+          "student": "r"
+        },
+        "account_scope": {
+          "roles": [
+            "student"
+          ],
+          "via": [
+            "enrollment",
+            "student"
+          ]
+        }
+      }
+    ]
+  }
+}

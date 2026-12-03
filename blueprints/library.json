@@ -1,0 +1,187 @@
+{
+  "id": "library",
+  "aliases": [
+    "library management",
+    "book lending",
+    "library catalog",
+    "book tracker"
+  ],
+  "spec": {
+    "app_name": "LibraryManager",
+    "theme": "midnight",
+    "roles": [
+      "librarian",
+      "member",
+      "admin"
+    ],
+    "entities": [
+      {
+        "name": "Author",
+        "fields": [
+          {
+            "name": "full_name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "nationality",
+            "type": "text",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "birth_year",
+            "type": "integer",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "librarian": "crud",
+          "member": "r",
+          "admin": "crud"
+        }
+      },
+      {
+        "name": "Book",
+        "fields": [
+          {
+            "name": "title",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "isbn",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "genre",
+            "type": "choice",
+            "required": false,
+            "unique": false,
+            "options": [
+              "Fiction",
+              "Non-Fiction",
+              "Science",
+              "History",
+              "Biography",
+              "Children"
+            ]
+          },
+          {
+            "name": "author",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Author"
+          },
+          {
+            "name": "published_on",
+            "type": "date",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "description",
+            "type": "longtext",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "librarian": "crud",
+          "member": "r",
+          "admin": "crud"
+        }
+      },
+      {
+        "name": "Member",
+        "fields": [
+          {
+            "name": "full_name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "email",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "membership_type",
+            "type": "choice",
+            "required": true,
+            "unique": false,
+            "options": [
+              "Standard",
+              "Premium",
+              "Student"
+            ]
+          },
+          {
+            "name": "joined_on",
+            "type": "date",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "librarian": "ru",
+          "member": "r",
+          "admin": "crud"
+        },
+        "account_scope": {"roles": ["member"], "via": []},
+        "account_binding": true
+      },
+      {
+        "name": "Loan",
+        "fields": [
+          {
+            "name": "book",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Book"
+          },
+          {
+            "name": "borrower",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Member"
+          },
+          {
+            "name": "loaned_on",
+            "type": "date",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "due_on",
+            "type": "date",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "returned",
+            "type": "boolean",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "librarian": "crud",
+          "member": "r",
+          "admin": "crud"
+        },
+        "account_scope": {"roles": ["member"], "via": ["borrower"]}
+      }
+    ]
+  }
+}

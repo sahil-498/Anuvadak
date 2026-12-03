@@ -1,0 +1,320 @@
+{
+  "id": "clinic",
+  "aliases": [
+    "clinic management",
+    "medical records",
+    "patient management",
+    "doctor scheduling"
+  ],
+  "spec": {
+    "app_name": "ClinicManager",
+    "theme": "midnight",
+    "roles": [
+      "admin",
+      "doctor",
+      "receptionist",
+      "patient"
+    ],
+    "entities": [
+      {
+        "name": "Doctor",
+        "fields": [
+          {
+            "name": "full_name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "specialty",
+            "type": "choice",
+            "required": true,
+            "unique": false,
+            "options": [
+              "General Practice",
+              "Cardiology",
+              "Pediatrics",
+              "Orthopedics",
+              "Dermatology"
+            ]
+          },
+          {
+            "name": "license_no",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "phone",
+            "type": "text",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "admin": "crud",
+          "doctor": "r",
+          "receptionist": "r"
+        }
+      },
+      {
+        "name": "Patient",
+        "fields": [
+          {
+            "name": "full_name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "date_of_birth",
+            "type": "date",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "gender",
+            "type": "choice",
+            "required": true,
+            "unique": false,
+            "options": [
+              "Male",
+              "Female",
+              "Other",
+              "Prefer not to say"
+            ]
+          },
+          {
+            "name": "email",
+            "type": "text",
+            "required": false,
+            "unique": true
+          },
+          {
+            "name": "phone",
+            "type": "text",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "blood_group",
+            "type": "choice",
+            "required": false,
+            "unique": false,
+            "options": [
+              "A+",
+              "A-",
+              "B+",
+              "B-",
+              "AB+",
+              "AB-",
+              "O+",
+              "O-"
+            ]
+          }
+        ],
+        "permissions": {
+          "admin": "crud",
+          "doctor": "ru",
+          "receptionist": "crud",
+          "patient": "r"
+        },
+        "account_scope": {
+          "roles": [
+            "patient"
+          ],
+          "via": []
+        },
+        "account_binding": true
+      },
+      {
+        "name": "Appointment",
+        "fields": [
+          {
+            "name": "patient",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Patient"
+          },
+          {
+            "name": "doctor",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Doctor"
+          },
+          {
+            "name": "scheduled_at",
+            "type": "datetime",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "appointment_type",
+            "type": "choice",
+            "required": true,
+            "unique": false,
+            "options": [
+              "Consultation",
+              "Follow-up",
+              "Emergency",
+              "Routine Check"
+            ]
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": true,
+            "unique": false,
+            "options": [
+              "Scheduled",
+              "Completed",
+              "Cancelled",
+              "No-show"
+            ]
+          },
+          {
+            "name": "notes",
+            "type": "longtext",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "admin": "crud",
+          "doctor": "ru",
+          "receptionist": "crud",
+          "patient": "r"
+        },
+        "account_scope": {
+          "roles": [
+            "patient"
+          ],
+          "via": [
+            "patient"
+          ]
+        }
+      },
+      {
+        "name": "Prescription",
+        "fields": [
+          {
+            "name": "appointment",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Appointment"
+          },
+          {
+            "name": "medication",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "dosage",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "frequency",
+            "type": "choice",
+            "required": true,
+            "unique": false,
+            "options": [
+              "Once daily",
+              "Twice daily",
+              "Three times daily",
+              "As needed"
+            ]
+          },
+          {
+            "name": "issued_on",
+            "type": "date",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "instructions",
+            "type": "longtext",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "admin": "crud",
+          "doctor": "crud",
+          "receptionist": "r",
+          "patient": "r"
+        },
+        "account_scope": {
+          "roles": [
+            "patient"
+          ],
+          "via": [
+            "appointment",
+            "patient"
+          ]
+        }
+      },
+      {
+        "name": "Invoice",
+        "fields": [
+          {
+            "name": "patient",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Patient"
+          },
+          {
+            "name": "amount",
+            "type": "decimal",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "payment_status",
+            "type": "choice",
+            "required": true,
+            "unique": false,
+            "options": [
+              "Unpaid",
+              "Paid",
+              "Partially Paid",
+              "Waived"
+            ]
+          },
+          {
+            "name": "issued_on",
+            "type": "date",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "paid_on",
+            "type": "date",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "admin": "crud",
+          "doctor": "r",
+          "receptionist": "crud",
+          "patient": "r"
+        },
+        "account_scope": {
+          "roles": [
+            "patient"
+          ],
+          "via": [
+            "patient"
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "event_feedback",
+  "aliases": ["event attendee feedback records", "event feedback ratings", "event attendee feedback"],
+  "spec": {
+    "app_name": "EventFeedback", "theme": "midnight", "roles": ["feedback_clerk", "event_manager"],
+    "entities": [
+      {"name": "Event", "fields": [
+        {"name": "name", "type": "text", "required": true},
+        {"name": "held_on", "type": "date", "required": true}
+      ], "permissions": {"feedback_clerk": "r", "event_manager": "crud"}},
+      {"name": "Attendee", "fields": [
+        {"name": "event", "type": "foreignkey", "to": "Event", "required": true},
+        {"name": "name", "type": "text", "required": true},
+        {"name": "email", "type": "text", "required": true}
+      ], "permissions": {"feedback_clerk": "r", "event_manager": "crud"},
+        "unique_together": [["event", "email"]]},
+      {"name": "Feedback", "fields": [
+        {"name": "attendee", "type": "foreignkey", "to": "Attendee", "required": true, "unique": true},
+        {"name": "rating", "type": "integer", "required": true},
+        {"name": "comment", "type": "longtext", "required": false},
+        {"name": "status", "type": "choice", "required": true, "options": ["recorded", "reviewed"]}
+      ], "permissions": {"feedback_clerk": "cr", "event_manager": "crud"},
+        "rules": [{"kind": "range", "field": "rating", "min": 1, "max": 5, "message": "Rating must be between 1 and 5."}]}
+    ]
+  }
+}

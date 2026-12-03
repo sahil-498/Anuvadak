@@ -1,0 +1,233 @@
+{
+  "id": "coworking_space",
+  "aliases": [
+    "coworking space",
+    "shared office",
+    "shared room booking",
+    "flexible workspace"
+  ],
+  "spec": {
+    "app_name": "CoworkingSpace",
+    "theme": "midnight",
+    "roles": [
+      "admin",
+      "manager",
+      "member"
+    ],
+    "entities": [
+      {
+        "name": "Location",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "address",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "city",
+            "type": "text",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "admin": "crud",
+          "manager": "cru",
+          "member": "r"
+        }
+      },
+      {
+        "name": "Room",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "location",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Location"
+          },
+          {
+            "name": "capacity",
+            "type": "integer",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "room_type",
+            "type": "choice",
+            "required": true,
+            "unique": false,
+            "options": [
+              "private",
+              "shared",
+              "meeting"
+            ]
+          }
+        ],
+        "permissions": {
+          "admin": "crud",
+          "manager": "cru",
+          "member": "r"
+        }
+      },
+      {
+        "name": "MemberProfile",
+        "fields": [
+          {
+            "name": "full_name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "email",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "membership_level",
+            "type": "choice",
+            "required": true,
+            "unique": false,
+            "options": [
+              "basic",
+              "standard",
+              "premium"
+            ]
+          },
+          {
+            "name": "join_date",
+            "type": "date",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "admin": "crud",
+          "manager": "cru",
+          "member": "r"
+        },
+        "account_binding": true,
+        "account_scope": {
+          "roles": [
+            "member"
+          ],
+          "via": []
+        }
+      },
+      {
+        "name": "Reservation",
+        "fields": [
+          {
+            "name": "room",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Room"
+          },
+          {
+            "name": "member",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "MemberProfile"
+          },
+          {
+            "name": "start_time",
+            "type": "datetime",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "end_time",
+            "type": "datetime",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": true,
+            "unique": false,
+            "options": [
+              "pending",
+              "confirmed",
+              "cancelled"
+            ]
+          }
+        ],
+        "permissions": {
+          "admin": "crud",
+          "manager": "cru",
+          "member": "r"
+        },
+        "account_scope": {
+          "roles": [
+            "member"
+          ],
+          "via": [
+            "member"
+          ]
+        }
+      },
+      {
+        "name": "Invoice",
+        "fields": [
+          {
+            "name": "reservation",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Reservation"
+          },
+          {
+            "name": "amount",
+            "type": "decimal",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "issued_on",
+            "type": "date",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "paid",
+            "type": "boolean",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "admin": "crud",
+          "manager": "r",
+          "member": "r"
+        },
+        "account_scope": {
+          "roles": [
+            "member"
+          ],
+          "via": [
+            "reservation",
+            "member"
+          ]
+        }
+      }
+    ]
+  }
+}

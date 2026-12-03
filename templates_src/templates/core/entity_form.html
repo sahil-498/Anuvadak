@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}{% if object %}Edit{% else %}New{% endif %} {{ entity.verbose_name }} | {{ app_name }}{% endblock %}
+{% block page_title %}{% if object %}Edit{% else %}New{% endif %} {{ entity.verbose_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{% if object %}Edit {{ object }}{% else %}New {{ entity.verbose_name }}{% endif %}</h1>
+  </div>
+  <div>
+    <a href="{% if object %}{% url entity.detail_url_name object.pk %}{% else %}{% url entity.list_url_name %}{% endif %}" class="btn btn-secondary">Cancel</a>
+  </div>
+</div>
+
+<div class="card" style="max-width: 600px;">
+  {% if entity.workflow %}<p>Workflow status changes through permitted actions on the detail page.</p>{% endif %}
+  {% if entity.calculations %}<p>Calculated values are read-only and appear on record pages.</p>{% endif %}
+  <form method="post" novalidate>
+    {% csrf_token %}
+    
+    {% if form.non_field_errors %}
+      <div class="message error mb-4">
+        {{ form.non_field_errors }}
+      </div>
+    {% endif %}
+
+    {% for field in form %}
+      <div class="form-group">
+        <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} *{% endif %}</label>
+        {{ field }}
+        {% if field.help_text %}
+          <div class="helptext">{{ field.help_text }}</div>
+        {% endif %}
+        {% if field.errors %}
+          <div class="field-error">{{ field.errors }}</div>
+        {% endif %}
+      </div>
+    {% endfor %}
+    
+    <div class="mt-6">
+      <button type="submit" class="btn btn-primary">Save {{ entity.verbose_name }}</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

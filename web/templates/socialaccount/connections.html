@@ -1,0 +1,21 @@
+{% extends "web/base.html" %}
+{% block title %}Connected accounts — Anuvadak{% endblock %}
+{% block content %}
+<section class="card auth-card">
+  <h1>Connected accounts</h1>
+  {% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}
+  {% if connections_unavailable %}
+    <p>Google is connected to your account. Managing the connection is temporarily unavailable. Ask the Anuvadak operator to check the Google sign-in configuration.</p>
+  {% elif form.accounts %}
+    <p>Removing a connection disables that sign-in method. You need another usable sign-in method to continue accessing your account.</p>
+    <form method="post" action="{% url 'socialaccount_connections' %}">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button class="btn btn-secondary" type="submit">Disconnect selected account</button>
+    </form>
+  {% else %}
+    <p>No external sign-in methods are connected.</p>
+  {% endif %}
+  <p><a href="{% url 'link_google' %}">Back to Google settings</a></p>
+</section>
+{% endblock %}

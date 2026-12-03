@@ -1,0 +1,33 @@
+{
+  "id": "parking_permits",
+  "aliases": ["parking permit applications", "parking permit approval", "parking permit requests"],
+  "spec": {
+    "app_name": "ParkingPermits", "theme": "midnight", "roles": ["applicant", "permit_manager"],
+    "entities": [
+      {"name": "Vehicle", "fields": [
+        {"name": "registration", "type": "text", "required": true},
+        {"name": "description", "type": "text", "required": false}
+      ], "permissions": {"applicant": "crud", "permit_manager": "crud"},
+        "ownership": {"privileged_roles": ["permit_manager"]}},
+      {"name": "PermitType", "fields": [
+        {"name": "name", "type": "text", "required": true, "unique": true},
+        {"name": "category", "type": "choice", "required": true, "options": ["resident", "employee", "visitor"]}
+      ], "permissions": {"applicant": "r", "permit_manager": "crud"}},
+      {"name": "PermitApplication", "fields": [
+        {"name": "vehicle", "type": "foreignkey", "to": "Vehicle", "required": true},
+        {"name": "permit_type", "type": "foreignkey", "to": "PermitType", "required": true},
+        {"name": "start_date", "type": "date", "required": true},
+        {"name": "end_date", "type": "date", "required": true},
+        {"name": "status", "type": "choice", "required": true, "options": ["draft", "submitted", "approved", "rejected"]}
+      ], "permissions": {"applicant": "crud", "permit_manager": "crud"},
+        "ownership": {"privileged_roles": ["permit_manager"]},
+        "rules": [{"kind": "compare", "field": "end_date", "operator": "gte", "other_field": "start_date", "message": "End date must be on or after start date."}],
+        "workflow": {"field": "status", "initial": "draft", "lock_after_start": true, "transitions": [
+          {"name": "submit", "from_states": ["draft"], "to_state": "submitted", "roles": ["applicant"]},
+          {"name": "approve", "from_states": ["submitted"], "to_state": "approved", "roles": ["permit_manager"]},
+          {"name": "reject", "from_states": ["submitted"], "to_state": "rejected", "roles": ["permit_manager"]}
+        ]}
+      }
+    ]
+  }
+}

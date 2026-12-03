@@ -1,0 +1,112 @@
+{
+  "id": "courier_route_manifests",
+  "aliases": [
+    "courier route manifest records",
+    "courier parcel route manifest",
+    "delivery route dispatch manifest"
+  ],
+  "spec": {
+    "app_name": "CourierRouteManifests",
+    "theme": "midnight",
+    "roles": [
+      "route_dispatcher",
+      "dispatch_manager"
+    ],
+    "entities": [
+      {
+        "name": "Route",
+        "fields": [
+          {
+            "name": "code",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "description",
+            "type": "text",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "route_dispatcher": "r",
+          "dispatch_manager": "crud"
+        }
+      },
+      {
+        "name": "Parcel",
+        "fields": [
+          {
+            "name": "tracking_number",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "drop_zone",
+            "type": "text",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "route_dispatcher": "r",
+          "dispatch_manager": "crud"
+        }
+      },
+      {
+        "name": "ManifestEntry",
+        "fields": [
+          {
+            "name": "route",
+            "type": "foreignkey",
+            "required": true,
+            "to": "Route"
+          },
+          {
+            "name": "parcel",
+            "type": "foreignkey",
+            "required": true,
+            "to": "Parcel"
+          },
+          {
+            "name": "dispatch_on",
+            "type": "date",
+            "required": true
+          },
+          {
+            "name": "stop_number",
+            "type": "integer",
+            "required": true
+          },
+          {
+            "name": "handover",
+            "type": "choice",
+            "required": true,
+            "options": [
+              "scheduled",
+              "handed_over"
+            ]
+          }
+        ],
+        "permissions": {
+          "route_dispatcher": "cr",
+          "dispatch_manager": "crud"
+        },
+        "rules": [
+          {
+            "kind": "range",
+            "field": "stop_number",
+            "min": 1,
+            "message": "Stop number must be at least one."
+          }
+        ],
+        "unique_together": [
+          [
+            "parcel",
+            "dispatch_on"
+          ]
+        ]
+      }
+    ]
+  }
+}

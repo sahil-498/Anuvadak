@@ -1,0 +1,18 @@
+{% extends 'web/base.html' %}
+{% load static %}
+{% block title %}Verify email — Anuvadak{% endblock %}
+{% block content %}
+<div id="portal-react-account"></div>
+<section class="card auth-card">
+  <h1 class="card-title">Verify your email</h1>
+  <p>If the address is eligible, a verification code has been sent. Codes expire after 10 minutes.</p>
+  {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+  <form method="post" class="auth-form" data-auth-pending="Verifying your code…">
+    {% csrf_token %}<label for="signup-code">Email code</label>
+    <input id="signup-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
+    <button type="submit" class="btn btn-primary auth-submit"><span class="auth-submit-label">Verify email</span><span class="auth-submit-pending" aria-hidden="true"><img src="{% static 'web/images/anuvadak-symbol.png' %}" alt="">Verifying your code…</span></button>
+  </form>
+  <form method="post" action="{% url 'signup_resend' %}" data-auth-pending="Resending code…">{% csrf_token %}<button type="submit" class="btn auth-submit auth-resend"><span class="auth-submit-label">Resend code</span><span class="auth-submit-pending" aria-hidden="true"><img src="{% static 'web/images/anuvadak-symbol.png' %}" alt="">Resending code…</span></button></form>
+  <p>Resends are limited and available after a short wait.</p>
+</section>
+{% endblock %}

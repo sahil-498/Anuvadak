@@ -1,0 +1,34 @@
+{
+  "id": "supplier_qualification",
+  "aliases": ["supplier qualification assessment", "supplier qualification review", "supplier assessment approval"],
+  "spec": {
+    "app_name": "SupplierQualification",
+    "theme": "midnight",
+    "roles": ["assessor", "qualification_manager"],
+    "entities": [
+      {"name": "Supplier", "fields": [
+        {"name": "name", "type": "text", "required": true},
+        {"name": "reference", "type": "text", "required": true, "unique": true}
+      ], "permissions": {"assessor": "r", "qualification_manager": "crud"}},
+      {"name": "ReviewCriterion", "fields": [
+        {"name": "name", "type": "text", "required": true, "unique": true},
+        {"name": "guidance", "type": "longtext", "required": false}
+      ], "permissions": {"assessor": "r", "qualification_manager": "crud"}},
+      {"name": "Assessment", "fields": [
+        {"name": "supplier", "type": "foreignkey", "to": "Supplier", "required": true},
+        {"name": "criterion", "type": "foreignkey", "to": "ReviewCriterion", "required": true},
+        {"name": "assessed_on", "type": "date", "required": true},
+        {"name": "scope", "type": "text", "required": true},
+        {"name": "findings", "type": "longtext", "required": true},
+        {"name": "status", "type": "choice", "required": true, "options": ["draft", "submitted", "approved", "rejected"]}
+      ], "permissions": {"assessor": "crud", "qualification_manager": "crud"},
+        "ownership": {"privileged_roles": ["qualification_manager"]},
+        "workflow": {"field": "status", "initial": "draft", "lock_after_start": true, "transitions": [
+          {"name": "submit", "from_states": ["draft"], "to_state": "submitted", "roles": ["assessor"]},
+          {"name": "approve", "from_states": ["submitted"], "to_state": "approved", "roles": ["qualification_manager"]},
+          {"name": "reject", "from_states": ["submitted"], "to_state": "rejected", "roles": ["qualification_manager"]}
+        ]}
+      }
+    ]
+  }
+}

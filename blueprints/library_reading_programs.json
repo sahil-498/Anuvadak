@@ -1,0 +1,27 @@
+{
+  "id": "library_reading_programs",
+  "aliases": ["library reading program participation", "library reading program records", "library reading challenge progress"],
+  "spec": {
+    "app_name": "LibraryReadingPrograms", "theme": "midnight", "roles": ["program_coordinator", "library_manager"],
+    "entities": [
+      {"name": "ReadingProgram", "fields": [
+        {"name": "title", "type": "text", "required": true},
+        {"name": "starts_on", "type": "date", "required": true},
+        {"name": "ends_on", "type": "date", "required": true}
+      ], "permissions": {"program_coordinator": "r", "library_manager": "crud"},
+        "rules": [{"kind": "compare", "field": "ends_on", "operator": "gte", "other_field": "starts_on", "message": "Program end must not precede its start."}]},
+      {"name": "Participant", "fields": [
+        {"name": "name", "type": "text", "required": true},
+        {"name": "reference", "type": "text", "required": true, "unique": true}
+      ], "permissions": {"program_coordinator": "cr", "library_manager": "crud"}},
+      {"name": "Participation", "fields": [
+        {"name": "program", "type": "foreignkey", "to": "ReadingProgram", "required": true},
+        {"name": "participant", "type": "foreignkey", "to": "Participant", "required": true},
+        {"name": "books_read", "type": "integer", "required": true},
+        {"name": "status", "type": "choice", "required": true, "options": ["enrolled", "completed", "withdrawn"]}
+      ], "permissions": {"program_coordinator": "cr", "library_manager": "crud"},
+        "rules": [{"kind": "range", "field": "books_read", "min": 0, "message": "Books read cannot be negative."}],
+        "unique_together": [["program", "participant"]]}
+    ]
+  }
+}

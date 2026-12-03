@@ -1,0 +1,31 @@
+{
+  "id": "ngo_pledges",
+  "aliases": ["ngo donor pledge tracking", "charity pledge records", "ngo pledge commitments"],
+  "spec": {
+    "app_name": "NgoPledges", "theme": "midnight", "roles": ["pledge_coordinator", "fundraising_manager"],
+    "entities": [
+      {"name": "Donor", "fields": [
+        {"name": "name", "type": "text", "required": true},
+        {"name": "reference", "type": "text", "required": true, "unique": true}
+      ], "permissions": {"pledge_coordinator": "r", "fundraising_manager": "crud"}},
+      {"name": "Campaign", "fields": [
+        {"name": "title", "type": "text", "required": true},
+        {"name": "description", "type": "longtext", "required": false}
+      ], "permissions": {"pledge_coordinator": "r", "fundraising_manager": "crud"}},
+      {"name": "Pledge", "fields": [
+        {"name": "donor", "type": "foreignkey", "to": "Donor", "required": true},
+        {"name": "campaign", "type": "foreignkey", "to": "Campaign", "required": true},
+        {"name": "amount", "type": "decimal", "required": true},
+        {"name": "currency", "type": "text", "required": true},
+        {"name": "due_on", "type": "date", "required": true},
+        {"name": "status", "type": "choice", "required": true, "options": ["open", "recorded_fulfilled", "cancelled"]}
+      ], "permissions": {"pledge_coordinator": "cru", "fundraising_manager": "crud"},
+        "rules": [{"kind": "range", "field": "amount", "min": 0.01, "message": "Amount must be at least 0.01."}],
+        "workflow": {"field": "status", "initial": "open", "lock_after_start": true, "transitions": [
+          {"name": "record_fulfilled", "from_states": ["open"], "to_state": "recorded_fulfilled", "roles": ["fundraising_manager"]},
+          {"name": "cancel", "from_states": ["open"], "to_state": "cancelled", "roles": ["fundraising_manager"]}
+        ]}
+      }
+    ]
+  }
+}

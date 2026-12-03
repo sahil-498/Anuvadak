@@ -1,0 +1,144 @@
+{
+  "id": "ngo_campaign_budget_reviews",
+  "aliases": [
+    "ngo campaign budget proposals",
+    "ngo fundraising budget review",
+    "charity campaign expense plan"
+  ],
+  "spec": {
+    "app_name": "NgoCampaignBudgetReviews",
+    "theme": "midnight",
+    "roles": [
+      "fundraising_officer",
+      "fundraising_manager"
+    ],
+    "entities": [
+      {
+        "name": "BudgetCategory",
+        "fields": [
+          {
+            "name": "category_code",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "name",
+            "type": "text",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "fundraising_officer": "r",
+          "fundraising_manager": "crud"
+        }
+      },
+      {
+        "name": "FundraisingCampaign",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "opens_on",
+            "type": "date",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "fundraising_officer": "r",
+          "fundraising_manager": "crud"
+        }
+      },
+      {
+        "name": "BudgetProposal",
+        "fields": [
+          {
+            "name": "budget_category",
+            "type": "foreignkey",
+            "required": true,
+            "to": "BudgetCategory"
+          },
+          {
+            "name": "campaign",
+            "type": "foreignkey",
+            "required": true,
+            "to": "FundraisingCampaign"
+          },
+          {
+            "name": "title",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "amount_requested",
+            "type": "decimal",
+            "required": true
+          },
+          {
+            "name": "purpose",
+            "type": "longtext",
+            "required": true
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": true,
+            "options": [
+              "draft",
+              "submitted",
+              "approved"
+            ]
+          }
+        ],
+        "permissions": {
+          "fundraising_officer": "cru",
+          "fundraising_manager": "crud"
+        },
+        "workflow": {
+          "field": "status",
+          "initial": "draft",
+          "lock_after_start": true,
+          "transitions": [
+            {
+              "name": "submit",
+              "from_states": [
+                "draft"
+              ],
+              "to_state": "submitted",
+              "roles": [
+                "fundraising_officer"
+              ]
+            },
+            {
+              "name": "approve",
+              "from_states": [
+                "submitted"
+              ],
+              "to_state": "approved",
+              "roles": [
+                "fundraising_manager"
+              ]
+            }
+          ]
+        },
+        "ownership": {
+          "privileged_roles": [
+            "fundraising_manager"
+          ]
+        },
+        "rules": [
+          {
+            "kind": "range",
+            "field": "amount_requested",
+            "min": 0.01,
+            "message": "Propose a positive budget."
+          }
+        ]
+      }
+    ]
+  }
+}

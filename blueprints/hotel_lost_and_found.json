@@ -1,0 +1,29 @@
+{
+  "id": "hotel_lost_and_found",
+  "aliases": ["hotel lost and found", "hotel found item handover", "hotel lost property records"],
+  "spec": {
+    "app_name": "HotelLostAndFound", "theme": "midnight", "roles": ["receptionist", "hotel_manager"],
+    "entities": [
+      {"name": "Room", "fields": [
+        {"name": "number", "type": "text", "required": true, "unique": true},
+        {"name": "description", "type": "text", "required": false}
+      ], "permissions": {"receptionist": "r", "hotel_manager": "crud"}},
+      {"name": "Claimant", "fields": [
+        {"name": "name", "type": "text", "required": true},
+        {"name": "contact", "type": "text", "required": false}
+      ], "permissions": {"receptionist": "cr", "hotel_manager": "crud"}},
+      {"name": "FoundItem", "fields": [
+        {"name": "description", "type": "text", "required": true},
+        {"name": "found_on", "type": "date", "required": true},
+        {"name": "room", "type": "foreignkey", "to": "Room", "required": false},
+        {"name": "claimant", "type": "foreignkey", "to": "Claimant", "required": false},
+        {"name": "status", "type": "choice", "required": true, "options": ["found", "returned"]}
+      ], "permissions": {"receptionist": "cru", "hotel_manager": "crud"},
+        "rules": [{"kind": "required_if", "field": "claimant", "when_field": "status", "equals": "returned", "message": "Choose a claimant before recording a return."}],
+        "workflow": {"field": "status", "initial": "found", "lock_after_start": true, "transitions": [
+          {"name": "record_return", "from_states": ["found"], "to_state": "returned", "roles": ["hotel_manager"]}
+        ]}
+      }
+    ]
+  }
+}

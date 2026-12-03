@@ -1,0 +1,198 @@
+{
+  "id": "laundry",
+  "aliases": [
+    "laundry management",
+    "dry cleaning",
+    "laundry orders",
+    "wash and fold"
+  ],
+  "spec": {
+    "app_name": "LaundryHub",
+    "theme": "midnight",
+    "roles": [
+      "owner",
+      "staff",
+      "customer"
+    ],
+    "entities": [
+      {
+        "name": "Customer",
+        "fields": [
+          {
+            "name": "full_name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "email",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "phone_number",
+            "type": "text",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "address",
+            "type": "text",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "membership_type",
+            "type": "choice",
+            "required": true,
+            "unique": false,
+            "options": [
+              "Standard",
+              "Premium",
+              "VIP"
+            ]
+          }
+        ],
+        "permissions": {
+          "owner": "crud",
+          "staff": "cru",
+          "customer": "r"
+        },
+        "account_scope": {"roles": ["customer"], "via": []},
+        "account_binding": true
+      },
+      {
+        "name": "Service",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "description",
+            "type": "longtext",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "service_type",
+            "type": "choice",
+            "required": true,
+            "unique": false,
+            "options": [
+              "Wash",
+              "Dry Clean",
+              "Ironing",
+              "Fold"
+            ]
+          },
+          {
+            "name": "price",
+            "type": "decimal",
+            "required": true,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "owner": "crud",
+          "staff": "cru",
+          "customer": "r"
+        }
+      },
+      {
+        "name": "Order",
+        "fields": [
+          {
+            "name": "customer",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Customer"
+          },
+          {
+            "name": "service",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Service"
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": true,
+            "unique": false,
+            "options": [
+              "Pending",
+              "In Progress",
+              "Completed",
+              "Cancelled"
+            ]
+          },
+          {
+            "name": "order_date",
+            "type": "datetime",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "pickup_date",
+            "type": "date",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "notes",
+            "type": "longtext",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "owner": "crud",
+          "staff": "cru",
+          "customer": "r"
+        },
+        "account_scope": {"roles": ["customer"], "via": ["customer"]}
+      },
+      {
+        "name": "Invoice",
+        "fields": [
+          {
+            "name": "order",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Order"
+          },
+          {
+            "name": "amount",
+            "type": "decimal",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "paid",
+            "type": "boolean",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "issued_on",
+            "type": "date",
+            "required": true,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "owner": "crud",
+          "staff": "cru",
+          "customer": "r"
+        },
+        "account_scope": {"roles": ["customer"], "via": ["order", "customer"]}
+      }
+    ]
+  }
+}

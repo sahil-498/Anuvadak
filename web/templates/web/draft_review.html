@@ -1,0 +1,193 @@
+{% extends "web/base.html" %}
+{% block title %}Review specification — Anuvadak{% endblock %}
+{% block content %}
+<p><a href="{% url 'build_readiness' %}">Check build readiness</a></p>
+{{ react_payload|json_script:"portal-screen-data" }}
+<div id="portal-react-review"></div>
+<div id="portal-review-content" data-screen="draft_review" data-can-build="{% if can_build %}true{% else %}false{% endif %}" data-draft-state="{{ draft.state }}">
+<section class="card draft-card">
+  <div class="draft-header-bar" style="margin-bottom: 1.25rem;">
+    <h1 class="card-title" style="margin-bottom: 0.35rem;">2. Review specification</h1>
+    <p class="text-muted" style="font-size: 0.875rem;">Inspect parsed requirements, database design, and entity schema. Save edits to update the validated specification before building.</p>
+  </div>
+
+  <div class="draft-meta-row">
+    <span>State: <strong class="status-badge {{ draft.state }}">{{ draft.get_state_display }}</strong></span>
+    <span>Revision: <strong>{{ draft.revision }}</strong></span>
+    {% if saved_spec %}
+      <span>App name: <strong>{{ saved_spec.app_name }}</strong></span>
+      <span>Theme: <strong>{{ saved_spec.theme }}</strong></span>
+      <span>Roles: <strong>{{ saved_spec.roles|join:", " }}</strong></span>
+    {% endif %}
+  </div>
+
+  {% if draft.original_prompt %}
+    <div class="original-prompt-box">
+      <strong>Original request:</strong> {{ draft.original_prompt }}
+    </div>
+  {% endif %}
+  {% if draft.access_requirements is None %}
+    <p role="status">This draft predates stored access requirements, so it cannot be safely built. <a href="{% url 'home' %}">Prepare a new draft</a> using the original request above. This draft stays in History.</p>
+  {% endif %}
+  {% if draft.prompt_locale != 'en' %}
+    <section class="spec-summary-section"><h2>Interpreted requirements</h2>
+      {% if not draft.interpretation_confirmed %}<p role="status">Build is unavailable until the interpretation is confirmed.</p>{% endif %}
+      <p>Compare this interpretation with the original, especially names, numbers, restrictions and relationships. If it is inaccurate, submit a corrected prompt instead.</p>
+      <blockquote>{{ draft.interpreted_prompt }}</blockquote>
+      {% if draft.interpretation_confirmed %}<p>Interpretation confirmed.</p>{% elif can_edit and draft.interpreted_prompt %}
+        <form method="post">{% csrf_token %}<input type="hidden" name="revision" value="{{ draft.revision }}"><input type="hidden" name="action" value="confirm_interpretation">
+          <label><input type="checkbox" name="confirmed" value="yes" required> I have reviewed the interpretation against my original request.</label>
+          <button type="submit" class="btn btn-secondary">Confirm interpretation</button>
+        </form>
+      {% endif %}
+    </section>
+  {% endif %}
+
+  {% if errors %}
+    <div class="alert-banner alert-error" role="alert">
+      <ul style="list-style:none;display:flex;flex-direction:column;gap:0.3rem;">
+        {% for error in errors %}<li>⚠ {{ error }}</li>{% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+
+  {% if saved_spec %}
+    <section class="spec-summary-section" aria-labelledby="requirements-heading">
+      <h2 id="requirements-heading">Original request requirements</h2>
+      <p>Only recognized wording is checked. Spec matches are not runtime verification. An executed check verifies only the scope stated in its evidence; review the whole request.</p>
+      <p>Coverage refers to saved revision {{ draft.revision }}. Saving an edit recalculates it; earlier runtime evidence does not apply automatically.</p>
+      {% for group in requirement_groups %}
+      <h3>{{ group.label }} ({{ group.rows|length }})</h3>
+      <p>{{ group.next_step }}</p>
+      <ul class="requirements-list">
+      {% for requirement in group.rows %}
+        <li class="requirement-item" data-requirement-status="{{ requirement.status }}">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.4rem;">
+            <span class="status-badge">{{ requirement.status_label }}</span>
+          </div>
+          {% if requirement.excerpt %}<blockquote>{{ requirement.excerpt }}</blockquote>{% endif %}
+          {% if requirement.reference %}<p class="text-muted" style="font-size:0.8rem;">References: {% for key, value in requirement.reference.items %}{{ key }}: {{ value }}{% if not forloop.last %}; {% endif %}{% endfor %}</p>{% endif %}
+          <p>{{ requirement.explanation }}</p>
+          <p><strong>Evidence:</strong> {{ requirement.evidence }}</p>
+          {% if can_edit and requirement.can_decide %}
+            <form class="requirement-decision" method="post" action="{% url 'draft_review' draft.id %}">
+              {% csrf_token %}
+              <input type="hidden" name="revision" value="{{ draft.revision }}">
+              <input type="hidden" name="action" value="resolve_requirement">
+              <input type="hidden" name="requirement_id" value="{{ requirement.id }}">
+              <label for="decision-{{ requirement.id }}">Clarify or revise this requirement</label>
+              <select id="decision-{{ requirement.id }}" name="decision" required>
+                <option value="">Choose an explicit decision</option>
+                {% if requirement.category == 'own_records' %}<option value="creator">Created by the signed-in user; superusers bypass ownership</option>{% endif %}
+                {% if requirement.category == 'approval' %}<option value="allow_superusers">Allow the standard superuser exception</option>{% endif %}
+                {% if requirement.category == 'self_approval_clarify' %}<option value="self_allowed">Allow self-approval subject to normal access</option><option value="self_forbidden">Do not allow self-approval (unsupported)</option>{% endif %}
+                {% if requirement.category == 'delete_ambiguous' %}<option value="delete_records">Delete records</option><option value="remove_entity">Remove the entity</option>{% endif %}
+                {% if requirement.category == 'field_or_entity' %}<option value="field">A field</option><option value="related_entity">A related entity</option>{% endif %}
+                {% if requirement.category == 'nonnegative' or requirement.category == 'date_order' %}{% for entity in saved_spec.entities %}<option value="entity:{{ entity.name }}">Field on {{ entity.name }}</option>{% endfor %}{% endif %}
+                {% if not requirement.security_sensitive %}<option value="superseded">I intentionally remove this requirement from the design</option>{% endif %}
+              </select>
+              <button class="btn btn-secondary btn-sm" type="submit">Save decision</button>
+            </form>
+          {% endif %}
+        </li>
+      {% endfor %}
+      </ul>
+      {% endfor %}
+    </section>
+
+    {% if design %}<p><a class="btn btn-secondary" href="{% url 'draft_preview' draft.id %}">Preview saved design</a> <a class="btn btn-secondary" href="{% url 'draft_comparison' draft.pk %}">Compare with previous build</a></p>{% endif %}
+    {% include "web/database_design.html" %}
+
+    <div class="spec-summary-section">
+      <h2>{{ saved_spec.app_name }}</h2>
+      <p>Theme: <strong style="color:var(--af-text);">{{ saved_spec.theme }}</strong> &nbsp;·&nbsp; Roles: <strong style="color:var(--af-text);">{{ saved_spec.roles|join:", " }}</strong></p>
+
+      {% for entity in saved_spec.entities %}
+        <div class="spec-entity-block">
+          <div class="spec-entity-name">{{ entity.name }}</div>
+          <ul class="spec-field-list">
+            {% for field in entity.fields %}
+              <li>{{ field.name }}: <em>{{ field.type }}</em>{% if field.required %} · required{% endif %}{% if field.unique %} · unique{% endif %}{% if field.to %} · → {{ field.to }}{% endif %}{% if field.options %} · options: {{ field.options|join:", " }}{% endif %}</li>
+            {% endfor %}
+          </ul>
+          <ul class="spec-perm-list" aria-label="Permissions for {{ entity.name }}">
+            {% for role, permissions in entity.permissions.items %}
+              <li>{{ role }}: {{ permissions }}</li>
+            {% empty %}
+              <li>No permissions granted.</li>
+            {% endfor %}
+          </ul>
+          {% if entity.ownership %}
+            <p>Owner-scoped records. Privileged roles: {{ entity.ownership.privileged_roles|join:", "|default:"none" }}.</p>
+          {% endif %}
+          {% if entity.rules %}
+            <p>Validation rules:</p>
+            <ul>{% for rule in entity.rules %}<li>{{ rule.kind }}: {{ rule.field }}{% if rule.kind == 'range' %}{% if rule.min != None %} · min {{ rule.min }}{% endif %}{% if rule.max != None %} · max {{ rule.max }}{% endif %}{% elif rule.kind == 'compare' %} · {{ rule.operator }} {{ rule.other_field }}{% elif rule.kind == 'required_if' %} · when {{ rule.when_field }} equals {{ rule.equals }}{% endif %} · {{ rule.message }}</li>{% endfor %}</ul>
+          {% endif %}
+          {% if entity.calculations %}
+            <p>Calculated values (computed when viewed):</p>
+            <ul>{% for calculation in entity.calculations %}<li>{{ calculation.name }}: {{ calculation.expression.op }}</li>{% endfor %}</ul>
+          {% endif %}
+          {% if entity.workflow %}
+            <p>Workflow: {{ entity.workflow.field }}; initial state {{ entity.workflow.initial }}.</p>
+            <ul>{% for transition in entity.workflow.transitions %}<li>{{ transition.name }}: {{ transition.from_states|join:", " }} → {{ transition.to_state }} ({{ transition.roles|join:", " }}){% if transition.preconditions %}; preconditions: {% for rule in transition.preconditions %}{{ rule.message }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}{% if transition.effects %}; effects: {% for effect in transition.effects %}{{ effect.kind }}{% if effect.field %} {{ effect.field }}{% endif %}{% if effect.entity %} {{ effect.entity }}{% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}</li>{% endfor %}</ul>
+          {% endif %}
+        </div>
+      {% endfor %}
+      {% if saved_spec.reports %}
+        <h3>Reports</h3>
+        <ul>{% for report in saved_spec.reports %}<li>{{ report.name }}: {{ report.operation }}{% if report.field %} of {{ report.field }}{% endif %} on {{ report.entity }}{% if report.group_by %}, grouped by {{ report.group_by }}{% if report.group_interval %} ({{ report.group_interval }}){% endif %}{% endif %}{% if report.filters %}; filters: {% for filter in report.filters %}{{ filter.field }} {{ filter.operator }} {{ filter.value }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}; roles: {{ report.roles|join:", " }}</li>{% endfor %}</ul>
+      {% endif %}
+    </div>
+
+    <form method="post" action="{% url 'draft_review' draft.id %}">
+      {% csrf_token %}
+      <input type="hidden" name="revision" value="{{ draft.revision }}">
+      <div class="form-group">
+        <label class="form-label" for="spec-json">Specification JSON editor</label>
+        <p style="font-size:0.82rem;color:var(--af-muted);margin-bottom:0.5rem;">Edit the AppSpec JSON, including any rules, ownership, workflow, calculations and reports. The saved JSON is validated and used for building.</p>
+        <textarea id="spec-json" name="spec_json" class="form-textarea" rows="24" spellcheck="false" style="font-family:var(--af-font-mono);font-size:0.82rem;" {% if not can_edit %}disabled aria-disabled="true"{% endif %}>{{ editor_json }}</textarea>
+      </div>
+      <button type="submit" class="btn btn-primary" {% if not can_edit %}disabled aria-disabled="true"{% endif %}>Save validated JSON</button>
+    </form>
+
+    <div class="draft-build-section">
+      <h2>3. Build saved specification</h2>
+      <p>Save JSON changes before building. Coverage is recalculated for the new revision; prior runtime evidence does not carry forward automatically. This action builds the saved revision shown above.</p>
+      {% if not can_build %}<p class="text-danger" style="font-size:0.88rem; margin-bottom:0.75rem;">Resolve highlighted requirements and save a valid design before building.</p>{% endif %}
+
+      {% if draft.state == 'built' %}
+        <div class="draft-state-note built" role="status">This revision has already been built. Save an edited revision to permit another build.</div>
+      {% endif %}
+      {% if draft.state == 'failed' %}
+        <div class="draft-state-note failed" role="alert">The previous build failed. You can retry the saved revision within the IP limit.</div>
+      {% endif %}
+
+      <form id="build-form" method="post" action="{% url 'build_draft' draft.id %}">
+        {% csrf_token %}
+        <input type="hidden" name="revision" value="{{ draft.revision }}">
+        <div id="error-banner" class="alert-banner alert-error" style="display: none;" role="alert"></div>
+        <a id="auth-login-link" class="nav-link" href="{% url 'login' %}?next={% url 'draft_review' draft.id %}" hidden>Log in, then reload this draft</a>
+        <button id="build-btn" type="submit" class="btn btn-primary" {% if not can_build %}disabled aria-disabled="true"{% endif %}>
+          <span class="btn-text">Build saved specification</span><span class="btn-spinner" style="display: none;" aria-hidden="true"></span>
+        </button>
+      </form>
+
+      <div id="panel-idle" class="panel-state" style="margin-top:0.75rem;">
+        <p style="font-size:0.85rem;color:var(--af-muted);">Builds use your saved JSON and make no provider calls.</p>
+      </div>
+      <div id="panel-loading" class="panel-state" style="display: none;" role="status" aria-live="polite">
+        <p style="font-size:0.9rem;">Building your application…</p>
+      </div>
+
+      {% include "web/build_result.html" %}
+    </div>
+
+  {% else %}
+    <div class="no-spec-msg">
+      <p>No validated specification is available. <a href="{% url 'home' %}">Submit a new prompt</a> to prepare one.</p>
+    </div>
+  {% endif %}
+</section>
+</div>
+{% endblock %}

@@ -1,0 +1,200 @@
+{
+  "id": "pharmacy",
+  "aliases": [
+    "pharmacy management",
+    "medicine inventory",
+    "prescription tracker",
+    "drug store"
+  ],
+  "spec": {
+    "app_name": "PharmacyManager",
+    "theme": "midnight",
+    "roles": [
+      "pharmacist",
+      "technician",
+      "manager"
+    ],
+    "entities": [
+      {
+        "name": "Medication",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "dosage",
+            "type": "text",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "category",
+            "type": "choice",
+            "required": false,
+            "unique": false,
+            "options": [
+              "antibiotic",
+              "analgesic",
+              "antiseptic",
+              "vitamin",
+              "vaccine"
+            ]
+          },
+          {
+            "name": "price",
+            "type": "decimal",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "pharmacist": "crud",
+          "technician": "r",
+          "manager": "r"
+        }
+      },
+      {
+        "name": "Patient",
+        "fields": [
+          {
+            "name": "first_name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "last_name",
+            "type": "text",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "date_of_birth",
+            "type": "date",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "gender",
+            "type": "choice",
+            "required": false,
+            "unique": false,
+            "options": [
+              "male",
+              "female",
+              "other"
+            ]
+          }
+        ],
+        "permissions": {
+          "pharmacist": "crud",
+          "technician": "r",
+          "manager": "r"
+        }
+      },
+      {
+        "name": "Prescription",
+        "fields": [
+          {
+            "name": "prescription_date",
+            "type": "date",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "patient",
+            "type": "foreignkey",
+            "required": false,
+            "unique": false,
+            "to": "Patient"
+          },
+          {
+            "name": "medication",
+            "type": "foreignkey",
+            "required": false,
+            "unique": false,
+            "to": "Medication"
+          },
+          {
+            "name": "dosage_instructions",
+            "type": "longtext",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "pharmacist": "crud",
+          "technician": "r",
+          "manager": "r"
+        }
+      },
+      {
+        "name": "Supplier",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "contact_number",
+            "type": "text",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "address",
+            "type": "text",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "pharmacist": "crud",
+          "technician": "r",
+          "manager": "r"
+        }
+      },
+      {
+        "name": "Inventory",
+        "fields": [
+          {
+            "name": "medication",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Medication"
+          },
+          {
+            "name": "supplier",
+            "type": "foreignkey",
+            "required": false,
+            "unique": false,
+            "to": "Supplier"
+          },
+          {
+            "name": "quantity",
+            "type": "integer",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "expiration_date",
+            "type": "date",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "pharmacist": "crud",
+          "technician": "r",
+          "manager": "r"
+        }
+      }
+    ]
+  }
+}

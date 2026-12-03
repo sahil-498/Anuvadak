@@ -1,0 +1,157 @@
+{
+  "id": "hotel_rate_review",
+  "aliases": [
+    "hotel room rate change review",
+    "hotel rate proposal records",
+    "hotel nightly rate approval"
+  ],
+  "spec": {
+    "app_name": "HotelRateReview",
+    "theme": "midnight",
+    "roles": [
+      "rate_coordinator",
+      "revenue_manager"
+    ],
+    "entities": [
+      {
+        "name": "RatePlan",
+        "fields": [
+          {
+            "name": "plan_code",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "occupancy_terms",
+            "type": "text",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "rate_coordinator": "r",
+          "revenue_manager": "crud"
+        }
+      },
+      {
+        "name": "RoomCategory",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "base_occupancy",
+            "type": "integer",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "rate_coordinator": "r",
+          "revenue_manager": "crud"
+        },
+        "rules": [
+          {
+            "kind": "range",
+            "field": "base_occupancy",
+            "min": 1,
+            "message": "Enter a positive base occupancy."
+          }
+        ]
+      },
+      {
+        "name": "RateProposal",
+        "fields": [
+          {
+            "name": "rate_plan",
+            "type": "foreignkey",
+            "required": true,
+            "to": "RatePlan"
+          },
+          {
+            "name": "room_category",
+            "type": "foreignkey",
+            "required": true,
+            "to": "RoomCategory"
+          },
+          {
+            "name": "rate_label",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "effective_on",
+            "type": "date",
+            "required": true
+          },
+          {
+            "name": "nightly_rate",
+            "type": "decimal",
+            "required": true
+          },
+          {
+            "name": "justification",
+            "type": "longtext",
+            "required": true
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": true,
+            "options": [
+              "draft",
+              "submitted",
+              "approved"
+            ]
+          }
+        ],
+        "permissions": {
+          "rate_coordinator": "cru",
+          "revenue_manager": "crud"
+        },
+        "workflow": {
+          "field": "status",
+          "initial": "draft",
+          "lock_after_start": true,
+          "transitions": [
+            {
+              "name": "submit",
+              "from_states": [
+                "draft"
+              ],
+              "to_state": "submitted",
+              "roles": [
+                "rate_coordinator"
+              ]
+            },
+            {
+              "name": "approve",
+              "from_states": [
+                "submitted"
+              ],
+              "to_state": "approved",
+              "roles": [
+                "revenue_manager"
+              ]
+            }
+          ]
+        },
+        "ownership": {
+          "privileged_roles": [
+            "revenue_manager"
+          ]
+        },
+        "rules": [
+          {
+            "kind": "range",
+            "field": "nightly_rate",
+            "min": 0,
+            "message": "The nightly rate cannot be negative."
+          }
+        ]
+      }
+    ]
+  }
+}

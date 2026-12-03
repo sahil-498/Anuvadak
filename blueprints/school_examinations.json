@@ -1,0 +1,28 @@
+{
+  "id": "school_examinations",
+  "aliases": ["school examination results", "school exam marks", "school examination marks"],
+  "spec": {
+    "app_name": "SchoolExaminations",
+    "theme": "midnight",
+    "roles": ["exam_grader", "registrar"],
+    "entities": [
+      {"name": "Student", "fields": [
+        {"name": "student_number", "type": "text", "required": true, "unique": true},
+        {"name": "name", "type": "text", "required": true}
+      ], "permissions": {"exam_grader": "r", "registrar": "crud"}},
+      {"name": "Exam", "fields": [
+        {"name": "title", "type": "text", "required": true},
+        {"name": "format", "type": "choice", "required": true, "options": ["written", "practical", "oral"]},
+        {"name": "held_on", "type": "date", "required": true}
+      ], "permissions": {"exam_grader": "r", "registrar": "crud"}},
+      {"name": "Result", "fields": [
+        {"name": "student", "type": "foreignkey", "to": "Student", "required": true},
+        {"name": "exam", "type": "foreignkey", "to": "Exam", "required": true},
+        {"name": "marks", "type": "integer", "required": true},
+        {"name": "comment", "type": "text", "required": false}
+      ], "permissions": {"exam_grader": "cr", "registrar": "crud"},
+        "rules": [{"kind": "range", "field": "marks", "min": 0, "max": 100, "message": "Marks must be between zero and 100."}],
+        "unique_together": [["student", "exam"]]}
+    ]
+  }
+}

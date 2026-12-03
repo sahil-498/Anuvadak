@@ -1,0 +1,135 @@
+{
+  "id": "library_hold_requests",
+  "aliases": [
+    "library title hold requests",
+    "library hold queue records",
+    "library book hold tracking"
+  ],
+  "spec": {
+    "app_name": "LibraryHoldRequests",
+    "theme": "midnight",
+    "roles": [
+      "desk_clerk",
+      "hold_supervisor"
+    ],
+    "entities": [
+      {
+        "name": "BookTitle",
+        "fields": [
+          {
+            "name": "title",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "isbn",
+            "type": "text",
+            "required": true,
+            "unique": true
+          }
+        ],
+        "permissions": {
+          "desk_clerk": "r",
+          "hold_supervisor": "crud"
+        }
+      },
+      {
+        "name": "Borrower",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "card_reference",
+            "type": "text",
+            "required": true,
+            "unique": true
+          }
+        ],
+        "permissions": {
+          "desk_clerk": "r",
+          "hold_supervisor": "crud"
+        }
+      },
+      {
+        "name": "Hold",
+        "fields": [
+          {
+            "name": "book",
+            "type": "foreignkey",
+            "required": true,
+            "to": "BookTitle"
+          },
+          {
+            "name": "borrower",
+            "type": "foreignkey",
+            "required": true,
+            "to": "Borrower"
+          },
+          {
+            "name": "requested_on",
+            "type": "date",
+            "required": true
+          },
+          {
+            "name": "pickup_by",
+            "type": "date",
+            "required": true
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": true,
+            "options": [
+              "draft",
+              "submitted",
+              "ready_for_pickup"
+            ]
+          }
+        ],
+        "permissions": {
+          "desk_clerk": "cru",
+          "hold_supervisor": "crud"
+        },
+        "workflow": {
+          "field": "status",
+          "initial": "draft",
+          "lock_after_start": true,
+          "transitions": [
+            {
+              "name": "submit",
+              "from_states": [
+                "draft"
+              ],
+              "to_state": "submitted",
+              "roles": [
+                "desk_clerk"
+              ]
+            },
+            {
+              "name": "mark_ready",
+              "from_states": [
+                "submitted"
+              ],
+              "to_state": "ready_for_pickup",
+              "roles": [
+                "hold_supervisor"
+              ]
+            }
+          ]
+        },
+        "rules": [
+          {
+            "kind": "compare",
+            "field": "pickup_by",
+            "other_field": "requested_on",
+            "operator": "gte",
+            "message": "Pickup date must not precede the request date."
+          }
+        ]
+      }
+    ]
+  }
+}

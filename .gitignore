@@ -1,0 +1,36 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv/
+
+# Environment variables
+.env
+.env.local
+
+# Databases
+db.sqlite3
+*.sqlite3
+
+# Project specific
+generated_output/
+.cache/
+data/
+models/*.bak
+
+# Testing / cache
+.pytest_cache/
+.coverage
+htmlcov/
+
+.tmp/
+.cache/
+generated_output/
+staticfiles/
+
+backup/

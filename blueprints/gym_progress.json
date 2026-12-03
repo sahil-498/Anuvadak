@@ -1,0 +1,27 @@
+{
+  "id": "gym_progress",
+  "aliases": ["gym member progress measurements", "fitness member metric records", "gym exercise progress tracking"],
+  "spec": {
+    "app_name": "GymProgress", "theme": "midnight", "roles": ["member", "trainer", "gym_manager"],
+    "entities": [
+      {"name": "Member", "fields": [
+        {"name": "name", "type": "text", "required": true},
+        {"name": "reference", "type": "text", "required": true, "unique": true}
+      ], "permissions": {"member": "r", "trainer": "cru", "gym_manager": "crud"},
+        "account_binding": true, "account_scope": {"roles": ["member"], "via": []}},
+      {"name": "Metric", "fields": [
+        {"name": "name", "type": "text", "required": true, "unique": true},
+        {"name": "unit", "type": "choice", "required": true, "options": ["kilograms", "minutes", "repetitions"]}
+      ], "permissions": {"member": "r", "trainer": "r", "gym_manager": "crud"}},
+      {"name": "Measurement", "fields": [
+        {"name": "member", "type": "foreignkey", "to": "Member", "required": true},
+        {"name": "metric", "type": "foreignkey", "to": "Metric", "required": true},
+        {"name": "observed_on", "type": "date", "required": true},
+        {"name": "amount", "type": "decimal", "required": true},
+        {"name": "notes", "type": "text", "required": false}
+      ], "permissions": {"member": "r", "trainer": "cru", "gym_manager": "crud"},
+        "account_scope": {"roles": ["member"], "via": ["member"]},
+        "rules": [{"kind": "range", "field": "amount", "min": 0, "message": "Amount cannot be negative."}]}
+    ]
+  }
+}

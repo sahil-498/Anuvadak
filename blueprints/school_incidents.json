@@ -1,0 +1,31 @@
+{
+  "id": "school_incidents",
+  "aliases": ["school student incident review", "school incident records", "school student incidents"],
+  "spec": {
+    "app_name": "SchoolIncidents", "theme": "midnight", "roles": ["incident_reporter", "school_administrator"],
+    "entities": [
+      {"name": "Student", "fields": [
+        {"name": "name", "type": "text", "required": true},
+        {"name": "student_number", "type": "text", "required": true, "unique": true}
+      ], "permissions": {"incident_reporter": "r", "school_administrator": "crud"}},
+      {"name": "Classroom", "fields": [
+        {"name": "name", "type": "text", "required": true, "unique": true},
+        {"name": "location", "type": "text", "required": false}
+      ], "permissions": {"incident_reporter": "r", "school_administrator": "crud"}},
+      {"name": "Incident", "fields": [
+        {"name": "student", "type": "foreignkey", "to": "Student", "required": true},
+        {"name": "classroom", "type": "foreignkey", "to": "Classroom", "required": false},
+        {"name": "occurred_on", "type": "date", "required": true},
+        {"name": "category", "type": "choice", "required": true, "options": ["safety", "injury", "behavior", "other"]},
+        {"name": "details", "type": "longtext", "required": true},
+        {"name": "status", "type": "choice", "required": true, "options": ["draft", "submitted", "reviewed"]}
+      ], "permissions": {"incident_reporter": "crud", "school_administrator": "crud"},
+        "ownership": {"privileged_roles": ["school_administrator"]},
+        "workflow": {"field": "status", "initial": "draft", "lock_after_start": true, "transitions": [
+          {"name": "submit", "from_states": ["draft"], "to_state": "submitted", "roles": ["incident_reporter"]},
+          {"name": "review", "from_states": ["submitted"], "to_state": "reviewed", "roles": ["school_administrator"]}
+        ]}
+      }
+    ]
+  }
+}

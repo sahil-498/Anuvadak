@@ -1,0 +1,26 @@
+{% extends "web/base.html" %}
+{% block title %}Work status — Anuvadak{% endblock %}
+{% block content %}
+<section class="card job-card" data-initial-pending="true" data-job-state="{{ job.status }}" data-operation="{{ job.operation }}" data-connection="connected" data-status-url="{% url 'background_job_status' job.id %}">
+  <h1 class="card-title">{{ job.get_operation_display }}</h1>
+
+  <div class="job-status-display">
+    <span id="portal-status-skeleton"></span>
+    <div class="job-status-indicator" data-state="{{ job.status }}">
+      <span class="job-status-dot" aria-hidden="true"></span>
+    </div>
+    <div>
+      <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.04em; color:var(--af-muted);">Current status</div>
+      <div id="job-status" role="status" aria-live="polite" style="font-size:1.15rem; font-weight:600; color:var(--af-text);">{{ job.get_status_display }}</div>
+    </div>
+  </div>
+
+  <div id="portal-job-visual"></div>
+  <p id="job-message" role="status" aria-live="polite" class="text-muted" style="margin-bottom: 1.5rem; font-size: 0.9rem; min-height: 1.4em;"></p>
+
+  <div class="job-actions">
+    <a id="job-next" class="btn btn-secondary btn-sm" href="{% url 'history' %}">Return to history</a>
+  </div>
+</section>
+{% endblock %}
+{% block extra_scripts %}<script src="/static/web/js/job_status.js"></script>{% endblock %}

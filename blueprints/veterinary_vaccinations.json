@@ -1,0 +1,126 @@
+{
+  "id": "veterinary_vaccinations",
+  "aliases": [
+    "veterinary vaccination records",
+    "animal vaccination history",
+    "vet vaccination register",
+    "pet vaccine records"
+  ],
+  "spec": {
+    "app_name": "VeterinaryVaccinations",
+    "theme": "midnight",
+    "roles": [
+      "vet_assistant",
+      "veterinarian"
+    ],
+    "entities": [
+      {
+        "name": "Animal",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "reference",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "species",
+            "type": "text",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "vet_assistant": "r",
+          "veterinarian": "crud"
+        }
+      },
+      {
+        "name": "Vaccine",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "label_reference",
+            "type": "text",
+            "required": false
+          }
+        ],
+        "permissions": {
+          "vet_assistant": "r",
+          "veterinarian": "crud"
+        }
+      },
+      {
+        "name": "Vaccination",
+        "fields": [
+          {
+            "name": "animal",
+            "type": "foreignkey",
+            "required": true,
+            "to": "Animal"
+          },
+          {
+            "name": "vaccine",
+            "type": "foreignkey",
+            "required": true,
+            "to": "Vaccine"
+          },
+          {
+            "name": "administered_on",
+            "type": "date",
+            "required": true
+          },
+          {
+            "name": "recorded_due_on",
+            "type": "date",
+            "required": false
+          },
+          {
+            "name": "lot_reference",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "source",
+            "type": "choice",
+            "required": true,
+            "options": [
+              "internal_record",
+              "external_record"
+            ]
+          }
+        ],
+        "permissions": {
+          "vet_assistant": "cr",
+          "veterinarian": "crud"
+        },
+        "rules": [
+          {
+            "kind": "compare",
+            "field": "recorded_due_on",
+            "other_field": "administered_on",
+            "operator": "gte",
+            "message": "Recorded due date must not precede administration."
+          }
+        ],
+        "unique_together": [
+          [
+            "animal",
+            "vaccine",
+            "administered_on",
+            "lot_reference"
+          ]
+        ]
+      }
+    ]
+  }
+}

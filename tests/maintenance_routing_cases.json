@@ -1,0 +1,92 @@
+[
+  {
+    "id": "m1",
+    "prompt": "Track repair jobs for broken machines and their work orders",
+    "intent": "maintenance"
+  },
+  {
+    "id": "m2",
+    "prompt": "Manage repair work orders for plant assets",
+    "intent": "maintenance"
+  },
+  {
+    "id": "m3",
+    "prompt": "Record servicing and repairs for equipment",
+    "intent": "maintenance"
+  },
+  {
+    "id": "m4",
+    "prompt": "Track machine repair tickets and work orders",
+    "intent": "maintenance"
+  },
+  {
+    "id": "m5",
+    "prompt": "Manage equipment maintenance work orders",
+    "intent": "maintenance"
+  },
+  {
+    "id": "i1",
+    "prompt": "Track equipment stock quantities and supplier purchases",
+    "intent": "inventory"
+  },
+  {
+    "id": "i2",
+    "prompt": "Manage stock levels for products and suppliers",
+    "intent": "inventory"
+  },
+  {
+    "id": "w1",
+    "prompt": "Manage warehouse locations and stored goods",
+    "intent": "warehouse"
+  },
+  {
+    "id": "w2",
+    "prompt": "Track warehouse stock control and shipments",
+    "intent": "warehouse"
+  },
+  {
+    "id": "a1",
+    "prompt": "Manage equipment",
+    "intent": "ambiguous"
+  },
+  {
+    "id": "x1",
+    "prompt": "Track equipment repairs and spare parts stock",
+    "intent": "mixed"
+  },
+  {
+    "id": "x2",
+    "prompt": "Manage warehouse stock and repair work orders",
+    "intent": "mixed"
+  },
+  {
+    "id": "x3",
+    "prompt": "Inventory management with equipment maintenance work orders",
+    "intent": "mixed"
+  },
+  {
+    "id": "e1",
+    "prompt": "gym with trainers and members",
+    "intent": "existing"
+  },
+  {
+    "id": "e2",
+    "prompt": "library management",
+    "intent": "existing"
+  },
+  {
+    "id": "e3",
+    "prompt": "equipment maintenance work orders",
+    "intent": "existing"
+  },
+  {
+    "id": "e4",
+    "prompt": "inventory management stock tracker",
+    "intent": "existing"
+  },
+  {
+    "id": "e5",
+    "prompt": "warehouse stock control",
+    "intent": "existing"
+  }
+]

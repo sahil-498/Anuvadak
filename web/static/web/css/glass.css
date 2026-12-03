@@ -1,0 +1,45 @@
+/* Opaque, readable glass-like fallback for browsers without backdrop blur. */
+.portal-ui {
+  background-color: #f5f8fe;
+  background-image: radial-gradient(ellipse at 12% 3%, #dce9ff 0%, transparent 38%),
+                    radial-gradient(ellipse at 90% 22%, #e9dfff 0%, transparent 34%);
+}
+.portal-ui .app-header,
+.portal-ui .af-ui-header.af-glass-surface,
+.portal-ui .af-workbench .af-workbench-feature.af-glass-surface {
+  background: #eef4fd;
+  background-image: linear-gradient(135deg, #ffffff, #e4edfa);
+  border: 1px solid #d0dff1;
+  box-shadow: 0 12px 32px rgba(44,72,126,.13), inset 0 1px 0 rgba(255,255,255,.95);
+}
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .portal-ui .app-header,
+  .portal-ui .af-ui-header.af-glass-surface,
+  .portal-ui .af-workbench .af-workbench-feature.af-glass-surface {
+    background: rgba(242,247,255,.72);
+    background-image: linear-gradient(135deg, rgba(255,255,255,.72), rgba(220,233,255,.48));
+    border-color: rgba(255,255,255,.9);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+    backdrop-filter: blur(20px) saturate(150%);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .portal-ui .app-header,
+  .portal-ui .af-ui-header.af-glass-surface,
+  .portal-ui .af-workbench .af-workbench-feature.af-glass-surface {
+    background: #f8faff;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (forced-colors: active) {
+  .portal-ui .app-header,
+  .portal-ui .af-ui-header.af-glass-surface,
+  .portal-ui .af-workbench .af-workbench-feature.af-glass-surface {
+    background: Canvas;
+    border: 1px solid CanvasText;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

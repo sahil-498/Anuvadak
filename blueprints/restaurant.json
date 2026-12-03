@@ -1,0 +1,232 @@
+{
+  "id": "restaurant",
+  "aliases": [
+    "restaurant management",
+    "menu management",
+    "table booking",
+    "food ordering"
+  ],
+  "spec": {
+    "app_name": "DineMaster",
+    "theme": "midnight",
+    "roles": [
+      "manager",
+      "chef",
+      "waiter"
+    ],
+    "entities": [
+      {
+        "name": "MenuItem",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "description",
+            "type": "longtext",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "price",
+            "type": "decimal",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "category",
+            "type": "choice",
+            "required": false,
+            "unique": false,
+            "options": [
+              "appetizer",
+              "main",
+              "dessert",
+              "beverage"
+            ]
+          }
+        ],
+        "permissions": {
+          "manager": "crud",
+          "chef": "r",
+          "waiter": "r"
+        }
+      },
+      {
+        "name": "Table",
+        "fields": [
+          {
+            "name": "number",
+            "type": "integer",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "seats",
+            "type": "integer",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "location",
+            "type": "text",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": false,
+            "unique": false,
+            "options": [
+              "available",
+              "occupied",
+              "reserved"
+            ]
+          }
+        ],
+        "permissions": {
+          "manager": "crud",
+          "chef": "r",
+          "waiter": "r"
+        }
+      },
+      {
+        "name": "Staff",
+        "fields": [
+          {
+            "name": "first_name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "last_name",
+            "type": "text",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "role",
+            "type": "choice",
+            "required": false,
+            "unique": false,
+            "options": [
+              "chef",
+              "waiter",
+              "manager"
+            ]
+          },
+          {
+            "name": "hire_date",
+            "type": "date",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "manager": "crud",
+          "chef": "r",
+          "waiter": "r"
+        }
+      },
+      {
+        "name": "Order",
+        "fields": [
+          {
+            "name": "order_number",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "table",
+            "type": "foreignkey",
+            "required": false,
+            "unique": false,
+            "to": "Table"
+          },
+          {
+            "name": "staff",
+            "type": "foreignkey",
+            "required": false,
+            "unique": false,
+            "to": "Staff"
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": false,
+            "unique": false,
+            "options": [
+              "pending",
+              "preparing",
+              "served",
+              "paid"
+            ]
+          },
+          {
+            "name": "total",
+            "type": "decimal",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "manager": "crud",
+          "chef": "r",
+          "waiter": "r"
+        }
+      },
+      {
+        "name": "Reservation",
+        "fields": [
+          {
+            "name": "reservation_time",
+            "type": "datetime",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "customer_name",
+            "type": "text",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "table",
+            "type": "foreignkey",
+            "required": false,
+            "unique": false,
+            "to": "Table"
+          },
+          {
+            "name": "party_size",
+            "type": "integer",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": false,
+            "unique": false,
+            "options": [
+              "booked",
+              "seated",
+              "cancelled"
+            ]
+          }
+        ],
+        "permissions": {
+          "manager": "crud",
+          "chef": "r",
+          "waiter": "r"
+        }
+      }
+    ]
+  }
+}

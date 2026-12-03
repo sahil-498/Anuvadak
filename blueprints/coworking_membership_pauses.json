@@ -1,0 +1,150 @@
+{
+  "id": "coworking_membership_pauses",
+  "aliases": [
+    "coworking membership pause review",
+    "coworking member suspension dates",
+    "coworking membership hold records"
+  ],
+  "spec": {
+    "app_name": "CoworkingMembershipPauses",
+    "theme": "midnight",
+    "roles": [
+      "membership_coordinator",
+      "membership_manager"
+    ],
+    "entities": [
+      {
+        "name": "Plan",
+        "fields": [
+          {
+            "name": "plan_code",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "title",
+            "type": "text",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "membership_coordinator": "r",
+          "membership_manager": "crud"
+        }
+      },
+      {
+        "name": "Member",
+        "fields": [
+          {
+            "name": "plan",
+            "type": "foreignkey",
+            "required": true,
+            "to": "Plan"
+          },
+          {
+            "name": "member_code",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "display_name",
+            "type": "text",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "membership_coordinator": "r",
+          "membership_manager": "crud"
+        }
+      },
+      {
+        "name": "MembershipPause",
+        "fields": [
+          {
+            "name": "member",
+            "type": "foreignkey",
+            "required": true,
+            "to": "Member"
+          },
+          {
+            "name": "starts_on",
+            "type": "date",
+            "required": true
+          },
+          {
+            "name": "ends_on",
+            "type": "date",
+            "required": true
+          },
+          {
+            "name": "reason",
+            "type": "choice",
+            "required": true,
+            "options": [
+              "travel",
+              "personal",
+              "other"
+            ]
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": true,
+            "options": [
+              "draft",
+              "submitted",
+              "approved"
+            ]
+          }
+        ],
+        "permissions": {
+          "membership_coordinator": "cru",
+          "membership_manager": "crud"
+        },
+        "workflow": {
+          "field": "status",
+          "initial": "draft",
+          "lock_after_start": true,
+          "transitions": [
+            {
+              "name": "submit",
+              "from_states": [
+                "draft"
+              ],
+              "to_state": "submitted",
+              "roles": [
+                "membership_coordinator"
+              ]
+            },
+            {
+              "name": "approve",
+              "from_states": [
+                "submitted"
+              ],
+              "to_state": "approved",
+              "roles": [
+                "membership_manager"
+              ]
+            }
+          ]
+        },
+        "ownership": {
+          "privileged_roles": [
+            "membership_manager"
+          ]
+        },
+        "rules": [
+          {
+            "kind": "compare",
+            "field": "ends_on",
+            "other_field": "starts_on",
+            "operator": "gte",
+            "message": "The end date must not precede the start date."
+          }
+        ]
+      }
+    ]
+  }
+}

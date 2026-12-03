@@ -1,0 +1,386 @@
+[
+  {
+    "id": "bookstore",
+    "prompt": "Track bookstore orders and customers",
+    "entity": "Order",
+    "writer": "owner",
+    "denied_role": "customer",
+    "denied_action": "update"
+  },
+  {
+    "id": "car_rental",
+    "prompt": "Manage rental cars and vehicle records",
+    "entity": "Car",
+    "writer": "manager",
+    "denied_role": "customer",
+    "denied_action": "update"
+  },
+  {
+    "id": "clinic",
+    "prompt": "Track clinic patient appointments",
+    "entity": "Appointment",
+    "writer": "admin",
+    "denied_role": "patient",
+    "denied_action": "update"
+  },
+  {
+    "id": "college_admissions",
+    "prompt": "Manage college admission applications",
+    "entity": "Application",
+    "writer": "admissions_officer",
+    "denied_role": "reviewer",
+    "denied_action": "update",
+    "account_scope": {
+      "role": "applicant",
+      "records": [
+        [
+          "Applicant",
+          null,
+          null
+        ],
+        [
+          "Application",
+          "applicant",
+          "Applicant"
+        ]
+      ],
+      "query_field": "first_name",
+      "hidden": [
+        "Review",
+        "Reviewer"
+      ]
+    }
+  },
+  {
+    "id": "courier",
+    "prompt": "Track courier packages and shipments",
+    "entity": "Package",
+    "writer": "admin",
+    "denied_role": "driver",
+    "denied_action": "update",
+    "account_scope": {
+      "role": "driver",
+      "records": [
+        [
+          "Driver",
+          null,
+          null
+        ],
+        [
+          "Shipment",
+          "driver",
+          "Driver"
+        ],
+        [
+          "DeliveryLog",
+          "shipment",
+          "Shipment"
+        ]
+      ],
+      "query_field": "full_name",
+      "hidden": [
+        "Customer",
+        "Package"
+      ]
+    }
+  },
+  {
+    "id": "coworking_space",
+    "prompt": "Manage coworking room reservations",
+    "entity": "Reservation",
+    "writer": "admin",
+    "denied_role": "member",
+    "denied_action": "delete",
+    "account_scope": {
+      "role": "member",
+      "records": [
+        [
+          "MemberProfile",
+          null,
+          null
+        ],
+        [
+          "Reservation",
+          "member",
+          "MemberProfile"
+        ],
+        [
+          "Invoice",
+          "reservation",
+          "Reservation"
+        ]
+      ],
+      "query_field": "full_name"
+    }
+  },
+  {
+    "id": "event_planning",
+    "prompt": "Organize events and venue records",
+    "entity": "Event",
+    "writer": "organizer",
+    "denied_role": "attendee",
+    "denied_action": "update",
+    "account_scope": {
+      "role": "attendee",
+      "records": [
+        [
+          "Attendee",
+          null,
+          null
+        ]
+      ],
+      "query_field": "full_name",
+      "hidden": [
+        "Vendor",
+        "Ticket"
+      ]
+    },
+    "additional_account_scopes": [
+      {
+        "role": "vendor",
+        "records": [
+          [
+            "Vendor",
+            null,
+            null
+          ]
+        ],
+        "query_field": "name",
+        "hidden": [
+          "Attendee"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gym",
+    "prompt": "Manage gym fitness class sessions",
+    "entity": "ClassSession",
+    "writer": "trainer",
+    "denied_role": "member",
+    "denied_action": "update"
+  },
+  {
+    "id": "helpdesk_tickets",
+    "prompt": "Track helpdesk support tickets",
+    "entity": "Ticket",
+    "writer": "manager",
+    "denied_role": "customer",
+    "denied_action": "update"
+  },
+  {
+    "id": "hostel",
+    "prompt": "Manage hostel room bookings",
+    "entity": "Booking",
+    "writer": "receptionist",
+    "denied_role": "housekeeper",
+    "denied_action": "update"
+  },
+  {
+    "id": "hotel",
+    "prompt": "Manage hotel guest reservations",
+    "entity": "Reservation",
+    "writer": "receptionist",
+    "denied_role": "housekeeping",
+    "denied_action": "update"
+  },
+  {
+    "id": "hr",
+    "prompt": "Manage employee records and departments",
+    "entity": "Employee",
+    "writer": "hr_admin",
+    "denied_role": "employee",
+    "denied_action": "update"
+  },
+  {
+    "id": "inventory",
+    "prompt": "Track inventory product stock and suppliers",
+    "entity": "Product",
+    "writer": "admin",
+    "denied_role": "viewer",
+    "denied_action": "update"
+  },
+  {
+    "id": "laundry",
+    "prompt": "Track laundry service orders",
+    "entity": "Order",
+    "writer": "owner",
+    "denied_role": "customer",
+    "denied_action": "delete"
+  },
+  {
+    "id": "library",
+    "prompt": "Manage library book catalog and authors",
+    "entity": "Loan",
+    "writer": "librarian",
+    "denied_role": "member",
+    "denied_action": "update"
+  },
+  {
+    "id": "ngo_donations",
+    "prompt": "Track charity campaign donations",
+    "entity": "Donation",
+    "writer": "admin",
+    "denied_role": "donor",
+    "denied_action": "update",
+    "account_scope": {
+      "role": "donor",
+      "records": [
+        [
+          "Donor",
+          null,
+          null
+        ],
+        [
+          "Donation",
+          "donor",
+          "Donor"
+        ]
+      ],
+      "query_field": "name",
+      "hidden": [
+        "Volunteer",
+        "Expense"
+      ]
+    }
+  },
+  {
+    "id": "parking",
+    "prompt": "Manage parking tickets and vehicles",
+    "entity": "Ticket",
+    "writer": "admin",
+    "denied_role": "driver",
+    "denied_action": "delete",
+    "account_scope": {
+      "role": "driver",
+      "records": [
+        [
+          "Vehicle",
+          null,
+          null
+        ],
+        [
+          "Ticket",
+          "vehicle",
+          "Vehicle"
+        ],
+        [
+          "Payment",
+          "ticket",
+          "Ticket"
+        ]
+      ],
+      "query_field": "license_plate",
+      "hidden": [
+        "Attendant"
+      ]
+    }
+  },
+  {
+    "id": "pharmacy",
+    "prompt": "Manage pharmacy prescriptions and patients",
+    "entity": "Prescription",
+    "writer": "pharmacist",
+    "denied_role": "technician",
+    "denied_action": "update"
+  },
+  {
+    "id": "real_estate",
+    "prompt": "Track real estate property listings",
+    "entity": "Property",
+    "writer": "admin",
+    "denied_role": "client",
+    "denied_action": "update",
+    "account_scope": {
+      "role": "client",
+      "records": [
+        [
+          "Client",
+          null,
+          null
+        ],
+        [
+          "Viewing",
+          "client",
+          "Client"
+        ],
+        [
+          "Contract",
+          "client",
+          "Client"
+        ]
+      ],
+      "query_field": "full_name"
+    }
+  },
+  {
+    "id": "restaurant",
+    "prompt": "Track restaurant table orders",
+    "entity": "Order",
+    "writer": "manager",
+    "denied_role": "waiter",
+    "denied_action": "update"
+  },
+  {
+    "id": "salon",
+    "prompt": "Manage salon customer appointments",
+    "entity": "Appointment",
+    "writer": "manager",
+    "denied_role": "stylist",
+    "denied_action": "update"
+  },
+  {
+    "id": "school",
+    "prompt": "Manage school student enrollments",
+    "entity": "Enrollment",
+    "writer": "admin",
+    "denied_role": "teacher",
+    "denied_action": "update"
+  },
+  {
+    "id": "tuition_center",
+    "prompt": "Manage tutoring course enrollments",
+    "entity": "Enrollment",
+    "writer": "admin",
+    "denied_role": "teacher",
+    "denied_action": "update",
+    "account_scope": {
+      "role": "student",
+      "records": [
+        [
+          "Student",
+          null,
+          null
+        ],
+        [
+          "Enrollment",
+          "student",
+          "Student"
+        ],
+        [
+          "Payment",
+          "enrollment",
+          "Enrollment"
+        ]
+      ],
+      "query_field": "first_name",
+      "excluded_role": "parent"
+    }
+  },
+  {
+    "id": "vet_clinic",
+    "prompt": "Manage veterinary pet appointments",
+    "entity": "Appointment",
+    "writer": "admin",
+    "denied_role": "receptionist",
+    "denied_action": "delete"
+  },
+  {
+    "id": "warehouse",
+    "prompt": "Track warehouse inventory and locations",
+    "entity": "Inventory",
+    "writer": "manager",
+    "denied_role": "clerk",
+    "denied_action": "update"
+  }
+]

@@ -1,0 +1,73 @@
+{% extends "web/base.html" %}
+{% block title %}Build result — Anuvadak{% endblock %}
+{% block content %}
+{{ react_payload|json_script:"portal-screen-data" }}
+<div id="portal-react-review"></div>
+<div id="portal-review-content" data-screen="build_detail">
+<section class="card" style="max-width: 720px; margin: 0 auto;">
+  <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.75rem; margin-bottom:1.25rem;">
+    <div>
+      <h1 class="card-title" style="margin-bottom:0.25rem;">{{ record.app_name|default:"Unnamed application" }}</h1>
+      <div class="build-detail-meta">
+        Theme: <strong style="color:var(--af-text);">{{ record.theme }}</strong>
+        &nbsp;·&nbsp;
+        <span class="build-status-badge {{ record.status }}">{{ readable_status }}</span>
+      </div>
+    </div>
+    {% if record.status == 'completed' %}<p><a href="{% url 'deployment_help' %}?build={{ record.pk }}">Request deployment help</a></p>{% endif %}
+  </div>
+
+  <div style="background:var(--af-bg); border:1px solid var(--af-border-mid); border-radius:var(--af-radius); padding:1rem; margin-bottom:1.25rem;">
+    <div class="build-detail-meta">Created: <strong style="color:var(--af-text);">{{ record.created_at|date:"Y-m-d H:i:s T" }}</strong></div>
+    {% if record.source %}<div class="build-detail-meta">Source: <strong style="color:var(--af-text);">{{ record.source }}</strong></div>{% endif %}
+    {% if record.draft_id and record.draft.usage.latency != None %}<div class="build-detail-meta">Preparation time: <strong style="color:var(--af-text);">{{ record.draft.usage.latency }}s</strong></div>{% endif %}
+    {% if record.draft_id %}
+      <div class="build-detail-meta">Specification revision: <strong style="color:var(--af-text);">{{ record.draft_revision }}</strong></div>
+    {% else %}
+      <div class="build-detail-meta"><em>Legacy generation</em></div>
+    {% endif %}
+
+    {% if record.status == 'completed' and record.draft_id %}
+      <div class="build-detail-meta">Provider tokens:
+        <strong style="color:var(--af-text);">
+          {% if record.draft.usage.token_accounting == 'unknown' %}Unknown
+          {% elif record.draft.usage.token_accounting == 'partial' %}{{ record.draft.usage.tokens }} or more
+          {% else %}{{ record.draft.usage.tokens }}{% endif %}
+        </strong>
+      </div>
+    {% endif %}
+  </div>
+
+  {% if record.status == 'completed' %}
+    <div class="build-detail-actions">
+      <a class="btn btn-download-primary" href="{% url 'download_package' record.id 'zip' %}">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M7.47 10.78a.75.75 0 001.06 0l3.75-3.75a.75.75 0 00-1.06-1.06L8.75 8.44V1.75a.75.75 0 00-1.5 0v6.69L4.78 5.97a.75.75 0 00-1.06 1.06l3.75 3.75zM3.75 13a.75.75 0 000 1.5h8.5a.75.75 0 000-1.5h-8.5z"></path></svg>
+        Source Project ZIP
+      </a>
+      <a class="btn btn-download-secondary" href="{% url 'download_package' record.id 'pdf' %}">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3.75 1.5a.75.75 0 00-.75.75v11.5c0 .414.336.75.75.75h8.5a.75.75 0 00.75-.75V6.44a.75.75 0 00-.22-.53L9.03 2.16a.75.75 0 00-.53-.22H3.75zM8.5 2.5v3.25c0 .414.336.75.75.75h3.25L8.5 2.5z"></path></svg>
+        Hosting Guide (.pdf)
+      </a>
+    </div>
+    {% if windows_state == 'ready' %}
+      <p><a class="btn btn-download-primary" href="{% url 'download_package' record.id 'windows' %}">Windows Application ZIP</a></p>
+      <p>Extract the whole ZIP and keep the executable with its complete folder, including <code>_internal</code>.</p>
+    {% elif windows_state == 'failed' %}
+      <p role="alert">The Windows build failed. Ask the operator to check the Windows build environment, then save a new revision and build again. Your source ZIP and PDF remain available.</p>
+    {% elif windows_state == 'expired' %}
+      <p role="status">The Windows package has expired or is no longer available. Save a new revision and build again.</p>
+    {% else %}
+      <p role="status">Windows packaging was unavailable for this build. Ask the operator to configure the Windows build environment, then save a new revision and build again.</p>
+    {% endif %}
+  {% elif record.status == 'failed' %}
+    <div class="build-no-artifact-msg" role="alert">This build did not complete. No downloadable artifacts are available for this attempt.</div>
+  {% else %}
+    <div class="build-no-artifact-msg" role="status">No completed artifacts are available for this attempt.</div>
+  {% endif %}
+
+  <div style="margin-top:1.5rem;">
+    <a class="btn-sm-outline" href="{% url 'history' %}">← Back to history</a>
+  </div>
+</section>
+</div>
+{% endblock %}

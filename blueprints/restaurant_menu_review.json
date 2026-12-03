@@ -1,0 +1,139 @@
+{
+  "id": "restaurant_menu_review",
+  "aliases": [
+    "restaurant menu price proposal",
+    "restaurant menu price change review",
+    "restaurant menu price approval records"
+  ],
+  "spec": {
+    "app_name": "RestaurantMenuReview",
+    "theme": "midnight",
+    "roles": [
+      "menu_editor",
+      "menu_manager"
+    ],
+    "entities": [
+      {
+        "name": "MenuItem",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "listed_price",
+            "type": "decimal",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "menu_editor": "r",
+          "menu_manager": "crud"
+        }
+      },
+      {
+        "name": "MenuSection",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "service_period",
+            "type": "text",
+            "required": false
+          }
+        ],
+        "permissions": {
+          "menu_editor": "r",
+          "menu_manager": "crud"
+        }
+      },
+      {
+        "name": "PriceProposal",
+        "fields": [
+          {
+            "name": "item",
+            "type": "foreignkey",
+            "required": true,
+            "to": "MenuItem"
+          },
+          {
+            "name": "section",
+            "type": "foreignkey",
+            "required": true,
+            "to": "MenuSection"
+          },
+          {
+            "name": "proposed_price",
+            "type": "decimal",
+            "required": true
+          },
+          {
+            "name": "effective_on",
+            "type": "date",
+            "required": true
+          },
+          {
+            "name": "rationale",
+            "type": "longtext",
+            "required": true
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": true,
+            "options": [
+              "draft",
+              "submitted",
+              "approved"
+            ]
+          }
+        ],
+        "permissions": {
+          "menu_editor": "cru",
+          "menu_manager": "crud"
+        },
+        "workflow": {
+          "field": "status",
+          "initial": "draft",
+          "lock_after_start": true,
+          "transitions": [
+            {
+              "name": "submit",
+              "from_states": [
+                "draft"
+              ],
+              "to_state": "submitted",
+              "roles": [
+                "menu_editor"
+              ]
+            },
+            {
+              "name": "approve",
+              "from_states": [
+                "submitted"
+              ],
+              "to_state": "approved",
+              "roles": [
+                "menu_manager"
+              ]
+            }
+          ]
+        },
+        "rules": [
+          {
+            "kind": "range",
+            "field": "proposed_price",
+            "min": 0,
+            "message": "Proposed price cannot be negative."
+          }
+        ]
+      }
+    ]
+  }
+}

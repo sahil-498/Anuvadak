@@ -1,0 +1,193 @@
+{
+  "id": "hr",
+  "aliases": [
+    "hr management",
+    "employee records",
+    "staff attendance",
+    "personnel directory"
+  ],
+  "spec": {
+    "app_name": "HrManager",
+    "theme": "midnight",
+    "roles": [
+      "hr_admin",
+      "manager",
+      "employee"
+    ],
+    "entities": [
+      {
+        "name": "Employee",
+        "fields": [
+          {
+            "name": "first_name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "last_name",
+            "type": "text",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "email",
+            "type": "text",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "hire_date",
+            "type": "date",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "department",
+            "type": "foreignkey",
+            "required": false,
+            "unique": false,
+            "to": "Department"
+          },
+          {
+            "name": "position",
+            "type": "foreignkey",
+            "required": false,
+            "unique": false,
+            "to": "Position"
+          },
+          {
+            "name": "employment_type",
+            "type": "choice",
+            "required": false,
+            "unique": false,
+            "options": [
+              "full_time",
+              "part_time",
+              "contractor",
+              "intern"
+            ]
+          }
+        ],
+        "permissions": {
+          "hr_admin": "crud",
+          "manager": "r",
+          "employee": "r"
+        },
+        "account_scope": {"roles": ["employee"], "via": []},
+        "account_binding": true
+      },
+      {
+        "name": "Department",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "manager",
+            "type": "foreignkey",
+            "required": false,
+            "unique": false,
+            "to": "Employee"
+          },
+          {
+            "name": "location",
+            "type": "text",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "hr_admin": "crud",
+          "manager": "r",
+          "employee": "r"
+        }
+      },
+      {
+        "name": "Position",
+        "fields": [
+          {
+            "name": "title",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "level",
+            "type": "choice",
+            "required": false,
+            "unique": false,
+            "options": [
+              "junior",
+              "mid",
+              "senior",
+              "lead"
+            ]
+          },
+          {
+            "name": "salary_grade",
+            "type": "integer",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "hr_admin": "crud",
+          "manager": "r",
+          "employee": "r"
+        }
+      },
+      {
+        "name": "Attendance",
+        "fields": [
+          {
+            "name": "employee",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Employee"
+          },
+          {
+            "name": "date",
+            "type": "date",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": false,
+            "unique": false,
+            "options": [
+              "present",
+              "absent",
+              "remote",
+              "vacation"
+            ]
+          },
+          {
+            "name": "check_in_time",
+            "type": "datetime",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "check_out_time",
+            "type": "datetime",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "hr_admin": "crud",
+          "manager": "r",
+          "employee": "r"
+        },
+        "account_scope": {"roles": ["employee"], "via": ["employee"]}
+      }
+    ]
+  }
+}

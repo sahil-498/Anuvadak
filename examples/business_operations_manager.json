@@ -1,0 +1,921 @@
+{
+  "app_name": "BusinessOperationsManager",
+  "theme": "light-clean",
+  "roles": [
+    "admin",
+    "manager",
+    "purchasing",
+    "sales",
+    "inventory",
+    "accountant"
+  ],
+  "entities": [
+    {
+      "name": "Category",
+      "fields": [
+        {
+          "name": "name",
+          "type": "text",
+          "required": true,
+          "unique": true
+        }
+      ],
+      "permissions": {
+        "admin": "crud",
+        "manager": "crud",
+        "purchasing": "r",
+        "sales": "r",
+        "inventory": "r",
+        "accountant": "r"
+      }
+    },
+    {
+      "name": "Product",
+      "fields": [
+        {
+          "name": "sku",
+          "type": "text",
+          "required": true,
+          "unique": true
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "category",
+          "type": "foreignkey",
+          "to": "Category",
+          "required": true
+        }
+      ],
+      "permissions": {
+        "admin": "crud",
+        "manager": "crud",
+        "purchasing": "r",
+        "sales": "r",
+        "inventory": "cru",
+        "accountant": "r"
+      }
+    },
+    {
+      "name": "Customer",
+      "fields": [
+        {
+          "name": "name",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "contact",
+          "type": "text",
+          "required": true,
+          "unique": false
+        }
+      ],
+      "permissions": {
+        "admin": "crud",
+        "manager": "crud",
+        "sales": "cru",
+        "inventory": "r",
+        "accountant": "r"
+      }
+    },
+    {
+      "name": "Supplier",
+      "fields": [
+        {
+          "name": "name",
+          "type": "text",
+          "required": true,
+          "unique": false
+        },
+        {
+          "name": "contact",
+          "type": "text",
+          "required": true,
+          "unique": false
+        }
+      ],
+      "permissions": {
+        "admin": "crud",
+        "manager": "crud",
+        "purchasing": "cru",
+        "inventory": "r",
+        "accountant": "r"
+      }
+    },
+    {
+      "name": "Warehouse",
+      "fields": [
+        {
+          "name": "name",
+          "type": "text",
+          "required": true,
+          "unique": true
+        }
+      ],
+      "permissions": {
+        "admin": "crud",
+        "manager": "crud",
+        "purchasing": "r",
+        "sales": "r",
+        "inventory": "cru",
+        "accountant": "r"
+      }
+    },
+    {
+      "name": "StockBalance",
+      "fields": [
+        {
+          "name": "product",
+          "type": "foreignkey",
+          "to": "Product",
+          "required": true
+        },
+        {
+          "name": "warehouse",
+          "type": "foreignkey",
+          "to": "Warehouse",
+          "required": true
+        },
+        {
+          "name": "on_hand",
+          "type": "integer",
+          "required": true
+        }
+      ],
+      "permissions": {
+        "admin": "cru",
+        "manager": "cru",
+        "purchasing": "cru",
+        "sales": "cru",
+        "inventory": "cru",
+        "accountant": "r"
+      },
+      "system_managed": true,
+      "unique_together": [
+        [
+          "product",
+          "warehouse"
+        ]
+      ],
+      "rules": [
+        {
+          "kind": "range",
+          "field": "on_hand",
+          "min": 0,
+          "message": "Available stock cannot be negative."
+        }
+      ]
+    },
+    {
+      "name": "Purchase",
+      "fields": [
+        {
+          "name": "reference",
+          "type": "text",
+          "required": true,
+          "unique": true
+        },
+        {
+          "name": "supplier",
+          "type": "foreignkey",
+          "to": "Supplier",
+          "required": true
+        },
+        {
+          "name": "warehouse",
+          "type": "foreignkey",
+          "to": "Warehouse",
+          "required": true
+        },
+        {
+          "name": "purchase_date",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "status",
+          "type": "choice",
+          "required": true,
+          "options": [
+            "draft",
+            "received",
+            "cancelled"
+          ]
+        }
+      ],
+      "permissions": {
+        "admin": "crud",
+        "manager": "crud",
+        "purchasing": "crud",
+        "inventory": "r",
+        "accountant": "r"
+      },
+      "calculations": [
+        {
+          "name": "document_value",
+          "expression": {
+            "op": "sum_related",
+            "entity": "PurchaseLine",
+            "via": "purchase",
+            "field": "line_value"
+          }
+        },
+        {
+          "name": "paid_amount",
+          "expression": {
+            "op": "sum_related",
+            "entity": "Payment",
+            "via": "purchase",
+            "field": "amount",
+            "filters": [
+              {
+                "field": "status",
+                "operator": "eq",
+                "value": "posted"
+              }
+            ]
+          }
+        },
+        {
+          "name": "outstanding",
+          "expression": {
+            "op": "subtract",
+            "left": {
+              "op": "field",
+              "field": "document_value"
+            },
+            "right": {
+              "op": "field",
+              "field": "paid_amount"
+            }
+          }
+        }
+      ],
+      "workflow": {
+        "field": "status",
+        "initial": "draft",
+        "lock_after_start": true,
+        "transitions": [
+          {
+            "name": "receive",
+            "from_states": [
+              "draft"
+            ],
+            "to_state": "received",
+            "roles": [
+              "admin",
+              "manager",
+              "purchasing",
+              "inventory"
+            ],
+            "permission": "r",
+            "effects": [
+              {
+                "kind": "adjust_collection_ledger",
+                "entity": "PurchaseLine",
+                "via": "purchase",
+                "parent_key": "warehouse",
+                "child_key": "product",
+                "target_entity": "StockBalance",
+                "target_parent_key": "warehouse",
+                "target_child_key": "product",
+                "target_field": "on_hand",
+                "amount_field": "quantity",
+                "direction": "increment",
+                "ledger_entity": "StockMovement",
+                "max_items": 100,
+                "ledger_fields": {
+                  "purchase": {
+                    "source": "self"
+                  },
+                  "warehouse": {
+                    "source": "field",
+                    "field": "warehouse"
+                  },
+                  "product": {
+                    "source": "child_field",
+                    "field": "product"
+                  },
+                  "quantity_change": {
+                    "source": "signed_amount"
+                  },
+                  "movement_date": {
+                    "source": "field",
+                    "field": "purchase_date"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "name": "cancel",
+            "from_states": [
+              "draft"
+            ],
+            "to_state": "cancelled",
+            "roles": [
+              "admin",
+              "manager",
+              "purchasing"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "PurchaseLine",
+      "fields": [
+        {
+          "name": "purchase",
+          "type": "foreignkey",
+          "to": "Purchase",
+          "required": true
+        },
+        {
+          "name": "product",
+          "type": "foreignkey",
+          "to": "Product",
+          "required": true
+        },
+        {
+          "name": "quantity",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "name": "unit_cost",
+          "type": "decimal",
+          "required": true,
+          "decimal_places": 2
+        }
+      ],
+      "permissions": {
+        "admin": "crud",
+        "manager": "crud",
+        "purchasing": "crud",
+        "inventory": "r",
+        "accountant": "r"
+      },
+      "rules": [
+        {
+          "kind": "range",
+          "field": "quantity",
+          "min": 1,
+          "message": "Quantity must be positive."
+        },
+        {
+          "kind": "range",
+          "field": "unit_cost",
+          "min": 0,
+          "message": "Unit cost cannot be negative."
+        }
+      ],
+      "calculations": [
+        {
+          "name": "line_value",
+          "expression": {
+            "op": "multiply",
+            "left": {
+              "op": "field",
+              "field": "quantity"
+            },
+            "right": {
+              "op": "field",
+              "field": "unit_cost"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "SalesOrder",
+      "fields": [
+        {
+          "name": "reference",
+          "type": "text",
+          "required": true,
+          "unique": true
+        },
+        {
+          "name": "customer",
+          "type": "foreignkey",
+          "to": "Customer",
+          "required": true
+        },
+        {
+          "name": "warehouse",
+          "type": "foreignkey",
+          "to": "Warehouse",
+          "required": true
+        },
+        {
+          "name": "order_date",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "status",
+          "type": "choice",
+          "required": true,
+          "options": [
+            "draft",
+            "confirmed",
+            "cancelled"
+          ]
+        }
+      ],
+      "permissions": {
+        "admin": "crud",
+        "manager": "crud",
+        "sales": "crud",
+        "inventory": "r",
+        "accountant": "r"
+      },
+      "calculations": [
+        {
+          "name": "document_value",
+          "expression": {
+            "op": "sum_related",
+            "entity": "SalesOrderLine",
+            "via": "sales_order",
+            "field": "line_value"
+          }
+        },
+        {
+          "name": "paid_amount",
+          "expression": {
+            "op": "sum_related",
+            "entity": "Payment",
+            "via": "sales_order",
+            "field": "amount",
+            "filters": [
+              {
+                "field": "status",
+                "operator": "eq",
+                "value": "posted"
+              }
+            ]
+          }
+        },
+        {
+          "name": "outstanding",
+          "expression": {
+            "op": "subtract",
+            "left": {
+              "op": "field",
+              "field": "document_value"
+            },
+            "right": {
+              "op": "field",
+              "field": "paid_amount"
+            }
+          }
+        }
+      ],
+      "workflow": {
+        "field": "status",
+        "initial": "draft",
+        "lock_after_start": true,
+        "transitions": [
+          {
+            "name": "confirm",
+            "from_states": [
+              "draft"
+            ],
+            "to_state": "confirmed",
+            "roles": [
+              "admin",
+              "manager",
+              "sales",
+              "inventory"
+            ],
+            "permission": "r",
+            "effects": [
+              {
+                "kind": "adjust_collection_ledger",
+                "entity": "SalesOrderLine",
+                "via": "sales_order",
+                "parent_key": "warehouse",
+                "child_key": "product",
+                "target_entity": "StockBalance",
+                "target_parent_key": "warehouse",
+                "target_child_key": "product",
+                "target_field": "on_hand",
+                "amount_field": "quantity",
+                "direction": "decrement",
+                "ledger_entity": "StockMovement",
+                "max_items": 100,
+                "ledger_fields": {
+                  "sales_order": {
+                    "source": "self"
+                  },
+                  "warehouse": {
+                    "source": "field",
+                    "field": "warehouse"
+                  },
+                  "product": {
+                    "source": "child_field",
+                    "field": "product"
+                  },
+                  "quantity_change": {
+                    "source": "signed_amount"
+                  },
+                  "movement_date": {
+                    "source": "field",
+                    "field": "order_date"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "name": "cancel",
+            "from_states": [
+              "draft"
+            ],
+            "to_state": "cancelled",
+            "roles": [
+              "admin",
+              "manager",
+              "sales"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "SalesOrderLine",
+      "fields": [
+        {
+          "name": "sales_order",
+          "type": "foreignkey",
+          "to": "SalesOrder",
+          "required": true
+        },
+        {
+          "name": "product",
+          "type": "foreignkey",
+          "to": "Product",
+          "required": true
+        },
+        {
+          "name": "quantity",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "name": "unit_price",
+          "type": "decimal",
+          "required": true,
+          "decimal_places": 2
+        }
+      ],
+      "permissions": {
+        "admin": "crud",
+        "manager": "crud",
+        "sales": "crud",
+        "inventory": "r",
+        "accountant": "r"
+      },
+      "rules": [
+        {
+          "kind": "range",
+          "field": "quantity",
+          "min": 1,
+          "message": "Quantity must be positive."
+        },
+        {
+          "kind": "range",
+          "field": "unit_price",
+          "min": 0,
+          "message": "Unit price cannot be negative."
+        }
+      ],
+      "calculations": [
+        {
+          "name": "line_value",
+          "expression": {
+            "op": "multiply",
+            "left": {
+              "op": "field",
+              "field": "quantity"
+            },
+            "right": {
+              "op": "field",
+              "field": "unit_price"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Payment",
+      "fields": [
+        {
+          "name": "reference",
+          "type": "text",
+          "required": true,
+          "unique": true
+        },
+        {
+          "name": "purchase",
+          "type": "foreignkey",
+          "to": "Purchase",
+          "required": false
+        },
+        {
+          "name": "sales_order",
+          "type": "foreignkey",
+          "to": "SalesOrder",
+          "required": false
+        },
+        {
+          "name": "amount",
+          "type": "decimal",
+          "required": true,
+          "decimal_places": 2
+        },
+        {
+          "name": "payment_date",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "status",
+          "type": "choice",
+          "required": true,
+          "options": [
+            "draft",
+            "posted"
+          ]
+        }
+      ],
+      "permissions": {
+        "admin": "crud",
+        "manager": "crud",
+        "accountant": "crud",
+        "sales": "r",
+        "purchasing": "r"
+      },
+      "exactly_one": [
+        [
+          "purchase",
+          "sales_order"
+        ]
+      ],
+      "rules": [
+        {
+          "kind": "range",
+          "field": "amount",
+          "min": 0.01,
+          "message": "Payment amount must be positive."
+        }
+      ],
+      "workflow": {
+        "field": "status",
+        "initial": "draft",
+        "lock_after_start": true,
+        "transitions": [
+          {
+            "name": "post",
+            "from_states": [
+              "draft"
+            ],
+            "to_state": "posted",
+            "roles": [
+              "admin",
+              "manager",
+              "accountant"
+            ],
+            "effects": [
+              {
+                "kind": "guard_allocation",
+                "amount_field": "amount",
+                "posted_state": "posted",
+                "max_lines": 100,
+                "max_allocations": 1000,
+                "documents": [
+                  {
+                    "relation": "purchase",
+                    "states": [
+                      "received"
+                    ],
+                    "line_entity": "PurchaseLine",
+                    "line_via": "purchase",
+                    "quantity_field": "quantity",
+                    "price_field": "unit_cost"
+                  },
+                  {
+                    "relation": "sales_order",
+                    "states": [
+                      "confirmed"
+                    ],
+                    "line_entity": "SalesOrderLine",
+                    "line_via": "sales_order",
+                    "quantity_field": "quantity",
+                    "price_field": "unit_price"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "StockMovement",
+      "fields": [
+        {
+          "name": "product",
+          "type": "foreignkey",
+          "to": "Product",
+          "required": true
+        },
+        {
+          "name": "warehouse",
+          "type": "foreignkey",
+          "to": "Warehouse",
+          "required": true
+        },
+        {
+          "name": "quantity_change",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "name": "movement_date",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "purchase",
+          "type": "foreignkey",
+          "to": "Purchase",
+          "required": false
+        },
+        {
+          "name": "sales_order",
+          "type": "foreignkey",
+          "to": "SalesOrder",
+          "required": false
+        }
+      ],
+      "permissions": {
+        "admin": "cr",
+        "manager": "cr",
+        "purchasing": "cr",
+        "sales": "cr",
+        "inventory": "cr",
+        "accountant": "r"
+      },
+      "system_managed": true,
+      "exactly_one": [
+        [
+          "purchase",
+          "sales_order"
+        ]
+      ]
+    }
+  ],
+  "reports": [
+    {
+      "name": "confirmed_sales_by_month",
+      "entity": "SalesOrder",
+      "operation": "sum",
+      "field": "document_value",
+      "group_by": "order_date",
+      "group_interval": "month",
+      "filters": [
+        {
+          "field": "status",
+          "operator": "eq",
+          "value": "confirmed"
+        }
+      ],
+      "roles": [
+        "admin",
+        "manager",
+        "sales",
+        "accountant"
+      ]
+    },
+    {
+      "name": "received_purchases_by_month",
+      "entity": "Purchase",
+      "operation": "sum",
+      "field": "document_value",
+      "group_by": "purchase_date",
+      "group_interval": "month",
+      "filters": [
+        {
+          "field": "status",
+          "operator": "eq",
+          "value": "received"
+        }
+      ],
+      "roles": [
+        "admin",
+        "manager",
+        "purchasing",
+        "accountant"
+      ]
+    },
+    {
+      "name": "stock_by_product_and_warehouse",
+      "entity": "StockBalance",
+      "operation": "list",
+      "fields": [
+        "product",
+        "warehouse",
+        "on_hand"
+      ],
+      "roles": [
+        "admin",
+        "manager",
+        "purchasing",
+        "sales",
+        "inventory",
+        "accountant"
+      ]
+    },
+    {
+      "name": "customer_outstanding",
+      "entity": "SalesOrder",
+      "operation": "list",
+      "fields": [
+        "reference",
+        "customer",
+        "order_date",
+        "document_value",
+        "paid_amount",
+        "outstanding"
+      ],
+      "filters": [
+        {
+          "field": "status",
+          "operator": "eq",
+          "value": "confirmed"
+        }
+      ],
+      "roles": [
+        "admin",
+        "manager",
+        "sales",
+        "accountant"
+      ]
+    },
+    {
+      "name": "supplier_outstanding",
+      "entity": "Purchase",
+      "operation": "list",
+      "fields": [
+        "reference",
+        "supplier",
+        "purchase_date",
+        "document_value",
+        "paid_amount",
+        "outstanding"
+      ],
+      "filters": [
+        {
+          "field": "status",
+          "operator": "eq",
+          "value": "received"
+        }
+      ],
+      "roles": [
+        "admin",
+        "manager",
+        "purchasing",
+        "accountant"
+      ]
+    },
+    {
+      "name": "inventory_movement_history",
+      "entity": "StockMovement",
+      "operation": "list",
+      "fields": [
+        "movement_date",
+        "product",
+        "warehouse",
+        "quantity_change",
+        "purchase",
+        "sales_order"
+      ],
+      "roles": [
+        "admin",
+        "manager",
+        "purchasing",
+        "sales",
+        "inventory",
+        "accountant"
+      ]
+    }
+  ]
+}

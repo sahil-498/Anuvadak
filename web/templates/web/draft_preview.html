@@ -1,0 +1,38 @@
+{% extends "web/base.html" %}
+{% block title %}App preview — Anuvadak{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>{{ spec.app_name }} app preview</h1>
+  <p>Illustrative preview of saved revision {{ draft.revision }}. Record navigation and field labels come from the spec. Sample forms cannot submit data. Test workflow behavior in the generated app.</p>
+  <p><a href="{% url 'draft_review' draft.pk %}">Back to specification review</a></p>
+  <form method="get">
+    <label for="preview-role">Preview as role</label>
+    <select id="preview-role" name="role">
+      {% for item in spec.roles %}<option value="{{ item }}"{% if item == role %} selected{% endif %}>{{ item }}</option>{% endfor %}
+    </select>
+    <button type="submit" class="btn btn-secondary btn-sm">Show access</button>
+  </form>
+  <h2>Dashboard and record navigation</h2>
+  {% if visible %}
+    <nav aria-label="Preview record navigation"><ul>
+      {% for item in visible %}<li><a href="#preview-{{ item.entity.name }}">{{ item.entity.name }}</a></li>{% endfor %}
+    </ul></nav>
+    {% for item in visible %}
+      <section class="card" id="preview-{{ item.entity.name }}">
+        <h3>{{ item.entity.name }}</h3>
+        {% if item.can_create %}
+          <p>Sample record form</p>
+          <fieldset disabled>
+            <legend>Fields</legend>
+            {% for field in item.entity.fields %}
+              {% if field.name != item.entity.workflow.field %}
+                <p><label>{{ field.name }} <input type="text" placeholder="{{ field.type }}{% if field.required %} · required{% endif %}"></label></p>
+              {% endif %}
+            {% endfor %}
+          </fieldset>
+        {% else %}<p>Record list preview. Creation is unavailable for this role.</p>{% endif %}
+      </section>
+    {% endfor %}
+  {% else %}<p>This role has no readable record lists.</p>{% endif %}
+</section>
+{% endblock %}

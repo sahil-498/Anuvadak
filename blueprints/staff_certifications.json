@@ -1,0 +1,113 @@
+{
+  "id": "staff_certifications",
+  "aliases": [
+    "employee credential expiry",
+    "staff certification records",
+    "hr employee credential records"
+  ],
+  "spec": {
+    "app_name": "StaffCertifications",
+    "theme": "midnight",
+    "roles": [
+      "credential_clerk",
+      "credential_manager"
+    ],
+    "entities": [
+      {
+        "name": "Employee",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "reference",
+            "type": "text",
+            "required": true,
+            "unique": true
+          }
+        ],
+        "permissions": {
+          "credential_clerk": "r",
+          "credential_manager": "crud"
+        }
+      },
+      {
+        "name": "CredentialType",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "issuer",
+            "type": "text",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "credential_clerk": "r",
+          "credential_manager": "crud"
+        }
+      },
+      {
+        "name": "Credential",
+        "fields": [
+          {
+            "name": "employee",
+            "type": "foreignkey",
+            "required": true,
+            "to": "Employee"
+          },
+          {
+            "name": "credential_type",
+            "type": "foreignkey",
+            "required": true,
+            "to": "CredentialType"
+          },
+          {
+            "name": "certificate_number",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "issued_on",
+            "type": "date",
+            "required": true
+          },
+          {
+            "name": "expires_on",
+            "type": "date",
+            "required": true
+          },
+          {
+            "name": "evidence",
+            "type": "choice",
+            "required": true,
+            "options": [
+              "copy_received",
+              "original_seen"
+            ]
+          }
+        ],
+        "permissions": {
+          "credential_clerk": "cr",
+          "credential_manager": "crud"
+        },
+        "rules": [
+          {
+            "kind": "compare",
+            "field": "expires_on",
+            "other_field": "issued_on",
+            "operator": "gte",
+            "message": "Expiry must not precede issue."
+          }
+        ]
+      }
+    ]
+  }
+}

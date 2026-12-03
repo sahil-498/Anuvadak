@@ -1,0 +1,119 @@
+{
+  "id": "salon_staff_availability",
+  "aliases": [
+    "salon stylist availability records",
+    "salon staff working hours",
+    "salon work availability windows"
+  ],
+  "spec": {
+    "app_name": "SalonStaffAvailability",
+    "theme": "midnight",
+    "roles": [
+      "salon_receptionist",
+      "salon_manager"
+    ],
+    "entities": [
+      {
+        "name": "SalonBranch",
+        "fields": [
+          {
+            "name": "branch_code",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "location_name",
+            "type": "text",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "salon_receptionist": "r",
+          "salon_manager": "crud"
+        }
+      },
+      {
+        "name": "Stylist",
+        "fields": [
+          {
+            "name": "stylist_code",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "display_name",
+            "type": "text",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "salon_receptionist": "r",
+          "salon_manager": "crud"
+        }
+      },
+      {
+        "name": "AvailabilityWindow",
+        "fields": [
+          {
+            "name": "branch",
+            "type": "foreignkey",
+            "required": true,
+            "to": "SalonBranch"
+          },
+          {
+            "name": "stylist",
+            "type": "foreignkey",
+            "required": true,
+            "to": "Stylist"
+          },
+          {
+            "name": "starts_at",
+            "type": "datetime",
+            "required": true
+          },
+          {
+            "name": "ends_at",
+            "type": "datetime",
+            "required": true
+          },
+          {
+            "name": "category",
+            "type": "choice",
+            "required": true,
+            "options": [
+              "available",
+              "break",
+              "unavailable"
+            ]
+          },
+          {
+            "name": "note",
+            "type": "longtext",
+            "required": false
+          }
+        ],
+        "permissions": {
+          "salon_receptionist": "cr",
+          "salon_manager": "crud"
+        },
+        "unique_together": [
+          [
+            "stylist",
+            "starts_at"
+          ]
+        ],
+        "rules": [
+          {
+            "kind": "compare",
+            "field": "ends_at",
+            "other_field": "starts_at",
+            "operator": "gt",
+            "message": "A window must end after it begins."
+          }
+        ]
+      }
+    ]
+  }
+}

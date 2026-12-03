@@ -1,0 +1,27 @@
+{
+  "id": "training_completion",
+  "aliases": ["employee training completion", "staff training records", "employee course completion"],
+  "spec": {
+    "app_name": "TrainingCompletion",
+    "theme": "midnight",
+    "roles": ["training_coordinator", "compliance_auditor"],
+    "entities": [
+      {"name": "Employee", "fields": [
+        {"name": "employee_number", "type": "text", "required": true, "unique": true},
+        {"name": "full_name", "type": "text", "required": true}
+      ], "permissions": {"training_coordinator": "crud", "compliance_auditor": "r"}},
+      {"name": "Course", "fields": [
+        {"name": "title", "type": "text", "required": true},
+        {"name": "category", "type": "choice", "required": true, "options": ["safety", "compliance", "professional_development", "other"]},
+        {"name": "provider", "type": "text", "required": false}
+      ], "permissions": {"training_coordinator": "crud", "compliance_auditor": "r"}},
+      {"name": "Completion", "fields": [
+        {"name": "employee", "type": "foreignkey", "to": "Employee", "required": true},
+        {"name": "course", "type": "foreignkey", "to": "Course", "required": true},
+        {"name": "completed_on", "type": "date", "required": true},
+        {"name": "evidence_note", "type": "text", "required": false}
+      ], "permissions": {"training_coordinator": "crud", "compliance_auditor": "r"},
+        "unique_together": [["employee", "course"]]}
+    ]
+  }
+}

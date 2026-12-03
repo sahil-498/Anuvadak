@@ -1,0 +1,27 @@
+{
+  "id": "equipment_calibration",
+  "aliases": ["equipment calibration records", "equipment calibration log", "instrument calibration records"],
+  "spec": {
+    "app_name": "EquipmentCalibration", "theme": "midnight", "roles": ["calibration_technician", "calibration_manager"],
+    "entities": [
+      {"name": "Instrument", "fields": [
+        {"name": "asset_number", "type": "text", "required": true, "unique": true},
+        {"name": "name", "type": "text", "required": true}
+      ], "permissions": {"calibration_technician": "r", "calibration_manager": "crud"}},
+      {"name": "ReferenceStandard", "fields": [
+        {"name": "name", "type": "text", "required": true, "unique": true},
+        {"name": "unit", "type": "text", "required": true}
+      ], "permissions": {"calibration_technician": "r", "calibration_manager": "crud"}},
+      {"name": "Calibration", "fields": [
+        {"name": "instrument", "type": "foreignkey", "to": "Instrument", "required": true},
+        {"name": "standard", "type": "foreignkey", "to": "ReferenceStandard", "required": true},
+        {"name": "performed_on", "type": "date", "required": true},
+        {"name": "next_due", "type": "date", "required": true},
+        {"name": "measurement", "type": "decimal", "required": true},
+        {"name": "result", "type": "choice", "required": true, "options": ["pass", "fail"]},
+        {"name": "notes", "type": "text", "required": false}
+      ], "permissions": {"calibration_technician": "cr", "calibration_manager": "crud"},
+        "rules": [{"kind": "compare", "field": "next_due", "operator": "gte", "other_field": "performed_on", "message": "Next due date must not precede the calibration date."}]}
+    ]
+  }
+}

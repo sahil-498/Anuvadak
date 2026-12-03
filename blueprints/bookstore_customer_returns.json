@@ -1,0 +1,141 @@
+{
+  "id": "bookstore_customer_returns",
+  "aliases": [
+    "bookstore customer return intake",
+    "bookstore book return review",
+    "bookstore merchandise returns"
+  ],
+  "spec": {
+    "app_name": "BookstoreCustomerReturns",
+    "theme": "midnight",
+    "roles": [
+      "returns_clerk",
+      "returns_manager"
+    ],
+    "entities": [
+      {
+        "name": "Book",
+        "fields": [
+          {
+            "name": "title",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "isbn",
+            "type": "text",
+            "required": true,
+            "unique": true
+          }
+        ],
+        "permissions": {
+          "returns_clerk": "r",
+          "returns_manager": "crud"
+        }
+      },
+      {
+        "name": "SaleLine",
+        "fields": [
+          {
+            "name": "reference",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "book",
+            "type": "foreignkey",
+            "required": true,
+            "to": "Book"
+          },
+          {
+            "name": "sold_on",
+            "type": "date",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "returns_clerk": "r",
+          "returns_manager": "crud"
+        }
+      },
+      {
+        "name": "ReturnRequest",
+        "fields": [
+          {
+            "name": "sale",
+            "type": "foreignkey",
+            "required": true,
+            "to": "SaleLine",
+            "unique": true
+          },
+          {
+            "name": "received_on",
+            "type": "date",
+            "required": true
+          },
+          {
+            "name": "condition",
+            "type": "choice",
+            "required": true,
+            "options": [
+              "resalable",
+              "damaged"
+            ]
+          },
+          {
+            "name": "reason",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": true,
+            "options": [
+              "draft",
+              "submitted",
+              "accepted"
+            ]
+          }
+        ],
+        "permissions": {
+          "returns_clerk": "cru",
+          "returns_manager": "crud"
+        },
+        "workflow": {
+          "field": "status",
+          "initial": "draft",
+          "lock_after_start": true,
+          "transitions": [
+            {
+              "name": "submit",
+              "from_states": [
+                "draft"
+              ],
+              "to_state": "submitted",
+              "roles": [
+                "returns_clerk"
+              ]
+            },
+            {
+              "name": "accept_return",
+              "from_states": [
+                "submitted"
+              ],
+              "to_state": "accepted",
+              "roles": [
+                "returns_manager"
+              ]
+            }
+          ]
+        },
+        "ownership": {
+          "privileged_roles": [
+            "returns_manager"
+          ]
+        }
+      }
+    ]
+  }
+}

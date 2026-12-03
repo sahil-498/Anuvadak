@@ -1,0 +1,137 @@
+{
+  "id": "veterinary_referrals",
+  "aliases": [
+    "veterinary referral review",
+    "vet clinic referral requests",
+    "pet specialist referral records"
+  ],
+  "spec": {
+    "app_name": "VeterinaryReferrals",
+    "theme": "midnight",
+    "roles": [
+      "referring_vet",
+      "referral_coordinator"
+    ],
+    "entities": [
+      {
+        "name": "ReferralPractice",
+        "fields": [
+          {
+            "name": "practice_name",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "specialty",
+            "type": "text",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "referring_vet": "r",
+          "referral_coordinator": "crud"
+        }
+      },
+      {
+        "name": "Pet",
+        "fields": [
+          {
+            "name": "case_code",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "name",
+            "type": "text",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "referring_vet": "r",
+          "referral_coordinator": "crud"
+        }
+      },
+      {
+        "name": "Referral",
+        "fields": [
+          {
+            "name": "receiving_practice",
+            "type": "foreignkey",
+            "required": true,
+            "to": "ReferralPractice"
+          },
+          {
+            "name": "pet",
+            "type": "foreignkey",
+            "required": true,
+            "to": "Pet"
+          },
+          {
+            "name": "reference_code",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "requested_on",
+            "type": "date",
+            "required": true
+          },
+          {
+            "name": "referral_reason",
+            "type": "longtext",
+            "required": true
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": true,
+            "options": [
+              "draft",
+              "submitted",
+              "accepted"
+            ]
+          }
+        ],
+        "permissions": {
+          "referring_vet": "cru",
+          "referral_coordinator": "crud"
+        },
+        "workflow": {
+          "field": "status",
+          "initial": "draft",
+          "lock_after_start": true,
+          "transitions": [
+            {
+              "name": "submit",
+              "from_states": [
+                "draft"
+              ],
+              "to_state": "submitted",
+              "roles": [
+                "referring_vet"
+              ]
+            },
+            {
+              "name": "accept",
+              "from_states": [
+                "submitted"
+              ],
+              "to_state": "accepted",
+              "roles": [
+                "referral_coordinator"
+              ]
+            }
+          ]
+        },
+        "ownership": {
+          "privileged_roles": [
+            "referral_coordinator"
+          ]
+        }
+      }
+    ]
+  }
+}

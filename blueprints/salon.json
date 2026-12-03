@@ -1,0 +1,175 @@
+{
+  "id": "salon",
+  "aliases": [
+    "salon management",
+    "beauty appointments",
+    "haircut booking",
+    "spa management"
+  ],
+  "spec": {
+    "app_name": "SalonManager",
+    "theme": "midnight",
+    "roles": [
+      "manager",
+      "stylist",
+      "receptionist"
+    ],
+    "entities": [
+      {
+        "name": "Customer",
+        "fields": [
+          {
+            "name": "first_name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "last_name",
+            "type": "text",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "email",
+            "type": "text",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "phone_number",
+            "type": "text",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "manager": "crud",
+          "stylist": "r",
+          "receptionist": "r"
+        }
+      },
+      {
+        "name": "Service",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "description",
+            "type": "longtext",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "duration_minutes",
+            "type": "integer",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "price",
+            "type": "decimal",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "manager": "crud",
+          "stylist": "r",
+          "receptionist": "r"
+        }
+      },
+      {
+        "name": "Staff",
+        "fields": [
+          {
+            "name": "first_name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "last_name",
+            "type": "text",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "role",
+            "type": "choice",
+            "required": false,
+            "unique": false,
+            "options": [
+              "stylist",
+              "receptionist",
+              "manager"
+            ]
+          },
+          {
+            "name": "hire_date",
+            "type": "date",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "manager": "crud",
+          "stylist": "r",
+          "receptionist": "r"
+        }
+      },
+      {
+        "name": "Appointment",
+        "fields": [
+          {
+            "name": "appointment_date",
+            "type": "datetime",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "customer",
+            "type": "foreignkey",
+            "required": false,
+            "unique": false,
+            "to": "Customer"
+          },
+          {
+            "name": "staff",
+            "type": "foreignkey",
+            "required": false,
+            "unique": false,
+            "to": "Staff"
+          },
+          {
+            "name": "service",
+            "type": "foreignkey",
+            "required": false,
+            "unique": false,
+            "to": "Service"
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": false,
+            "unique": false,
+            "options": [
+              "scheduled",
+              "completed",
+              "cancelled"
+            ]
+          }
+        ],
+        "permissions": {
+          "manager": "crud",
+          "stylist": "r",
+          "receptionist": "r"
+        }
+      }
+    ]
+  }
+}

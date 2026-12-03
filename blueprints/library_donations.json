@@ -1,0 +1,27 @@
+{
+  "id": "library_donations",
+  "aliases": ["library book donations", "library donation intake", "library donated books"],
+  "spec": {
+    "app_name": "LibraryDonations",
+    "theme": "midnight",
+    "roles": ["intake_staff", "collections_manager"],
+    "entities": [
+      {"name": "Donor", "fields": [
+        {"name": "name", "type": "text", "required": true},
+        {"name": "contact", "type": "text", "required": false}
+      ], "permissions": {"intake_staff": "r", "collections_manager": "crud"}},
+      {"name": "BookTitle", "fields": [
+        {"name": "title", "type": "text", "required": true},
+        {"name": "isbn", "type": "text", "required": false}
+      ], "permissions": {"intake_staff": "r", "collections_manager": "crud"}},
+      {"name": "Donation", "fields": [
+        {"name": "donor", "type": "foreignkey", "to": "Donor", "required": true},
+        {"name": "book", "type": "foreignkey", "to": "BookTitle", "required": true},
+        {"name": "quantity", "type": "integer", "required": true},
+        {"name": "condition", "type": "choice", "required": true, "options": ["good", "fair", "poor"]},
+        {"name": "received_on", "type": "date", "required": true}
+      ], "permissions": {"intake_staff": "cr", "collections_manager": "crud"},
+        "rules": [{"kind": "range", "field": "quantity", "min": 1, "message": "Quantity must be at least one."}]}
+    ]
+  }
+}

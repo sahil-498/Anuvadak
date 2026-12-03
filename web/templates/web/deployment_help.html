@@ -1,0 +1,23 @@
+{% extends 'web/base.html' %}
+{% block title %}Request deployment help — Anuvadak{% endblock %}
+{% block content %}
+{{ payload|json_script:'deployment-help-data' }}
+<div id="deployment-help-react"></div>
+<section class="card" id="deployment-help-fallback">
+  {% if item %}
+    <h1>Deployment help request</h1>
+    <p>Reference: {{ item.reference }}</p><p>Status: {{ item.get_status_display }}</p>
+    <p>Your request was saved. No email has been sent by this page.</p>
+    <a href="{% url 'history' %}">Back to History</a>
+  {% else %}
+    <h1>Request deployment help</h1>
+    <p>Do not include hosting passwords, API keys, database credentials or connection strings.</p>
+    {% if form.fields.build.queryset %}
+    <form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn btn-primary" type="submit">Save request</button></form>
+    {% else %}
+    <p>You have no completed builds yet. Prepare and review a specification, then build it before requesting help.</p>
+    <a href="{% url 'home' %}">Open workbench</a> · <a href="{% url 'history' %}">View History</a>
+    {% endif %}
+  {% endif %}
+</section>
+{% endblock %}

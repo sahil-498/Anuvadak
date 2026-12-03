@@ -1,0 +1,176 @@
+{
+  "id": "hostel",
+  "aliases": [
+    "hostel management",
+    "dormitory system",
+    "hostel room booking",
+    "budget lodging"
+  ],
+  "spec": {
+    "app_name": "HostelManagement",
+    "theme": "midnight",
+    "roles": [
+      "receptionist",
+      "housekeeper",
+      "manager"
+    ],
+    "entities": [
+      {
+        "name": "Guest",
+        "fields": [
+          {
+            "name": "first_name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "last_name",
+            "type": "text",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "email",
+            "type": "text",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "phone_number",
+            "type": "text",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "check_in_date",
+            "type": "date",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "check_out_date",
+            "type": "date",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "room",
+            "type": "foreignkey",
+            "required": false,
+            "unique": false,
+            "to": "Room"
+          }
+        ],
+        "permissions": {
+          "receptionist": "crud",
+          "housekeeper": "r",
+          "manager": "r"
+        }
+      },
+      {
+        "name": "Room",
+        "fields": [
+          {
+            "name": "number",
+            "type": "integer",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "floor",
+            "type": "integer",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "type",
+            "type": "choice",
+            "required": false,
+            "unique": false,
+            "options": [
+              "single",
+              "double",
+              "suite"
+            ]
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": false,
+            "unique": false,
+            "options": [
+              "available",
+              "occupied",
+              "maintenance"
+            ]
+          },
+          {
+            "name": "price_per_night",
+            "type": "decimal",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "receptionist": "crud",
+          "housekeeper": "r",
+          "manager": "r"
+        }
+      },
+      {
+        "name": "Booking",
+        "fields": [
+          {
+            "name": "guest",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Guest"
+          },
+          {
+            "name": "room",
+            "type": "foreignkey",
+            "required": false,
+            "unique": false,
+            "to": "Room"
+          },
+          {
+            "name": "start_date",
+            "type": "date",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "end_date",
+            "type": "date",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "total_amount",
+            "type": "decimal",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "payment_status",
+            "type": "choice",
+            "required": false,
+            "unique": false,
+            "options": [
+              "pending",
+              "paid",
+              "cancelled"
+            ]
+          }
+        ],
+        "permissions": {
+          "receptionist": "crud",
+          "housekeeper": "r",
+          "manager": "r"
+        }
+      }
+    ]
+  }
+}

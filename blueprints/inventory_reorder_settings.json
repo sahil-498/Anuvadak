@@ -1,0 +1,119 @@
+{
+  "id": "inventory_reorder_settings",
+  "aliases": [
+    "inventory reorder threshold records",
+    "inventory replenishment settings",
+    "stock minimum and maximum policy"
+  ],
+  "spec": {
+    "app_name": "InventoryReorderSettings",
+    "theme": "midnight",
+    "roles": [
+      "inventory_analyst",
+      "stock_manager"
+    ],
+    "entities": [
+      {
+        "name": "SupplySource",
+        "fields": [
+          {
+            "name": "source_code",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "display_name",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "source_kind",
+            "type": "choice",
+            "required": true,
+            "options": [
+              "vendor",
+              "internal"
+            ]
+          }
+        ],
+        "permissions": {
+          "inventory_analyst": "r",
+          "stock_manager": "crud"
+        }
+      },
+      {
+        "name": "StockProduct",
+        "fields": [
+          {
+            "name": "source",
+            "type": "foreignkey",
+            "required": true,
+            "to": "SupplySource"
+          },
+          {
+            "name": "sku",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "name",
+            "type": "text",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "inventory_analyst": "r",
+          "stock_manager": "crud"
+        }
+      },
+      {
+        "name": "ReorderSetting",
+        "fields": [
+          {
+            "name": "product",
+            "type": "foreignkey",
+            "required": true,
+            "to": "StockProduct",
+            "unique": true
+          },
+          {
+            "name": "minimum_stock",
+            "type": "integer",
+            "required": true
+          },
+          {
+            "name": "target_stock",
+            "type": "integer",
+            "required": true
+          },
+          {
+            "name": "review_note",
+            "type": "longtext",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "inventory_analyst": "cr",
+          "stock_manager": "crud"
+        },
+        "rules": [
+          {
+            "kind": "range",
+            "field": "minimum_stock",
+            "min": 0,
+            "message": "Minimum stock cannot be negative."
+          },
+          {
+            "kind": "compare",
+            "field": "target_stock",
+            "other_field": "minimum_stock",
+            "operator": "gte",
+            "message": "Target stock must meet the minimum."
+          }
+        ]
+      }
+    ]
+  }
+}

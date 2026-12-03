@@ -1,0 +1,13 @@
+﻿:root {
+  --bg: #101a14;
+  --surface: #16241c;
+  --text: #e6f0e8;
+  --muted: #93ab99;
+  --accent: #4caf6a;
+  --border: #24382b;
+  --radius: 8px;
+  --shadow: 0 4px 16px rgba(0,0,0,.35);
+  --font-body: system-ui, sans-serif;
+  --font-heading: system-ui, sans-serif;
+  --danger: #e5534b;
+}

@@ -1,0 +1,184 @@
+{
+  "id": "helpdesk_tickets",
+  "aliases": [
+    "helpdesk tickets",
+    "support tickets",
+    "it help desk",
+    "customer support system"
+  ],
+  "spec": {
+    "app_name": "HelpdeskTickets",
+    "theme": "midnight",
+    "roles": [
+      "agent",
+      "manager",
+      "customer"
+    ],
+    "entities": [
+      {
+        "name": "Customer",
+        "fields": [
+          {
+            "name": "full_name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "email",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "phone",
+            "type": "text",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "agent": "r",
+          "manager": "crud",
+          "customer": "cr"
+        },
+        "ownership": {"privileged_roles": ["agent", "manager"]}
+      },
+      {
+        "name": "Agent",
+        "fields": [
+          {
+            "name": "full_name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "email",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "department",
+            "type": "choice",
+            "required": false,
+            "unique": false,
+            "options": [
+              "Support",
+              "Billing",
+              "Technical"
+            ]
+          }
+        ],
+        "permissions": {
+          "agent": "crud",
+          "manager": "crud",
+          "customer": "r"
+        }
+      },
+      {
+        "name": "Category",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "description",
+            "type": "longtext",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "agent": "r",
+          "manager": "crud",
+          "customer": "r"
+        }
+      },
+      {
+        "name": "Ticket",
+        "fields": [
+          {
+            "name": "title",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "description",
+            "type": "longtext",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": true,
+            "unique": false,
+            "options": [
+              "Open",
+              "In Progress",
+              "Resolved",
+              "Closed"
+            ]
+          },
+          {
+            "name": "priority",
+            "type": "choice",
+            "required": true,
+            "unique": false,
+            "options": [
+              "Low",
+              "Medium",
+              "High",
+              "Urgent"
+            ]
+          },
+          {
+            "name": "customer",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Customer"
+          },
+          {
+            "name": "agent",
+            "type": "foreignkey",
+            "required": false,
+            "unique": false,
+            "to": "Agent"
+          },
+          {
+            "name": "category",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Category"
+          },
+          {
+            "name": "created_on",
+            "type": "datetime",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "updated_on",
+            "type": "datetime",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "agent": "cru",
+          "manager": "crud",
+          "customer": "cr"
+        },
+        "ownership": {"privileged_roles": ["agent", "manager"]}
+      }
+    ]
+  }
+}

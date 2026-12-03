@@ -1,0 +1,105 @@
+{
+  "id": "gym_equipment_orientations",
+  "aliases": [
+    "gym equipment orientation records",
+    "gym equipment member inductions",
+    "gym equipment orientation signoff"
+  ],
+  "spec": {
+    "app_name": "GymEquipmentOrientations",
+    "theme": "midnight",
+    "roles": [
+      "gym_trainer",
+      "gym_supervisor"
+    ],
+    "entities": [
+      {
+        "name": "Member",
+        "fields": [
+          {
+            "name": "member_code",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "display_name",
+            "type": "text",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "gym_trainer": "r",
+          "gym_supervisor": "crud"
+        }
+      },
+      {
+        "name": "EquipmentStation",
+        "fields": [
+          {
+            "name": "station_name",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "location_label",
+            "type": "text",
+            "required": false
+          },
+          {
+            "name": "equipment_kind",
+            "type": "choice",
+            "required": true,
+            "options": [
+              "strength",
+              "cardio",
+              "mobility"
+            ]
+          }
+        ],
+        "permissions": {
+          "gym_trainer": "r",
+          "gym_supervisor": "crud"
+        }
+      },
+      {
+        "name": "Orientation",
+        "fields": [
+          {
+            "name": "member",
+            "type": "foreignkey",
+            "required": true,
+            "to": "Member"
+          },
+          {
+            "name": "station",
+            "type": "foreignkey",
+            "required": true,
+            "to": "EquipmentStation"
+          },
+          {
+            "name": "completed_on",
+            "type": "date",
+            "required": true
+          },
+          {
+            "name": "trainer_note",
+            "type": "longtext",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "gym_trainer": "cr",
+          "gym_supervisor": "crud"
+        },
+        "unique_together": [
+          [
+            "member",
+            "station"
+          ]
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,73 @@
+<section class="database-design" aria-labelledby="design-heading">
+  <h2 id="design-heading">Database design · saved revision {{ draft.revision }}</h2>
+  <p>Derived from the saved specification. Unsaved editor changes are not shown here.</p>
+  {% if design %}
+    <h3>Entity–relationship diagram</h3>
+    <p>Scroll in either direction. Arrows point from the foreign-key source to its target. Labels show source-to-target / target-to-source cardinality; numbers match the text list below. Filter by table to reduce clutter.</p>
+    <label for="design-filter">Show relationships involving</label>
+    <select id="design-filter">
+      <option value="">All tables</option>
+      {% for table in design.tables %}<option value="{{ table.name }}" {% if design.dense and forloop.first %}selected{% endif %}>{{ table.name }}</option>{% endfor %}
+    </select>
+    <noscript>Filtering needs JavaScript; the complete relationship list remains available below.</noscript>
+    <div class="design-scroll" role="region" aria-label="Scrollable entity relationship diagram" tabindex="0">
+      <svg class="design-diagram" xmlns="http://www.w3.org/2000/svg" width="{{ design.width }}" height="{{ design.height }}" viewBox="0 0 {{ design.width }} {{ design.height }}" role="img" aria-labelledby="diagram-title diagram-description">
+        <title id="diagram-title">Entity relationship diagram</title>
+        <desc id="diagram-description">Tables and numbered relationships. The relationship list following the diagram gives cardinality and optionality in text.</desc>
+        <defs><marker id="design-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="design-arrowhead" d="M 0 0 L 10 5 L 0 10 z"></path></marker></defs>
+        {% for rel in design.relationships %}
+          <g class="design-link" data-source="{{ rel.source }}" data-target="{{ rel.target }}">
+            <path class="design-edge" d="{{ rel.path }}" marker-end="url(#design-arrow)"></path>
+          </g>
+        {% endfor %}
+        {% for table in design.tables %}
+          <g>
+            <rect class="design-node" x="{{ table.x }}" y="{{ table.y }}" width="320" height="{{ table.height }}" rx="5"></rect>
+            <title>{{ table.kind }}</title>
+            <text class="design-node-title" x="{{ table.x|add:10 }}" y="{{ table.y|add:21 }}">{{ table.label }}</text>
+            <text class="design-node-kind" x="{{ table.x|add:10 }}" y="{{ table.y|add:38 }}">{{ table.name }}</text>
+            {% for line in table.lines %}<text class="design-node-field" x="{{ table.x|add:10 }}" y="{{ line.y }}">{{ line.text }}</text>{% endfor %}
+          </g>
+        {% endfor %}
+        {% for rel in design.relationships %}
+          <g class="design-link" data-source="{{ rel.source }}" data-target="{{ rel.target }}">
+            <text class="design-edge-label" x="{{ rel.label_x }}" y="{{ rel.label_y }}" text-anchor="middle">R{{ rel.number }} {{ rel.source_to_target }} / {{ rel.target_to_source }}</text>
+          </g>
+        {% endfor %}
+      </svg>
+    </div>
+    <h3>Relationships (text alternative)</h3>
+    <ul class="design-relationships">
+      {% for rel in design.relationships %}
+        <li>R{{ rel.number }}: {{ rel.source }}.{{ rel.field }} → {{ rel.target }};
+          each source has {{ rel.source_to_target }} target; each target has {{ rel.target_to_source }} source records.{% if rel.generated %} Generated relationship.{% endif %}</li>
+      {% empty %}<li>No foreign-key relationships.</li>{% endfor %}
+    </ul>
+    <h3>Relational tables</h3>
+    <p>Types are Django logical types. SQL types and some constraint behavior vary by database backend.</p>
+    {% for table in design.tables %}
+      <section class="design-table-section">
+        <h4>{{ table.name }} <small>— {{ table.kind }}</small></h4>
+        {% if table.system_managed %}<p>System-managed: ordinary generated screens and admin do not write these records.</p>{% endif %}
+        <div class="design-table-scroll"><table>
+          <thead><tr><th scope="col">Column</th><th scope="col">Logical type</th><th scope="col">Spec required</th><th scope="col">Nullable</th><th scope="col">Constraints and notes</th></tr></thead>
+          <tbody>{% for column in table.columns %}
+            <tr><th scope="row">{{ column.name }}</th><td>{{ column.logical_type }}</td><td>{% if column.required == None %}Generated{% elif column.required %}Yes{% else %}No{% endif %}</td><td>{% if column.nullable %}Yes{% else %}No{% endif %}</td>
+              <td>{% if column.primary %}Primary key. {% elif column.unique %}Unique. {% endif %}{% if column.target %}FK → {{ column.target }}. {% endif %}{% if column.generated %}Generated. {% endif %}{{ column.note }}</td></tr>
+          {% endfor %}</tbody>
+        </table></div>
+        {% if table.unique_together %}<p>Composite unique constraints:</p><ul>{% for group in table.unique_together %}<li>{{ group|join:", " }}</li>{% endfor %}</ul>{% endif %}
+        {% if table.exactly_one %}<p>Exactly one required:</p><ul>{% for group in table.exactly_one %}<li>{{ group|join:", " }}</li>{% endfor %}</ul>{% endif %}
+        {% if table.computed %}<p>Computed on read; not stored columns: {{ table.computed|join:", " }}.</p>{% endif %}
+        {% if table.kind == 'Framework table (partial)' %}<p>This is a partial reference to Django's authentication table, not a business entity.</p>{% endif %}
+      </section>
+    {% endfor %}
+    <h3>Advisory design notes</h3>
+    <p>These notes do not block saving or building.</p>
+    <ul>{% for warning in design.warnings %}<li>{{ warning }}</li>{% endfor %}</ul>
+    <p>For many-to-many relationships, model an explicit junction entity with foreign keys to each side; Anuvadak does not infer one automatically or add a composite uniqueness constraint for the pair.</p>
+    <script src="/static/web/js/design.js" defer></script>
+  {% else %}
+    <p role="alert">The saved specification cannot be projected. Correct and save the JSON before building.</p>
+  {% endif %}
+</section>

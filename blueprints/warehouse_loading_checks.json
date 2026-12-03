@@ -1,0 +1,158 @@
+{
+  "id": "warehouse_loading_checks",
+  "aliases": [
+    "warehouse truck loading checklist",
+    "warehouse outbound load inspection",
+    "dispatch loading checks"
+  ],
+  "spec": {
+    "app_name": "WarehouseLoadingChecks",
+    "theme": "midnight",
+    "roles": [
+      "dispatch_clerk",
+      "dispatch_manager"
+    ],
+    "entities": [
+      {
+        "name": "LoadingDock",
+        "fields": [
+          {
+            "name": "dock_code",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "location_label",
+            "type": "text",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "dispatch_clerk": "r",
+          "dispatch_manager": "crud"
+        }
+      },
+      {
+        "name": "OutboundLoad",
+        "fields": [
+          {
+            "name": "dock",
+            "type": "foreignkey",
+            "required": true,
+            "to": "LoadingDock"
+          },
+          {
+            "name": "load_code",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "dispatch_on",
+            "type": "date",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "dispatch_clerk": "r",
+          "dispatch_manager": "crud"
+        }
+      },
+      {
+        "name": "LoadingCheck",
+        "fields": [
+          {
+            "name": "load",
+            "type": "foreignkey",
+            "required": true,
+            "to": "OutboundLoad",
+            "unique": true
+          },
+          {
+            "name": "expected_packages",
+            "type": "integer",
+            "required": true
+          },
+          {
+            "name": "loaded_packages",
+            "type": "integer",
+            "required": true
+          },
+          {
+            "name": "checked_by_label",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "notes",
+            "type": "longtext",
+            "required": false
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": true,
+            "options": [
+              "draft",
+              "submitted",
+              "confirmed"
+            ]
+          }
+        ],
+        "permissions": {
+          "dispatch_clerk": "cru",
+          "dispatch_manager": "crud"
+        },
+        "workflow": {
+          "field": "status",
+          "initial": "draft",
+          "lock_after_start": true,
+          "transitions": [
+            {
+              "name": "submit",
+              "from_states": [
+                "draft"
+              ],
+              "to_state": "submitted",
+              "roles": [
+                "dispatch_clerk"
+              ]
+            },
+            {
+              "name": "confirm",
+              "from_states": [
+                "submitted"
+              ],
+              "to_state": "confirmed",
+              "roles": [
+                "dispatch_manager"
+              ]
+            }
+          ]
+        },
+        "rules": [
+          {
+            "kind": "range",
+            "field": "expected_packages",
+            "min": 1,
+            "message": "Enter a positive expected count."
+          },
+          {
+            "kind": "range",
+            "field": "loaded_packages",
+            "min": 0,
+            "message": "Loaded packages cannot be negative."
+          },
+          {
+            "kind": "compare",
+            "field": "loaded_packages",
+            "other_field": "expected_packages",
+            "operator": "lte",
+            "message": "Loaded packages cannot exceed the expected count."
+          }
+        ]
+      }
+    ]
+  }
+}

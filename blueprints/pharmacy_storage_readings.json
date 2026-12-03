@@ -1,0 +1,119 @@
+{
+  "id": "pharmacy_storage_readings",
+  "aliases": [
+    "pharmacy storage temperature logs",
+    "pharmacy temperature readings",
+    "pharmacy cabinet sensor records"
+  ],
+  "spec": {
+    "app_name": "PharmacyStorageReadings",
+    "theme": "midnight",
+    "roles": [
+      "pharmacy_storekeeper",
+      "pharmacy_supervisor"
+    ],
+    "entities": [
+      {
+        "name": "StorageRoom",
+        "fields": [
+          {
+            "name": "room_code",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "location_label",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "area_type",
+            "type": "choice",
+            "required": true,
+            "options": [
+              "stockroom",
+              "dispensary",
+              "receiving"
+            ]
+          }
+        ],
+        "permissions": {
+          "pharmacy_storekeeper": "r",
+          "pharmacy_supervisor": "crud"
+        }
+      },
+      {
+        "name": "StorageUnit",
+        "fields": [
+          {
+            "name": "room",
+            "type": "foreignkey",
+            "required": true,
+            "to": "StorageRoom"
+          },
+          {
+            "name": "unit_code",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "location_label",
+            "type": "text",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "pharmacy_storekeeper": "r",
+          "pharmacy_supervisor": "crud"
+        }
+      },
+      {
+        "name": "TemperatureReading",
+        "fields": [
+          {
+            "name": "storage_unit",
+            "type": "foreignkey",
+            "required": true,
+            "to": "StorageUnit"
+          },
+          {
+            "name": "recorded_at",
+            "type": "datetime",
+            "required": true
+          },
+          {
+            "name": "celsius",
+            "type": "decimal",
+            "required": true
+          },
+          {
+            "name": "note",
+            "type": "longtext",
+            "required": false
+          }
+        ],
+        "permissions": {
+          "pharmacy_storekeeper": "cr",
+          "pharmacy_supervisor": "crud"
+        },
+        "unique_together": [
+          [
+            "storage_unit",
+            "recorded_at"
+          ]
+        ],
+        "rules": [
+          {
+            "kind": "range",
+            "field": "celsius",
+            "min": -100,
+            "max": 150,
+            "message": "Use the supported recording range of -100 to 150 Celsius."
+          }
+        ]
+      }
+    ]
+  }
+}

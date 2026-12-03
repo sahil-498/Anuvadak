@@ -1,0 +1,64 @@
+/* Application-shell styles. These tokens are local to the portal body; the
+   generated application's theme variables and preview stylesheet are separate. */
+.portal-ui {
+  --af-bg: #f7f8fa;
+  --af-surface: #fff;
+  --af-surface-raised: #f1f5fb;
+  --af-text: #06163b;
+  --af-muted: #41506f;
+  --af-accent: #155eef;
+  --af-accent-dim: rgba(21, 94, 239, .09);
+  --af-accent-bright: rgba(21, 94, 239, .22);
+  --af-border: #dfe5ef;
+  --af-border-mid: #cbd6e6;
+  --af-radius: 12px;
+  --af-radius-sm: 9px;
+  --af-radius-lg: 18px;
+  --af-shadow-sm: 0 12px 35px rgba(32, 57, 105, .06);
+  --af-font-body: 'DM Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background: radial-gradient(ellipse at 80% 0%, #eaf1ff, transparent 38%), #f7f8fa;
+  color: var(--af-text);
+}
+.portal-ui .app-header {
+  top: 12px;
+  width: min(1180px, calc(100% - 48px));
+  margin: 12px auto 0;
+  border: 1px solid rgba(255,255,255,.92);
+  border-radius: 18px;
+  background: rgba(255,255,255,.9);
+  box-shadow: 0 8px 30px rgba(16,37,75,.08), inset 0 0 0 1px rgba(10,30,60,.04);
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .portal-ui .app-header { background: rgba(255,255,255,.84); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+  .portal-ui .card:not(.sql-terminal-card) { background: rgba(255,255,255,.84); }
+}
+.portal-ui .header-container { min-height: 64px; padding: 8px 18px; }
+.portal-ui .brand-logo { font-family: 'Manrope', var(--af-font-body); letter-spacing: -.03em; }
+.portal-ui .nav-link, .portal-ui .nav-link-btn { min-height: 40px; padding: .5rem .7rem; color: #35425d; border-radius: 10px; }
+.portal-ui .nav-link:hover, .portal-ui .nav-link-btn:hover { background: #f1f4f8; }
+.portal-ui .nav-link.active { color: #164fc5; background: #eaf1ff; }
+.portal-ui .nav-user-chip { background: #edf3ff; border-color: #dce6fa; }
+.portal-ui .main-content { max-width: 1200px; padding-top: 2.5rem; }
+.portal-ui .card:not(.sql-terminal-card) { border-color: #dfe5ef; background: #fff; box-shadow: var(--af-shadow-sm); }
+.portal-ui .card-title, .portal-ui .history-section-title { font-family: 'Manrope', var(--af-font-body); letter-spacing: -.03em; }
+.portal-ui .btn, .portal-ui .btn-sm-outline, .portal-ui .btn-sm-accent { border-radius: 10px; line-height: 1.35; }
+.portal-ui .btn-primary:not(:disabled), .portal-ui .btn-download-primary { background: #155eef; color: #fff; }
+.portal-ui .btn-primary:hover:not(:disabled), .portal-ui .btn-download-primary:hover:not(:disabled) { background: #0b4ee3; filter: none; }
+.portal-ui .btn-secondary, .portal-ui .btn-download-secondary, .portal-ui .btn-sm-outline { background: rgba(255,255,255,.8); border-color: #d8dfeb; color: #06163b; }
+.portal-ui .btn-primary:disabled { background: #d8e0eb; color: #46576a; }
+.portal-ui .form-textarea, .portal-ui .auth-form input:not([type="hidden"]), .portal-ui .requirement-decision select, .portal-ui .database-design select { border-color: #cbd6e6; background: #fbfcff; color: #06163b; border-radius: 10px; }
+.portal-ui :is(a, button, input, textarea, select, summary):focus-visible { outline: 3px solid #155eef; outline-offset: 3px; }
+.portal-ui .sql-terminal-card :is(a, button, input, textarea, select):focus-visible { outline-color: #79b7ff; }
+.portal-ui .design-table-section table { border-collapse: collapse; }
+.portal-ui .design-table-section th, .portal-ui .design-table-section td { border-color: #dfe5ef; padding: .65rem .75rem; }
+.portal-ui .design-table-section th { background: #f1f5fb; }
+.portal-ui .alert-banner { border-radius: 12px; }
+.portal-ui .app-footer { width: min(1180px, calc(100% - 48px)); margin: auto auto 0; padding: 1.5rem 0; border-color: #dfe5ef; text-align: left; color: #697590; }
+@media (max-width: 640px) {
+  .portal-ui .app-header { position: relative; top: 0; width: calc(100% - 28px); margin-top: 10px; }
+  .portal-ui .header-container { padding: 12px 14px; }
+  .portal-ui .nav-links { min-width: 0; }
+  .portal-ui .nav-user-chip { max-width: 100%; }
+  .portal-ui .main-content { padding: 1.5rem 1rem; }
+  .portal-ui .app-footer { width: calc(100% - 32px); }
+}

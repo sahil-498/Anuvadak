@@ -1,0 +1,142 @@
+{
+  "id": "library_interlibrary_requests",
+  "aliases": [
+    "interlibrary loan request records",
+    "library interlibrary borrowing requests",
+    "external library loan requests"
+  ],
+  "spec": {
+    "app_name": "LibraryInterlibraryRequests",
+    "theme": "midnight",
+    "roles": [
+      "interlibrary_clerk",
+      "lending_supervisor"
+    ],
+    "entities": [
+      {
+        "name": "MaterialFormat",
+        "fields": [
+          {
+            "name": "format_label",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "lending_notes",
+            "type": "text",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "interlibrary_clerk": "r",
+          "lending_supervisor": "crud"
+        }
+      },
+      {
+        "name": "PartnerLibrary",
+        "fields": [
+          {
+            "name": "library_code",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "name",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "contact_mailbox",
+            "type": "text",
+            "required": false
+          }
+        ],
+        "permissions": {
+          "interlibrary_clerk": "r",
+          "lending_supervisor": "crud"
+        }
+      },
+      {
+        "name": "Request",
+        "fields": [
+          {
+            "name": "material_format",
+            "type": "foreignkey",
+            "required": true,
+            "to": "MaterialFormat"
+          },
+          {
+            "name": "lending_library",
+            "type": "foreignkey",
+            "required": true,
+            "to": "PartnerLibrary"
+          },
+          {
+            "name": "request_code",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "title",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "requested_on",
+            "type": "date",
+            "required": true
+          },
+          {
+            "name": "request_note",
+            "type": "longtext",
+            "required": false
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": true,
+            "options": [
+              "draft",
+              "submitted",
+              "received"
+            ]
+          }
+        ],
+        "permissions": {
+          "interlibrary_clerk": "cru",
+          "lending_supervisor": "crud"
+        },
+        "workflow": {
+          "field": "status",
+          "initial": "draft",
+          "lock_after_start": true,
+          "transitions": [
+            {
+              "name": "submit",
+              "from_states": [
+                "draft"
+              ],
+              "to_state": "submitted",
+              "roles": [
+                "interlibrary_clerk"
+              ]
+            },
+            {
+              "name": "mark_received",
+              "from_states": [
+                "submitted"
+              ],
+              "to_state": "received",
+              "roles": [
+                "lending_supervisor"
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,155 @@
+{
+  "id": "service_change_requests",
+  "aliases": [
+    "helpdesk service change review",
+    "helpdesk planned service changes",
+    "it service change requests"
+  ],
+  "spec": {
+    "app_name": "ServiceChangeRequests",
+    "theme": "midnight",
+    "roles": [
+      "change_author",
+      "change_coordinator"
+    ],
+    "entities": [
+      {
+        "name": "Service",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "business_owner",
+            "type": "text",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "change_author": "r",
+          "change_coordinator": "crud"
+        }
+      },
+      {
+        "name": "ChangeWindow",
+        "fields": [
+          {
+            "name": "reference",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "starts_at",
+            "type": "datetime",
+            "required": true
+          },
+          {
+            "name": "ends_at",
+            "type": "datetime",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "change_author": "r",
+          "change_coordinator": "crud"
+        },
+        "rules": [
+          {
+            "kind": "compare",
+            "field": "ends_at",
+            "other_field": "starts_at",
+            "operator": "gt",
+            "message": "Window end must be after its start."
+          }
+        ]
+      },
+      {
+        "name": "ServiceChange",
+        "fields": [
+          {
+            "name": "service",
+            "type": "foreignkey",
+            "required": true,
+            "to": "Service"
+          },
+          {
+            "name": "window",
+            "type": "foreignkey",
+            "required": true,
+            "to": "ChangeWindow"
+          },
+          {
+            "name": "summary",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "rollback_plan",
+            "type": "longtext",
+            "required": true
+          },
+          {
+            "name": "impact",
+            "type": "choice",
+            "required": true,
+            "options": [
+              "low",
+              "medium",
+              "high"
+            ]
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": true,
+            "options": [
+              "draft",
+              "submitted",
+              "authorized"
+            ]
+          }
+        ],
+        "permissions": {
+          "change_author": "cru",
+          "change_coordinator": "crud"
+        },
+        "workflow": {
+          "field": "status",
+          "initial": "draft",
+          "lock_after_start": true,
+          "transitions": [
+            {
+              "name": "submit",
+              "from_states": [
+                "draft"
+              ],
+              "to_state": "submitted",
+              "roles": [
+                "change_author"
+              ]
+            },
+            {
+              "name": "authorize",
+              "from_states": [
+                "submitted"
+              ],
+              "to_state": "authorized",
+              "roles": [
+                "change_coordinator"
+              ]
+            }
+          ]
+        },
+        "ownership": {
+          "privileged_roles": [
+            "change_coordinator"
+          ]
+        }
+      }
+    ]
+  }
+}

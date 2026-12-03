@@ -1,0 +1,258 @@
+{
+  "id": "courier",
+  "aliases": [
+    "courier management",
+    "delivery tracking",
+    "parcel service",
+    "logistics courier"
+  ],
+  "spec": {
+    "app_name": "CourierHub",
+    "theme": "midnight",
+    "roles": [
+      "admin",
+      "dispatcher",
+      "driver"
+    ],
+    "entities": [
+      {
+        "name": "Customer",
+        "fields": [
+          {
+            "name": "full_name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "email",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "phone",
+            "type": "text",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "address",
+            "type": "text",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "admin": "crud",
+          "dispatcher": "cr"
+        }
+      },
+      {
+        "name": "Driver",
+        "fields": [
+          {
+            "name": "full_name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "license_number",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "phone",
+            "type": "text",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "is_active",
+            "type": "boolean",
+            "required": true,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "admin": "crud",
+          "dispatcher": "cru",
+          "driver": "r"
+        },
+        "account_binding": true,
+        "account_scope": {
+          "roles": [
+            "driver"
+          ],
+          "via": []
+        }
+      },
+      {
+        "name": "Package",
+        "fields": [
+          {
+            "name": "tracking_number",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "weight",
+            "type": "decimal",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "dimensions",
+            "type": "text",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "package_type",
+            "type": "choice",
+            "required": true,
+            "unique": false,
+            "options": [
+              "Document",
+              "Box",
+              "Envelope",
+              "Pallet"
+            ]
+          },
+          {
+            "name": "sender",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Customer"
+          },
+          {
+            "name": "receiver_name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "receiver_address",
+            "type": "text",
+            "required": true,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "admin": "crud",
+          "dispatcher": "cr"
+        }
+      },
+      {
+        "name": "Shipment",
+        "fields": [
+          {
+            "name": "shipment_number",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "package",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Package"
+          },
+          {
+            "name": "driver",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Driver"
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": true,
+            "unique": false,
+            "options": [
+              "Pending",
+              "In Transit",
+              "Delivered",
+              "Cancelled"
+            ]
+          },
+          {
+            "name": "scheduled_pickup",
+            "type": "datetime",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "scheduled_delivery",
+            "type": "datetime",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "admin": "crud",
+          "dispatcher": "crud",
+          "driver": "r"
+        },
+        "account_scope": {
+          "roles": [
+            "driver"
+          ],
+          "via": [
+            "driver"
+          ]
+        }
+      },
+      {
+        "name": "DeliveryLog",
+        "fields": [
+          {
+            "name": "shipment",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Shipment"
+          },
+          {
+            "name": "timestamp",
+            "type": "datetime",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "location",
+            "type": "text",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "note",
+            "type": "longtext",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "admin": "crud",
+          "dispatcher": "r",
+          "driver": "r"
+        },
+        "account_scope": {
+          "roles": [
+            "driver"
+          ],
+          "via": [
+            "shipment",
+            "driver"
+          ]
+        }
+      }
+    ]
+  }
+}

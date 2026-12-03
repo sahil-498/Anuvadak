@@ -1,0 +1,33 @@
+{
+  "id": "property_offers",
+  "aliases": ["property purchase offer review", "real estate offer approvals", "property offer records"],
+  "spec": {
+    "app_name": "PropertyOffers", "theme": "midnight", "roles": ["agent", "offer_manager"],
+    "entities": [
+      {"name": "Property", "fields": [
+        {"name": "reference", "type": "text", "required": true, "unique": true},
+        {"name": "address", "type": "text", "required": true}
+      ], "permissions": {"agent": "r", "offer_manager": "crud"}},
+      {"name": "Buyer", "fields": [
+        {"name": "name", "type": "text", "required": true},
+        {"name": "contact", "type": "text", "required": false}
+      ], "permissions": {"agent": "r", "offer_manager": "crud"}},
+      {"name": "Offer", "fields": [
+        {"name": "property", "type": "foreignkey", "to": "Property", "required": true},
+        {"name": "buyer", "type": "foreignkey", "to": "Buyer", "required": true},
+        {"name": "amount", "type": "decimal", "required": true},
+        {"name": "currency", "type": "text", "required": true},
+        {"name": "received_on", "type": "date", "required": true},
+        {"name": "status", "type": "choice", "required": true, "options": ["draft", "submitted", "accepted_internally", "declined_internally"]}
+      ], "permissions": {"agent": "crud", "offer_manager": "crud"},
+        "rules": [{"kind": "range", "field": "amount", "min": 0.01, "message": "Amount must be at least 0.01."}],
+        "ownership": {"privileged_roles": ["offer_manager"]},
+        "workflow": {"field": "status", "initial": "draft", "lock_after_start": true, "transitions": [
+          {"name": "submit", "from_states": ["draft"], "to_state": "submitted", "roles": ["agent"]},
+          {"name": "accept", "from_states": ["submitted"], "to_state": "accepted_internally", "roles": ["offer_manager"]},
+          {"name": "decline", "from_states": ["submitted"], "to_state": "declined_internally", "roles": ["offer_manager"]}
+        ]}
+      }
+    ]
+  }
+}

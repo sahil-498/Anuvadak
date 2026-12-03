@@ -1,0 +1,46 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log In | {{ app_name }}</title>
+  <link rel="stylesheet" href="{% static 'theme.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+  <div class="auth-shell">
+    <div class="auth-card">
+      <div class="auth-logo">{{ app_name_first }}{% if app_name_rest %}<span>{{ app_name_rest }}</span>{% endif %}</div>
+      <h1 class="auth-title">Log In</h1>
+      
+      {% if form.errors %}
+        <div class="message error mb-4">
+          Your username and password didn't match. Please try again.
+        </div>
+      {% endif %}
+
+      <form method="post" action="{% url 'login' %}">
+        {% csrf_token %}
+        <div class="form-group">
+          <label for="id_username">Username</label>
+          {{ form.username }}
+        </div>
+        <div class="form-group">
+          <label for="id_password">Password</label>
+          {{ form.password }}
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: var(--space-4)">Log In</button>
+        <input type="hidden" name="next" value="{{ next }}">
+      </form>
+      
+      <div class="auth-footer">
+        {% if password_reset_enabled %}
+          <p><a href="{% url 'password_reset' %}">Forgot password?</a></p>
+        {% endif %}
+        <p class="mt-2">Don't have an account? <a href="{% url 'signup' %}">Sign up</a></p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

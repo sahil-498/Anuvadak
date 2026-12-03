@@ -1,0 +1,149 @@
+{
+  "id": "event_speaker_review",
+  "aliases": [
+    "event speaker proposal review",
+    "conference speaker proposal intake",
+    "event talk proposal review"
+  ],
+  "spec": {
+    "app_name": "EventSpeakerReview",
+    "theme": "midnight",
+    "roles": [
+      "program_coordinator",
+      "program_chair"
+    ],
+    "entities": [
+      {
+        "name": "Event",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "held_on",
+            "type": "date",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "program_coordinator": "r",
+          "program_chair": "crud"
+        }
+      },
+      {
+        "name": "Speaker",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "email",
+            "type": "text",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "program_coordinator": "r",
+          "program_chair": "crud"
+        }
+      },
+      {
+        "name": "TalkProposal",
+        "fields": [
+          {
+            "name": "event",
+            "type": "foreignkey",
+            "required": true,
+            "to": "Event"
+          },
+          {
+            "name": "speaker",
+            "type": "foreignkey",
+            "required": true,
+            "to": "Speaker"
+          },
+          {
+            "name": "title",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "abstract",
+            "type": "longtext",
+            "required": true
+          },
+          {
+            "name": "minutes",
+            "type": "integer",
+            "required": true
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": true,
+            "options": [
+              "draft",
+              "submitted",
+              "shortlisted"
+            ]
+          }
+        ],
+        "permissions": {
+          "program_coordinator": "cru",
+          "program_chair": "crud"
+        },
+        "workflow": {
+          "field": "status",
+          "initial": "draft",
+          "lock_after_start": true,
+          "transitions": [
+            {
+              "name": "submit",
+              "from_states": [
+                "draft"
+              ],
+              "to_state": "submitted",
+              "roles": [
+                "program_coordinator"
+              ]
+            },
+            {
+              "name": "shortlist",
+              "from_states": [
+                "submitted"
+              ],
+              "to_state": "shortlisted",
+              "roles": [
+                "program_chair"
+              ]
+            }
+          ]
+        },
+        "ownership": {
+          "privileged_roles": [
+            "program_chair"
+          ]
+        },
+        "rules": [
+          {
+            "kind": "range",
+            "field": "minutes",
+            "min": 1,
+            "message": "Duration must be at least one minute."
+          }
+        ],
+        "unique_together": [
+          [
+            "event",
+            "speaker",
+            "title"
+          ]
+        ]
+      }
+    ]
+  }
+}

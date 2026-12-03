@@ -1,0 +1,66 @@
+{
+  "app_name": "LibraryManager",
+  "theme": "ocean",
+  "roles": ["librarian", "member", "admin"],
+  "entities": [
+    {
+      "name": "Author",
+      "fields": [
+        { "name": "full_name",    "type": "text",    "required": true,  "unique": false },
+        { "name": "nationality",  "type": "text",    "required": false, "unique": false },
+        { "name": "birth_year",   "type": "integer", "required": false, "unique": false }
+      ],
+      "permissions": {
+        "admin":     "crud",
+        "librarian": "crud",
+        "member":    "r"
+      }
+    },
+    {
+      "name": "Book",
+      "fields": [
+        { "name": "title",       "type": "text",       "required": true,  "unique": false },
+        { "name": "isbn",        "type": "text",       "required": true,  "unique": true  },
+        { "name": "genre",       "type": "choice",     "required": false, "unique": false,
+          "options": ["Fiction", "Non-Fiction", "Science", "History", "Biography", "Children"] },
+        { "name": "author",      "type": "foreignkey", "to": "Author",   "required": true,  "unique": false },
+        { "name": "published_on","type": "date",       "required": false, "unique": false },
+        { "name": "description", "type": "longtext",   "required": false, "unique": false }
+      ],
+      "permissions": {
+        "admin":     "crud",
+        "librarian": "crud",
+        "member":    "r"
+      }
+    },
+    {
+      "name": "Member",
+      "fields": [
+        { "name": "full_name",      "type": "text",    "required": true,  "unique": false },
+        { "name": "email",          "type": "text",    "required": true,  "unique": true  },
+        { "name": "membership_type","type": "choice",  "required": true,  "unique": false,
+          "options": ["Standard", "Premium", "Student"] },
+        { "name": "joined_on",      "type": "date",    "required": false, "unique": false }
+      ],
+      "permissions": {
+        "admin":     "crud",
+        "librarian": "ru"
+      }
+    },
+    {
+      "name": "Loan",
+      "fields": [
+        { "name": "book",        "type": "foreignkey", "to": "Book",   "required": true,  "unique": false },
+        { "name": "borrower",    "type": "foreignkey", "to": "Member", "required": true,  "unique": false },
+        { "name": "loaned_on",   "type": "date",       "required": true,  "unique": false },
+        { "name": "due_on",      "type": "date",       "required": true,  "unique": false },
+        { "name": "returned",    "type": "boolean",    "required": false, "unique": false }
+      ],
+      "permissions": {
+        "admin":     "crud",
+        "librarian": "crud",
+        "member":    "r"
+      }
+    }
+  ]
+}

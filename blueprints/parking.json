@@ -1,0 +1,288 @@
+{
+  "id": "parking",
+  "aliases": [
+    "parking management",
+    "parking lot",
+    "vehicle parking",
+    "car park system"
+  ],
+  "spec": {
+    "app_name": "ParkMate",
+    "theme": "midnight",
+    "roles": [
+      "admin",
+      "attendant",
+      "driver"
+    ],
+    "entities": [
+      {
+        "name": "ParkingLot",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "location",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "capacity",
+            "type": "integer",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "lot_type",
+            "type": "choice",
+            "required": false,
+            "unique": false,
+            "options": [
+              "Underground",
+              "MultiStorey",
+              "OpenAir"
+            ]
+          }
+        ],
+        "permissions": {
+          "admin": "crud",
+          "attendant": "r",
+          "driver": "r"
+        }
+      },
+      {
+        "name": "Attendant",
+        "fields": [
+          {
+            "name": "first_name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "last_name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "employee_number",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "assigned_lot",
+            "type": "foreignkey",
+            "required": false,
+            "unique": false,
+            "to": "ParkingLot"
+          }
+        ],
+        "permissions": {
+          "admin": "crud",
+          "attendant": "cru"
+        }
+      },
+      {
+        "name": "ParkingSpot",
+        "fields": [
+          {
+            "name": "spot_number",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "lot",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "ParkingLot"
+          },
+          {
+            "name": "spot_type",
+            "type": "choice",
+            "required": false,
+            "unique": false,
+            "options": [
+              "Regular",
+              "Handicapped",
+              "Compact",
+              "Electric"
+            ]
+          },
+          {
+            "name": "is_occupied",
+            "type": "boolean",
+            "required": true,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "admin": "crud",
+          "attendant": "cru",
+          "driver": "r"
+        }
+      },
+      {
+        "name": "Vehicle",
+        "fields": [
+          {
+            "name": "license_plate",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "owner_name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "vehicle_type",
+            "type": "choice",
+            "required": false,
+            "unique": false,
+            "options": [
+              "Car",
+              "Motorcycle",
+              "Truck",
+              "Electric"
+            ]
+          },
+          {
+            "name": "parked_spot",
+            "type": "foreignkey",
+            "required": false,
+            "unique": false,
+            "to": "ParkingSpot"
+          }
+        ],
+        "permissions": {
+          "admin": "crud",
+          "attendant": "cru",
+          "driver": "r"
+        },
+        "account_binding": true,
+        "account_scope": {
+          "roles": [
+            "driver"
+          ],
+          "via": []
+        }
+      },
+      {
+        "name": "Ticket",
+        "fields": [
+          {
+            "name": "spot",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "ParkingSpot"
+          },
+          {
+            "name": "vehicle",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Vehicle"
+          },
+          {
+            "name": "issued_at",
+            "type": "datetime",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "expires_at",
+            "type": "datetime",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": false,
+            "unique": false,
+            "options": [
+              "Active",
+              "Paid",
+              "Expired",
+              "Cancelled"
+            ]
+          }
+        ],
+        "permissions": {
+          "admin": "crud",
+          "attendant": "cru",
+          "driver": "r"
+        },
+        "account_scope": {
+          "roles": [
+            "driver"
+          ],
+          "via": [
+            "vehicle"
+          ]
+        }
+      },
+      {
+        "name": "Payment",
+        "fields": [
+          {
+            "name": "ticket",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Ticket"
+          },
+          {
+            "name": "amount",
+            "type": "decimal",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "paid_at",
+            "type": "datetime",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "method",
+            "type": "choice",
+            "required": false,
+            "unique": false,
+            "options": [
+              "Cash",
+              "Credit Card",
+              "Mobile Pay",
+              "Online"
+            ]
+          }
+        ],
+        "permissions": {
+          "admin": "crud",
+          "attendant": "cru",
+          "driver": "r"
+        },
+        "account_scope": {
+          "roles": [
+            "driver"
+          ],
+          "via": [
+            "ticket",
+            "vehicle"
+          ]
+        }
+      }
+    ]
+  }
+}

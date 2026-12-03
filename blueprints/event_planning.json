@@ -1,0 +1,238 @@
+{
+  "id": "event_planning",
+  "aliases": [
+    "event planning",
+    "event management",
+    "venue booking",
+    "conference organizer"
+  ],
+  "spec": {
+    "app_name": "EventPlanner",
+    "theme": "midnight",
+    "roles": [
+      "organizer",
+      "vendor",
+      "attendee"
+    ],
+    "entities": [
+      {
+        "name": "Event",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "description",
+            "type": "longtext",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "start_date",
+            "type": "date",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "end_date",
+            "type": "date",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "event_type",
+            "type": "choice",
+            "required": true,
+            "unique": false,
+            "options": [
+              "Conference",
+              "Wedding",
+              "Concert",
+              "Workshop"
+            ]
+          },
+          {
+            "name": "venue",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Venue"
+          }
+        ],
+        "permissions": {
+          "organizer": "crud",
+          "vendor": "r",
+          "attendee": "r"
+        }
+      },
+      {
+        "name": "Venue",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "address",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "capacity",
+            "type": "integer",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "indoor_outdoor",
+            "type": "choice",
+            "required": false,
+            "unique": false,
+            "options": [
+              "Indoor",
+              "Outdoor"
+            ]
+          }
+        ],
+        "permissions": {
+          "organizer": "crud",
+          "vendor": "r",
+          "attendee": "r"
+        }
+      },
+      {
+        "name": "Vendor",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "service_type",
+            "type": "choice",
+            "required": true,
+            "unique": false,
+            "options": [
+              "Catering",
+              "AudioVisual",
+              "Decoration",
+              "Security"
+            ]
+          },
+          {
+            "name": "contact_email",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "event_ref",
+            "type": "foreignkey",
+            "to": "Event",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "organizer": "crud",
+          "vendor": "r"
+        },
+        "account_binding": true,
+        "account_scope": {
+          "roles": [
+            "vendor"
+          ],
+          "via": []
+        }
+      },
+      {
+        "name": "Ticket",
+        "fields": [
+          {
+            "name": "event",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Event"
+          },
+          {
+            "name": "price",
+            "type": "decimal",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": true,
+            "unique": false,
+            "options": [
+              "Available",
+              "Sold",
+              "Cancelled"
+            ]
+          },
+          {
+            "name": "seat_number",
+            "type": "text",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "organizer": "crud",
+          "vendor": "r"
+        }
+      },
+      {
+        "name": "Attendee",
+        "fields": [
+          {
+            "name": "full_name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "email",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "phone",
+            "type": "text",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "event_ref",
+            "type": "foreignkey",
+            "to": "Event",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "organizer": "crud",
+          "attendee": "r"
+        },
+        "account_binding": true,
+        "account_scope": {
+          "roles": [
+            "attendee"
+          ],
+          "via": []
+        }
+      }
+    ]
+  }
+}

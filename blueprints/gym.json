@@ -1,0 +1,237 @@
+{
+  "id": "gym",
+  "aliases": [
+    "gym management",
+    "fitness center",
+    "membership tracker",
+    "fitness class records",
+    "gym trainer member management"
+  ],
+  "spec": {
+    "app_name": "GymManager",
+    "theme": "midnight",
+    "roles": [
+      "trainer",
+      "member",
+      "admin"
+    ],
+    "entities": [
+      {
+        "name": "Member",
+        "fields": [
+          {
+            "name": "first_name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "last_name",
+            "type": "text",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "email",
+            "type": "text",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "join_date",
+            "type": "date",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "membership_plan",
+            "type": "foreignkey",
+            "required": false,
+            "unique": false,
+            "to": "MembershipPlan"
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": false,
+            "unique": false,
+            "options": [
+              "active",
+              "inactive",
+              "suspended"
+            ]
+          }
+        ],
+        "permissions": {
+          "trainer": "crud",
+          "member": "r",
+          "admin": "r"
+        },
+        "account_scope": {"roles": ["member"], "via": []},
+        "account_binding": true
+      },
+      {
+        "name": "Trainer",
+        "fields": [
+          {
+            "name": "first_name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "last_name",
+            "type": "text",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "specialty",
+            "type": "text",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "hire_date",
+            "type": "date",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "is_certified",
+            "type": "boolean",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "trainer": "crud",
+          "member": "r",
+          "admin": "r"
+        }
+      },
+      {
+        "name": "MembershipPlan",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "price",
+            "type": "decimal",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "duration_months",
+            "type": "integer",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "access_level",
+            "type": "choice",
+            "required": false,
+            "unique": false,
+            "options": [
+              "gym",
+              "pool",
+              "all"
+            ]
+          }
+        ],
+        "permissions": {
+          "trainer": "crud",
+          "member": "r",
+          "admin": "r"
+        }
+      },
+      {
+        "name": "ClassSession",
+        "fields": [
+          {
+            "name": "title",
+            "type": "text",
+            "required": true,
+            "unique": false
+          },
+          {
+            "name": "trainer",
+            "type": "foreignkey",
+            "required": false,
+            "unique": false,
+            "to": "Trainer"
+          },
+          {
+            "name": "start_time",
+            "type": "datetime",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "end_time",
+            "type": "datetime",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "capacity",
+            "type": "integer",
+            "required": false,
+            "unique": false
+          }
+        ],
+        "permissions": {
+          "trainer": "crud",
+          "member": "r",
+          "admin": "r"
+        }
+      },
+      {
+        "name": "Enrollment",
+        "fields": [
+          {
+            "name": "member",
+            "type": "foreignkey",
+            "required": true,
+            "unique": false,
+            "to": "Member"
+          },
+          {
+            "name": "class_session",
+            "type": "foreignkey",
+            "required": false,
+            "unique": false,
+            "to": "ClassSession"
+          },
+          {
+            "name": "enrollment_date",
+            "type": "datetime",
+            "required": false,
+            "unique": false
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": false,
+            "unique": false,
+            "options": [
+              "booked",
+              "attended",
+              "cancelled"
+            ]
+          }
+        ],
+        "permissions": {
+          "trainer": "crud",
+          "member": "r",
+          "admin": "r"
+        },
+        "account_scope": {"roles": ["member"], "via": ["member"]}
+      }
+    ]
+  }
+}

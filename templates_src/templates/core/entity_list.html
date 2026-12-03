@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% load core_tags %}
+
+{% block title %}{{ entity.verbose_name_plural }} | {{ app_name }}{% endblock %}
+{% block page_title %}{{ entity.verbose_name_plural }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ entity.verbose_name_plural }}</h1>
+  </div>
+  {% if can_create %}
+  <div>
+    <a href="{% url entity.create_url_name %}" class="btn btn-primary">+ Add {{ entity.verbose_name }}</a>
+  </div>
+  {% endif %}
+</div>
+
+{% if entity.text_fields %}
+<form method="get" class="search-bar">
+  <input type="text" name="q" value="{{ search_query }}" placeholder="Search...">
+  <button type="submit" class="btn btn-secondary">Search</button>
+  {% if search_query %}
+    <a href="{% url entity.list_url_name %}" class="btn btn-secondary">Clear</a>
+  {% endif %}
+</form>
+{% endif %}
+
+<div class="card table-wrapper">
+  <table>
+    <thead>
+      <tr>
+        {% for field in entity.fields %}
+          <th>{{ field.label }}</th>
+        {% endfor %}
+        {% for calculation in entity.calculations %}<th>{{ calculation.name }}</th>{% endfor %}
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for obj, values, calculations in rows %}
+      <tr>
+        {% for field, value in values %}
+          {# Just calling the attribute on the object #}
+          <td>
+            {% if field.type == 'boolean' %}
+              {% if value %}Yes{% else %}No{% endif %}
+            {% else %}
+              {{ value|default_if_none:"-" }}
+            {% endif %}
+          </td>
+        {% endfor %}
+        {% for name, value in calculations %}<td>{{ value|default_if_none:"-" }}</td>{% endfor %}
+        <td>
+          <a href="{% url entity.detail_url_name obj.pk %}" class="btn btn-sm btn-secondary">View</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="{{ table_column_count }}" style="text-align: center; color: var(--muted); padding: var(--space-8);">
+          No {{ entity.verbose_name_plural|lower }} found.
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if is_paginated %}
+<div class="pagination">
+  {% if page_obj.has_previous %}
+    <a href="?page={{ page_obj.previous_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}">&laquo; Prev</a>
+  {% endif %}
+  <span class="current">Page {{ page_obj.number }} of {{ paginator.num_pages }}</span>
+  {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}">Next &raquo;</a>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

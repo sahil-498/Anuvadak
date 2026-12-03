@@ -1,0 +1,200 @@
+[
+  {
+    "id": "m1",
+    "prompt": "Track repair jobs for broken machines and their work orders",
+    "intent": "maintenance",
+    "classifier": "laundry",
+    "classifier_score": 0.113,
+    "retrieval": "equipment_maintenance",
+    "retrieval_score": 0.271,
+    "base": "equipment_maintenance",
+    "outcome": "provider-required"
+  },
+  {
+    "id": "m2",
+    "prompt": "Manage repair work orders for plant assets",
+    "intent": "maintenance",
+    "classifier": "restaurant",
+    "classifier_score": 0.125,
+    "retrieval": "equipment_maintenance",
+    "retrieval_score": 0.377,
+    "base": "equipment_maintenance",
+    "outcome": "provider-required"
+  },
+  {
+    "id": "m3",
+    "prompt": "Record servicing and repairs for equipment",
+    "intent": "maintenance",
+    "classifier": "hotel",
+    "classifier_score": 0.16,
+    "retrieval": "equipment_maintenance",
+    "retrieval_score": 0.401,
+    "base": "equipment_maintenance",
+    "outcome": "provider-required"
+  },
+  {
+    "id": "m4",
+    "prompt": "Track machine repair tickets and work orders",
+    "intent": "maintenance",
+    "classifier": "helpdesk_tickets",
+    "classifier_score": 0.27,
+    "retrieval": "helpdesk_tickets",
+    "retrieval_score": 0.252,
+    "base": "helpdesk_tickets",
+    "outcome": "provider-required"
+  },
+  {
+    "id": "m5",
+    "prompt": "Manage equipment maintenance work orders",
+    "intent": "maintenance",
+    "classifier": "restaurant",
+    "classifier_score": 0.073,
+    "retrieval": "equipment_maintenance",
+    "retrieval_score": 0.829,
+    "base": "equipment_maintenance",
+    "outcome": "provider-required"
+  },
+  {
+    "id": "i1",
+    "prompt": "Track equipment stock quantities and supplier purchases",
+    "intent": "inventory",
+    "classifier": "inventory",
+    "classifier_score": 0.5,
+    "retrieval": "inventory",
+    "retrieval_score": 0.396,
+    "base": "inventory",
+    "outcome": "provider-required"
+  },
+  {
+    "id": "i2",
+    "prompt": "Manage stock levels for products and suppliers",
+    "intent": "inventory",
+    "classifier": "inventory",
+    "classifier_score": 0.854,
+    "retrieval": "inventory",
+    "retrieval_score": 0.504,
+    "base": "inventory",
+    "outcome": "blueprint"
+  },
+  {
+    "id": "w1",
+    "prompt": "Manage warehouse locations and stored goods",
+    "intent": "warehouse",
+    "classifier": "warehouse",
+    "classifier_score": 0.604,
+    "retrieval": "warehouse",
+    "retrieval_score": 0.493,
+    "base": "warehouse",
+    "outcome": "provider-required"
+  },
+  {
+    "id": "w2",
+    "prompt": "Track warehouse stock control and shipments",
+    "intent": "warehouse",
+    "classifier": "warehouse",
+    "classifier_score": 0.718,
+    "retrieval": "warehouse",
+    "retrieval_score": 0.497,
+    "base": "warehouse",
+    "outcome": "provider-required"
+  },
+  {
+    "id": "a1",
+    "prompt": "Manage equipment",
+    "intent": "ambiguous",
+    "classifier": "warehouse",
+    "classifier_score": 0.12,
+    "retrieval": "equipment_maintenance",
+    "retrieval_score": 0.629,
+    "base": "equipment_maintenance",
+    "outcome": "provider-required"
+  },
+  {
+    "id": "x1",
+    "prompt": "Track equipment repairs and spare parts stock",
+    "intent": "mixed",
+    "classifier": "warehouse",
+    "classifier_score": 0.126,
+    "retrieval": "equipment_maintenance",
+    "retrieval_score": 0.386,
+    "base": "equipment_maintenance",
+    "outcome": "provider-required"
+  },
+  {
+    "id": "x2",
+    "prompt": "Manage warehouse stock and repair work orders",
+    "intent": "mixed",
+    "classifier": "warehouse",
+    "classifier_score": 0.325,
+    "retrieval": "warehouse",
+    "retrieval_score": 0.292,
+    "base": "warehouse",
+    "outcome": "provider-required"
+  },
+  {
+    "id": "x3",
+    "prompt": "Inventory management with equipment maintenance work orders",
+    "intent": "mixed",
+    "classifier": "warehouse",
+    "classifier_score": 0.146,
+    "retrieval": "equipment_maintenance",
+    "retrieval_score": 0.753,
+    "base": "equipment_maintenance",
+    "outcome": "provider-required"
+  },
+  {
+    "id": "e1",
+    "prompt": "gym with trainers and members",
+    "intent": "existing",
+    "classifier": "gym",
+    "classifier_score": 0.984,
+    "retrieval": "gym",
+    "retrieval_score": 0.509,
+    "base": "gym",
+    "outcome": "blueprint"
+  },
+  {
+    "id": "e2",
+    "prompt": "library management",
+    "intent": "existing",
+    "classifier": "library",
+    "classifier_score": 0.927,
+    "retrieval": "library",
+    "retrieval_score": 0.565,
+    "base": "library",
+    "outcome": "blueprint"
+  },
+  {
+    "id": "e3",
+    "prompt": "equipment maintenance work orders",
+    "intent": "existing",
+    "classifier": "laundry",
+    "classifier_score": 0.076,
+    "retrieval": "equipment_maintenance",
+    "retrieval_score": 0.829,
+    "base": "equipment_maintenance",
+    "outcome": "provider-required"
+  },
+  {
+    "id": "e4",
+    "prompt": "inventory management stock tracker",
+    "intent": "existing",
+    "classifier": "inventory",
+    "classifier_score": 0.352,
+    "retrieval": "inventory",
+    "retrieval_score": 0.394,
+    "base": "inventory",
+    "outcome": "provider-required"
+  },
+  {
+    "id": "e5",
+    "prompt": "warehouse stock control",
+    "intent": "existing",
+    "classifier": "warehouse",
+    "classifier_score": 0.407,
+    "retrieval": "warehouse",
+    "retrieval_score": 0.512,
+    "base": "warehouse",
+    "outcome": "provider-required"
+  }
+]

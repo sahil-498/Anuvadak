@@ -1,0 +1,46 @@
+{% extends "web/base.html" %}
+{% block title %}Terminal.SQL — Anuvadak{% endblock %}
+{% block content %}
+<div id="portal-react-terminal"></div>
+<div id="portal-terminal-fallback" class="sql-page-container">
+  <div class="sql-header">
+    <h1>Terminal.SQL Assistant</h1>
+    <p>Demo tables: <code>core_location</code> and <code>core_sensor</code>. SELECT, INSERT, UPDATE and DELETE are supported. CREATE, ALTER, DROP and database-control statements are unavailable.</p>
+  </div>
+
+  <div class="card sql-terminal-card" role="region" aria-label="SQL terminal">
+    <div class="terminal-bar" aria-hidden="true">
+      <span class="term-dot red"></span>
+      <span class="term-dot yellow"></span>
+      <span class="term-dot green"></span>
+      <span class="term-title">sql-terminal://sqlite3</span>
+    </div>
+
+    <div class="terminal-body" id="sql-terminal-output" aria-live="polite" aria-label="Terminal output"></div>
+
+    <form id="sql-form" action="{% url 'sql_query' %}">
+      {% csrf_token %}
+      <div class="terminal-input-container">
+        <label for="sql-input" class="sql-input-label">Describe your query</label>
+        <div class="terminal-input-row">
+          <span class="prompt-symbol" aria-hidden="true">sql&gt;</span>
+          <input id="sql-input" class="sql-text-input" required maxlength="8000"
+                 placeholder="e.g. Show all locations" autocomplete="off" spellcheck="false">
+          <button type="submit" class="btn btn-primary btn-sm">Run</button>
+        </div>
+      </div>
+    </form>
+
+    <div id="sql-confirmation" class="sql-confirmation-bar" hidden>
+      <p>Review the statement above before confirming this modification.</p>
+      <button type="button" id="sql-confirm" class="btn btn-primary btn-sm">Confirm</button>
+      <button type="button" id="sql-cancel" class="btn btn-secondary btn-sm">Cancel</button>
+    </div>
+  </div>
+
+  <div class="sql-back-nav">
+    <a class="nav-link" href="{% url 'home' %}" style="display:inline-flex; align-items:center; gap:0.35rem; padding:0.4rem 0.75rem;">← Back to Generator</a>
+  </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}<script src="/static/web/js/terminal.js"></script>{% endblock %}

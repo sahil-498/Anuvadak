@@ -1,0 +1,120 @@
+{
+  "id": "ngo_volunteer_hours",
+  "aliases": [
+    "ngo volunteer hours logs",
+    "charity volunteer service hours",
+    "ngo volunteer time records"
+  ],
+  "spec": {
+    "app_name": "NgoVolunteerHours",
+    "theme": "midnight",
+    "roles": [
+      "volunteer_coordinator",
+      "programme_manager"
+    ],
+    "entities": [
+      {
+        "name": "Volunteer",
+        "fields": [
+          {
+            "name": "volunteer_code",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "display_name",
+            "type": "text",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "volunteer_coordinator": "r",
+          "programme_manager": "crud"
+        }
+      },
+      {
+        "name": "Activity",
+        "fields": [
+          {
+            "name": "activity_name",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "location_label",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "programme_area",
+            "type": "choice",
+            "required": true,
+            "options": [
+              "outreach",
+              "education",
+              "operations"
+            ]
+          }
+        ],
+        "permissions": {
+          "volunteer_coordinator": "r",
+          "programme_manager": "crud"
+        }
+      },
+      {
+        "name": "ServiceEntry",
+        "fields": [
+          {
+            "name": "volunteer",
+            "type": "foreignkey",
+            "required": true,
+            "to": "Volunteer"
+          },
+          {
+            "name": "activity",
+            "type": "foreignkey",
+            "required": true,
+            "to": "Activity"
+          },
+          {
+            "name": "served_on",
+            "type": "date",
+            "required": true
+          },
+          {
+            "name": "hours",
+            "type": "decimal",
+            "required": true
+          },
+          {
+            "name": "note",
+            "type": "longtext",
+            "required": false
+          }
+        ],
+        "permissions": {
+          "volunteer_coordinator": "cr",
+          "programme_manager": "crud"
+        },
+        "unique_together": [
+          [
+            "volunteer",
+            "activity",
+            "served_on"
+          ]
+        ],
+        "rules": [
+          {
+            "kind": "range",
+            "field": "hours",
+            "min": 0.01,
+            "max": 24,
+            "message": "Record from 0.01 to 24 hours per entry."
+          }
+        ]
+      }
+    ]
+  }
+}

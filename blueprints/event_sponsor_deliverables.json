@@ -1,0 +1,137 @@
+{
+  "id": "event_sponsor_deliverables",
+  "aliases": [
+    "event sponsor deliverables",
+    "sponsor benefit fulfillment records",
+    "event sponsorship deliverable tracking"
+  ],
+  "spec": {
+    "app_name": "EventSponsorDeliverables",
+    "theme": "midnight",
+    "roles": [
+      "sponsorship_clerk",
+      "sponsorship_manager"
+    ],
+    "entities": [
+      {
+        "name": "Event",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "held_on",
+            "type": "date",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "sponsorship_clerk": "r",
+          "sponsorship_manager": "crud"
+        }
+      },
+      {
+        "name": "Sponsor",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "contact",
+            "type": "text",
+            "required": false
+          }
+        ],
+        "permissions": {
+          "sponsorship_clerk": "r",
+          "sponsorship_manager": "crud"
+        }
+      },
+      {
+        "name": "Deliverable",
+        "fields": [
+          {
+            "name": "event",
+            "type": "foreignkey",
+            "required": true,
+            "to": "Event"
+          },
+          {
+            "name": "sponsor",
+            "type": "foreignkey",
+            "required": true,
+            "to": "Sponsor"
+          },
+          {
+            "name": "title",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "due_on",
+            "type": "date",
+            "required": true
+          },
+          {
+            "name": "evidence_note",
+            "type": "longtext",
+            "required": true
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": true,
+            "options": [
+              "draft",
+              "submitted",
+              "confirmed"
+            ]
+          }
+        ],
+        "permissions": {
+          "sponsorship_clerk": "cru",
+          "sponsorship_manager": "crud"
+        },
+        "workflow": {
+          "field": "status",
+          "initial": "draft",
+          "lock_after_start": true,
+          "transitions": [
+            {
+              "name": "submit",
+              "from_states": [
+                "draft"
+              ],
+              "to_state": "submitted",
+              "roles": [
+                "sponsorship_clerk"
+              ]
+            },
+            {
+              "name": "confirm_delivery",
+              "from_states": [
+                "submitted"
+              ],
+              "to_state": "confirmed",
+              "roles": [
+                "sponsorship_manager"
+              ]
+            }
+          ]
+        },
+        "unique_together": [
+          [
+            "event",
+            "sponsor",
+            "title"
+          ]
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+<body style="margin:0;padding:32px 16px;background:#f1f5fb;font-family:Arial,sans-serif;color:#14264a;">
+<table role="presentation" style="width:100%;border-collapse:collapse;"><tr><td align="center">
+<table role="presentation" style="width:100%;max-width:560px;border-collapse:collapse;background:#ffffff;border:1px solid #dce5f2;border-radius:16px;"><tr><td style="padding:36px 36px 32px;">
+<div style="margin-bottom:32px;">{% if inline_logo %}<img src="cid:anuvadak-logo" width="42" height="42" alt="" style="vertical-align:middle;object-fit:contain;margin-right:10px;">{% endif %}<span style="font-size:21px;font-weight:700;letter-spacing:-0.4px;color:#10214a;vertical-align:middle;">Anuvadak</span></div>
+{% if kind == 'verification' %}
+<p style="margin:0 0 10px;color:#42658f;font-size:12px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;">Email verification</p>
+<h1 style="margin:0 0 16px;font-size:28px;line-height:1.2;color:#10214a;">Verify your email</h1>
+<p style="margin:0 0 24px;color:#53657c;font-size:15px;line-height:1.6;">Enter this code on the Anuvadak email verification page to finish creating your account.</p>
+<div style="padding:24px;text-align:center;background:#eaf3ff;border:1px solid #cfe2ff;border-radius:12px;"><div style="color:#49698d;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;">Your verification code</div><div style="margin-top:12px;color:#10214a;font-size:36px;line-height:1.2;font-weight:700;letter-spacing:5px;">{{ code }}</div></div>
+<p style="margin:22px 0 0;color:#53657c;font-size:14px;line-height:1.6;">This code expires in {{ expiry_minutes }} minutes.</p>
+<p style="margin:12px 0 0;color:#53657c;font-size:14px;line-height:1.6;">If you didn't request this code, you can ignore this email.</p>
+{% elif kind == 'confirmation' %}
+<p style="margin:0 0 10px;color:#42658f;font-size:12px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;">Account verified</p>
+<h1 style="margin:0 0 16px;font-size:28px;line-height:1.2;color:#10214a;">You're ready to go</h1>
+<p style="margin:0 0 24px;color:#53657c;font-size:15px;line-height:1.6;">Your Anuvadak account is verified and ready to use.</p>
+<div style="padding:24px;background:#eaf3ff;border:1px solid #cfe2ff;border-radius:12px;color:#203c63;font-size:14px;line-height:1.6;">Your account is ready whenever you are.</div>
+{% if login_url %}<p style="margin:28px 0 0;"><a href="{{ login_url }}" style="display:inline-block;padding:13px 20px;border-radius:8px;background:#1657d9;color:#ffffff;text-decoration:none;font-size:14px;font-weight:700;">Sign in to Anuvadak</a></p>{% else %}<p style="margin:24px 0 0;color:#53657c;font-size:14px;">Return to Anuvadak to sign in.</p>{% endif %}
+{% else %}
+<h1 style="margin:0 0 16px;font-size:28px;line-height:1.2;color:#10214a;">Account request</h1><p style="color:#53657c;font-size:15px;line-height:1.6;">A signup was requested for this address. Sign in to your existing account if it was you.</p>
+{% endif %}
+<p style="margin:32px 0 0;padding-top:20px;border-top:1px solid #e7edf5;color:#8190a4;font-size:12px;">Anuvadak · Build with clarity</p>
+</td></tr></table></td></tr></table></body></html>

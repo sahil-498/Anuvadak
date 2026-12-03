@@ -1,0 +1,138 @@
+{
+  "id": "warehouse_putaway",
+  "aliases": [
+    "warehouse putaway tasks",
+    "warehouse inbound putaway",
+    "warehouse putaway location records"
+  ],
+  "spec": {
+    "app_name": "WarehousePutaway",
+    "theme": "midnight",
+    "roles": [
+      "putaway_operator",
+      "putaway_supervisor"
+    ],
+    "entities": [
+      {
+        "name": "InboundItem",
+        "fields": [
+          {
+            "name": "receipt_reference",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "sku",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "description",
+            "type": "text",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "putaway_operator": "r",
+          "putaway_supervisor": "crud"
+        }
+      },
+      {
+        "name": "StorageBin",
+        "fields": [
+          {
+            "name": "code",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "zone",
+            "type": "text",
+            "required": false
+          }
+        ],
+        "permissions": {
+          "putaway_operator": "r",
+          "putaway_supervisor": "crud"
+        }
+      },
+      {
+        "name": "PutawayTask",
+        "fields": [
+          {
+            "name": "item",
+            "type": "foreignkey",
+            "required": true,
+            "to": "InboundItem"
+          },
+          {
+            "name": "bin",
+            "type": "foreignkey",
+            "required": true,
+            "to": "StorageBin"
+          },
+          {
+            "name": "quantity",
+            "type": "integer",
+            "required": true
+          },
+          {
+            "name": "assigned_on",
+            "type": "date",
+            "required": true
+          },
+          {
+            "name": "status",
+            "type": "choice",
+            "required": true,
+            "options": [
+              "draft",
+              "submitted",
+              "confirmed"
+            ]
+          }
+        ],
+        "permissions": {
+          "putaway_operator": "cru",
+          "putaway_supervisor": "crud"
+        },
+        "workflow": {
+          "field": "status",
+          "initial": "draft",
+          "lock_after_start": true,
+          "transitions": [
+            {
+              "name": "submit",
+              "from_states": [
+                "draft"
+              ],
+              "to_state": "submitted",
+              "roles": [
+                "putaway_operator"
+              ]
+            },
+            {
+              "name": "confirm",
+              "from_states": [
+                "submitted"
+              ],
+              "to_state": "confirmed",
+              "roles": [
+                "putaway_supervisor"
+              ]
+            }
+          ]
+        },
+        "rules": [
+          {
+            "kind": "range",
+            "field": "quantity",
+            "min": 1,
+            "message": "Quantity must be at least one."
+          }
+        ]
+      }
+    ]
+  }
+}

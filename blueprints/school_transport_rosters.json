@@ -1,0 +1,144 @@
+{
+  "id": "school_transport_rosters",
+  "aliases": [
+    "school bus stop rosters",
+    "school transport rider assignments",
+    "school pupil bus routes"
+  ],
+  "spec": {
+    "app_name": "SchoolTransportRosters",
+    "theme": "midnight",
+    "roles": [
+      "transport_clerk",
+      "transport_manager"
+    ],
+    "entities": [
+      {
+        "name": "Rider",
+        "fields": [
+          {
+            "name": "rider_code",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "display_name",
+            "type": "text",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "transport_clerk": "r",
+          "transport_manager": "crud"
+        }
+      },
+      {
+        "name": "BusRoute",
+        "fields": [
+          {
+            "name": "route_code",
+            "type": "text",
+            "required": true,
+            "unique": true
+          },
+          {
+            "name": "route_name",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "run_type",
+            "type": "choice",
+            "required": true,
+            "options": [
+              "morning",
+              "afternoon",
+              "shuttle"
+            ]
+          }
+        ],
+        "permissions": {
+          "transport_clerk": "r",
+          "transport_manager": "crud"
+        }
+      },
+      {
+        "name": "BusStop",
+        "fields": [
+          {
+            "name": "route",
+            "type": "foreignkey",
+            "required": true,
+            "to": "BusRoute"
+          },
+          {
+            "name": "stop_name",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "stop_order",
+            "type": "integer",
+            "required": true
+          }
+        ],
+        "permissions": {
+          "transport_clerk": "r",
+          "transport_manager": "crud"
+        },
+        "unique_together": [
+          [
+            "route",
+            "stop_order"
+          ]
+        ],
+        "rules": [
+          {
+            "kind": "range",
+            "field": "stop_order",
+            "min": 1,
+            "message": "Stop order must be at least one."
+          }
+        ]
+      },
+      {
+        "name": "RiderAssignment",
+        "fields": [
+          {
+            "name": "rider",
+            "type": "foreignkey",
+            "required": true,
+            "to": "Rider"
+          },
+          {
+            "name": "stop",
+            "type": "foreignkey",
+            "required": true,
+            "to": "BusStop"
+          },
+          {
+            "name": "assigned_on",
+            "type": "date",
+            "required": true
+          },
+          {
+            "name": "note",
+            "type": "longtext",
+            "required": false
+          }
+        ],
+        "permissions": {
+          "transport_clerk": "cr",
+          "transport_manager": "crud"
+        },
+        "unique_together": [
+          [
+            "rider",
+            "stop"
+          ]
+        ]
+      }
+    ]
+  }
+}

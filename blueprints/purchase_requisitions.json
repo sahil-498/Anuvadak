@@ -1,0 +1,47 @@
+{
+  "id": "purchase_requisitions",
+  "aliases": ["inventory purchase requisitions", "purchase requisition approval", "inventory supplier requisition"],
+  "spec": {
+    "app_name": "PurchaseRequisitions",
+    "theme": "midnight",
+    "roles": ["requester", "purchasing_manager"],
+    "entities": [
+      {
+        "name": "Supplier",
+        "fields": [
+          {"name": "name", "type": "text", "required": true, "unique": true},
+          {"name": "contact", "type": "text", "required": false}
+        ],
+        "permissions": {"requester": "r", "purchasing_manager": "crud"}
+      },
+      {
+        "name": "SupplyItem",
+        "fields": [
+          {"name": "supplier", "type": "foreignkey", "to": "Supplier", "required": true},
+          {"name": "name", "type": "text", "required": true},
+          {"name": "supplier_code", "type": "text", "required": true}
+        ],
+        "permissions": {"requester": "r", "purchasing_manager": "crud"}
+      },
+      {
+        "name": "Requisition",
+        "fields": [
+          {"name": "item", "type": "foreignkey", "to": "SupplyItem", "required": true},
+          {"name": "quantity", "type": "integer", "required": true},
+          {"name": "status", "type": "choice", "required": true, "options": ["draft", "submitted", "approved", "rejected"]}
+        ],
+        "permissions": {"requester": "crud", "purchasing_manager": "crud"},
+        "rules": [{"kind": "range", "field": "quantity", "min": 1, "message": "Quantity must be at least one."}],
+        "ownership": {"privileged_roles": ["purchasing_manager"]},
+        "workflow": {
+          "field": "status", "initial": "draft", "lock_after_start": true,
+          "transitions": [
+            {"name": "submit", "from_states": ["draft"], "to_state": "submitted", "roles": ["requester"]},
+            {"name": "approve", "from_states": ["submitted"], "to_state": "approved", "roles": ["purchasing_manager"]},
+            {"name": "reject", "from_states": ["submitted"], "to_state": "rejected", "roles": ["purchasing_manager"]}
+          ]
+        }
+      }
+    ]
+  }
+}

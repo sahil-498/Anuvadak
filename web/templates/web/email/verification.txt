@@ -1,0 +1,5 @@
+Verify your Anuvadak email
+
+Your verification code is {{ code }}. Enter it on the Anuvadak email verification page. The code expires in {{ expiry_minutes }} minutes.
+
+If you didn't request this code, you can ignore this email.
