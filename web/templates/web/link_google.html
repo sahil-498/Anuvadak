@@ -1,8 +1,27 @@
-{% extends 'web/base.html' %}{% load socialaccount %}
+{% extends 'web/base.html' %}
+{% load static socialaccount %}
 {% block title %}Connect Google — Anuvadak{% endblock %}
-{% block content %}<div id="portal-react-account"></div><section class="card auth-card"><h1>Connect Google</h1>
-<p>Connect Google to the account you are currently signed in to.</p>
-{% if google_connected %}<p>Google is connected to this Anuvadak account.</p>
-<p><a class="btn btn-secondary" href="{% url 'socialaccount_connections' %}">Manage connected accounts</a></p>
-{% elif google_enabled %}<form method="post" action="{% provider_login_url 'google' process='connect' next='/workbench/' %}">{% csrf_token %}<button class="btn btn-primary" type="submit">Connect Google</button></form>{% else %}<p>Google sign-in is not configured.</p>{% endif %}
-<a href="{% url 'home' %}">Back to workbench</a></section>{% endblock %}
+{% block content %}
+<div class="auth-shell">
+  <div class="auth-brand-top">
+    <img src="{% static 'web/images/anuvadak-wordmark.svg' %}" alt="Anuvadak" width="114" height="26">
+  </div>
+  <div id="portal-react-account"></div>
+  <section class="card auth-card">
+    <h1 class="card-title">Connect Google</h1>
+    <p class="text-muted">Connect Google to the account you are currently signed in to.</p>
+    {% if google_connected %}
+      <p class="alert-banner" style="background:var(--af-success-dim);border-color:rgba(15,118,110,0.25);color:var(--af-success);">Google is connected to this Anuvadak account.</p>
+      <p style="margin-top:12px;"><a class="btn btn-secondary" href="{% url 'socialaccount_connections' %}">Manage connected accounts</a></p>
+    {% elif google_enabled %}
+      <form method="post" action="{% provider_login_url 'google' process='connect' next='/workbench/' %}">
+        {% csrf_token %}
+        <button class="btn btn-primary" type="submit">Connect Google</button>
+      </form>
+    {% else %}
+      <p class="text-muted">Google sign-in is not configured.</p>
+    {% endif %}
+    <p class="auth-footer-link"><a href="{% url 'home' %}">Back to workbench</a></p>
+  </section>
+</div>
+{% endblock %}

@@ -13,12 +13,12 @@
   </div>
 </div>
 
-<div class="card" style="max-width: 600px;">
-  {% if entity.workflow %}<p>Workflow status changes through permitted actions on the detail page.</p>{% endif %}
-  {% if entity.calculations %}<p>Calculated values are read-only and appear on record pages.</p>{% endif %}
+<div class="card form-card">
+  {% if entity.workflow %}<p class="inline-notice mb-4">Workflow status changes through permitted actions on the detail page.</p>{% endif %}
+  {% if entity.calculations %}<p class="inline-notice mb-4">Calculated values are read-only and appear on record pages.</p>{% endif %}
   <form method="post" novalidate>
     {% csrf_token %}
-    
+
     {% if form.non_field_errors %}
       <div class="message error mb-4">
         {{ form.non_field_errors }}
@@ -37,7 +37,7 @@
         {% endif %}
       </div>
     {% endfor %}
-    
+
     <div class="mt-6">
       <button type="submit" class="btn btn-primary">Save {{ entity.verbose_name }}</button>
     </div>

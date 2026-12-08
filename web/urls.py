@@ -6,7 +6,7 @@ from web.auth import SignupView, ThrottledLoginView, VerifySignupView, ResendSig
 from web import views
 from web import terminal_views, job_views, health
 from web.google_oauth import google_login, google_callback
-from web import deployment_help
+from web import deployment_help, windows_runner
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -41,9 +41,17 @@ urlpatterns = [
     path("drafts/<int:draft_id>/", views.draft_review_view, name="draft_review"),
     path("drafts/<int:draft_id>/build/", job_views.build, name="build_draft"),
     path("jobs/<int:job_id>/", job_views.detail, name="background_job"),
+    path('internal/windows/claim/', windows_runner.claim),
+    path('internal/windows/<int:pk>/source/', windows_runner.source),
+    path('internal/windows/<int:pk>/finish/', windows_runner.finish),
     path("api/jobs/<int:job_id>/", job_views.status, name="background_job_status"),
     path("api/theme/<str:theme_name>/", views.theme_preview_api, name="theme_preview"),
     path("download/<int:job_id>/<str:file_type>/", views.download_package_view, name="download_package"),
     path("sql/", terminal_views.terminal_page, name="sql_terminal"),
     path("sql/query/", terminal_views.terminal_action, name="sql_query"),
 ]
+
+handler400 = "web.errors.bad_request"
+handler403 = "web.errors.permission_denied"
+handler404 = "web.errors.page_not_found"
+handler500 = "web.errors.server_error"

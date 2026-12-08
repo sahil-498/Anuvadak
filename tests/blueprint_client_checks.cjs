@@ -6,11 +6,14 @@ const source = fs.readFileSync(process.argv[2], 'utf8')
 const js = ts.transpileModule(source, {compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText
 const context = {exports:{}}
 vm.runInNewContext(js, context)
-let kills=0, calls=0
-const timeline={to(){calls++;return timeline},kill(){kills++}}
-const root={querySelector(){return {}},querySelectorAll(){return [{},{}]}}
-const stop=context.exports.startBlueprint({timeline({repeat}){assert.equal(repeat,-1);return timeline}},root)
-assert.equal(calls,3)
-assert.equal(kills,0)
+let calls=0
+const progBar={style:{width:''}}
+const root={querySelector(sel){return sel==='.prog-fill'?progBar:null},querySelectorAll(){return [{},{}]}}
+const stop=context.exports.startBlueprint({timeline(){calls++;return {to(){return this},kill(){}}}},root)
+assert.equal(calls,0)
+assert.equal(progBar.style.width,'68%')
+assert.equal(typeof stop,'function')
 stop()
-assert.equal(kills,1)
+const stopEmpty=context.exports.startBlueprint(null,{querySelector(){return null},querySelectorAll(){return []}})
+assert.equal(typeof stopEmpty,'function')
+stopEmpty()

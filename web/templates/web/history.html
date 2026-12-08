@@ -4,124 +4,104 @@
 {{ react_payload|json_script:"portal-screen-data" }}
 <div id="portal-react-review"></div>
 <div id="portal-review-content" data-screen="history">
+  <div class="context-band">
+    <div>
+      <div class="context-title-row"><h1>History</h1></div>
+      <p class="text-muted">Manage and inspect your prepared specifications, builds, and background operations.</p>
+    </div>
+  </div>
 
-<div class="history-page-header" style="margin-bottom: 1.5rem;">
-  <h1 class="card-title" style="margin-bottom: 0.35rem;">Your history</h1>
-  <p class="text-muted" style="font-size: 0.875rem;">Manage and inspect your prepared specifications, builds, and background operations.</p>
-</div>
-
-<section class="card" style="margin-bottom: 1.5rem;">
-  <h2 class="history-section-title">Background work</h2>
-  {% if jobs %}
-    <div class="history-list">
-      {% for job in jobs %}
-        <div class="history-item">
-          <div class="history-item-main">
-            <div class="history-item-title">{{ job.get_operation_display }}</div>
-            <div class="history-item-meta">
-              <span class="status-badge {{ job.status }}">{{ job.get_status_display }}</span>
+  <div style="display:grid;gap:18px;">
+    <section class="card">
+      <h2 class="card-title">Background work</h2>
+      {% if jobs %}
+        <div class="history-list">
+          {% for job in jobs %}
+            <div class="history-item">
+              <div>
+                <div class="history-item-title">{{ job.get_operation_display }}</div>
+                <div class="history-item-meta"><span class="status-badge {{ job.status }}">{{ job.get_status_display }}</span></div>
+              </div>
+              <div class="history-item-actions">
+                <a class="btn-sm-outline" href="{% url 'background_job' job.id %}">View work status</a>
+                {% if job.status == 'succeeded' and job.result_id %}
+                  <a class="btn-sm-outline" href="{% url 'build_result' job.result_id %}">View result</a>
+                {% endif %}
+              </div>
             </div>
-          </div>
-          <div class="history-item-actions">
-            <a class="btn-sm-outline" href="{% url 'background_job' job.id %}">View work status</a>
-            {% if job.status == 'succeeded' and job.result_id %}
-              <a class="btn-sm-outline" href="{% url 'build_result' job.result_id %}">View result</a>
-            {% endif %}
-          </div>
+          {% endfor %}
         </div>
-      {% endfor %}
-    </div>
-  {% else %}
-    <p class="text-muted" style="font-size: 0.88rem; padding: 0.5rem 0;">No background work yet.</p>
-  {% endif %}
-</section>
+      {% else %}
+        <p class="text-muted">No background work yet.</p>
+      {% endif %}
+    </section>
 
-<section class="card" style="margin-bottom: 1.5rem;">
-  <h2 class="history-section-title">Specifications</h2>
-  {% if drafts_page.object_list %}
-    <div class="history-list">
-      {% for draft in drafts_page %}
-        <article class="history-item">
-          <div class="history-item-main">
-            <div class="history-item-title">{{ draft.spec.app_name|default:"Untitled specification" }}</div>
-            <div class="history-item-meta">
-              Theme: <span style="color:var(--af-text);">{{ draft.spec.theme|default:draft.selected_theme }}</span> &nbsp;·&nbsp;
-              <span class="status-badge {{ draft.state }}">{{ draft.get_state_display }}</span><br>
-              Created: {{ draft.created_at|date:"Y-m-d H:i T" }} &nbsp;·&nbsp; Updated: {{ draft.updated_at|date:"Y-m-d H:i T" }}
-            </div>
-          </div>
-          <div class="history-item-actions">
-            {% if draft.state == 'ready' or draft.state == 'failed' or draft.state == 'built' %}
-              <a class="btn-sm-accent" href="{% url 'draft_review' draft.id %}">Review specification →</a>
-            {% endif %}
-          </div>
-        </article>
-      {% endfor %}
-    </div>
-  {% else %}
-    <div class="history-empty">
-      <p>No specifications yet. <a href="{% url 'home' %}">Prepare your first application</a>.</p>
-    </div>
-  {% endif %}
+    <section class="card">
+      <h2 class="card-title">Specifications</h2>
+      {% if drafts_page.object_list %}
+        <div class="history-list">
+          {% for draft in drafts_page %}
+            <article class="history-item">
+              <div>
+                <div class="history-item-title">{{ draft.spec.app_name|default:"Untitled specification" }}</div>
+                <div class="history-item-meta">
+                  Theme: {{ draft.spec.theme|default:draft.selected_theme }} ·
+                  <span class="status-badge {{ draft.state }}">{{ draft.get_state_display }}</span><br>
+                  Created: {{ draft.created_at|date:"Y-m-d H:i T" }} · Updated: {{ draft.updated_at|date:"Y-m-d H:i T" }}
+                </div>
+              </div>
+              <div class="history-item-actions">
+                {% if draft.state == 'ready' or draft.state == 'failed' or draft.state == 'built' %}
+                  <a class="btn-sm-accent" href="{% url 'draft_review' draft.id %}">Review specification</a>
+                {% endif %}
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state"><h3>No specifications yet</h3><p>Prepare your first application in the workbench.</p><a class="btn btn-primary" style="width:auto;" href="{% url 'home' %}">Prepare your first application</a></div>
+      {% endif %}
+      <nav class="pagination-nav" aria-label="Specification pages" style="display:flex;gap:10px;align-items:center;margin-top:14px;">
+        {% if drafts_page.has_previous %}<a class="btn-sm-outline" href="?drafts_page={{ drafts_page.previous_page_number }}&amp;builds_page={{ builds_page.number }}">Previous</a>{% endif %}
+        <span class="text-muted">Page {{ drafts_page.number }} of {{ drafts_page.paginator.num_pages }}</span>
+        {% if drafts_page.has_next %}<a class="btn-sm-outline" href="?drafts_page={{ drafts_page.next_page_number }}&amp;builds_page={{ builds_page.number }}">Next</a>{% endif %}
+      </nav>
+    </section>
 
-  <nav class="pagination-nav" aria-label="Specification pages">
-    {% if drafts_page.has_previous %}
-      <a href="?drafts_page={{ drafts_page.previous_page_number }}&amp;builds_page={{ builds_page.number }}" aria-label="Previous specifications page">← Previous</a>
-    {% endif %}
-    <span>Page {{ drafts_page.number }} of {{ drafts_page.paginator.num_pages }}</span>
-    {% if drafts_page.has_next %}
-      <a href="?drafts_page={{ drafts_page.next_page_number }}&amp;builds_page={{ builds_page.number }}" aria-label="Next specifications page">Next →</a>
-    {% endif %}
-  </nav>
-</section>
-
-<section class="card">
-  <h2 class="history-section-title">Builds</h2>
-  {% if builds_page.object_list %}
-    <div class="history-list">
-      {% for record in builds_page %}
-        <article class="history-item">
-          <div class="history-item-main">
-            <div class="history-item-title">{{ record.app_name|default:"Unnamed application" }}</div>
-            <div class="history-item-meta">
-              Theme: <span style="color:var(--af-text);">{{ record.theme }}</span> &nbsp;·&nbsp;
-              <span class="status-badge {{ record.status }}">{{ record.readable_status }}</span><br>
-              Created: {{ record.created_at|date:"Y-m-d H:i T" }}
-              {% if not record.draft_id %}&nbsp;·&nbsp; <em>Legacy generation</em>{% endif %}
-            </div>
-          </div>
-          <div class="history-item-actions">
-            <a class="btn-sm-outline" href="{% url 'build_result' record.id %}">View result</a>
-            {% if record.status == 'completed' %}
-              <a class="btn-sm-outline" href="{% url 'download_package' record.id 'zip' %}" aria-label="Download Source ZIP">
-                <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M7.47 10.78a.75.75 0 001.06 0l3.75-3.75a.75.75 0 00-1.06-1.06L8.75 8.44V1.75a.75.75 0 00-1.5 0v6.69L4.78 5.97a.75.75 0 00-1.06 1.06l3.75 3.75zM3.75 13a.75.75 0 000 1.5h8.5a.75.75 0 000-1.5h-8.5z"></path></svg>
-                Source ZIP
-              </a>
-              <a class="btn-sm-outline" href="{% url 'download_package' record.id 'pdf' %}" aria-label="Download Setup PDF">
-                <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3.75 1.5a.75.75 0 00-.75.75v11.5c0 .414.336.75.75.75h8.5a.75.75 0 00.75-.75V6.44a.75.75 0 00-.22-.53L9.03 2.16a.75.75 0 00-.53-.22H3.75zM8.5 2.5v3.25c0 .414.336.75.75.75h3.25L8.5 2.5z"></path></svg>
-                Setup PDF
-              </a>
-            {% endif %}
-          </div>
-        </article>
-      {% endfor %}
-    </div>
-  {% else %}
-    <div class="history-empty">
-      <p>No builds yet. Review a prepared specification to build your application.</p>
-    </div>
-  {% endif %}
-
-  <nav class="pagination-nav" aria-label="Build pages">
-    {% if builds_page.has_previous %}
-      <a href="?builds_page={{ builds_page.previous_page_number }}&amp;drafts_page={{ drafts_page.number }}" aria-label="Previous builds page">← Previous</a>
-    {% endif %}
-    <span>Page {{ builds_page.number }} of {{ builds_page.paginator.num_pages }}</span>
-    {% if builds_page.has_next %}
-      <a href="?builds_page={{ builds_page.next_page_number }}&amp;drafts_page={{ drafts_page.number }}" aria-label="Next builds page">Next →</a>
-    {% endif %}
-  </nav>
-</section>
-
+    <section class="card">
+      <h2 class="card-title">Builds</h2>
+      {% if builds_page.object_list %}
+        <div class="history-list">
+          {% for record in builds_page %}
+            <article class="history-item">
+              <div>
+                <div class="history-item-title">{{ record.app_name|default:"Unnamed application" }}</div>
+                <div class="history-item-meta">
+                  Theme: {{ record.theme }} ·
+                  <span class="status-badge {{ record.status }}">{{ record.readable_status }}</span><br>
+                  Created: {{ record.created_at|date:"Y-m-d H:i T" }}
+                  {% if not record.draft_id %}· <em>Legacy generation</em>{% endif %}
+                </div>
+              </div>
+              <div class="history-item-actions">
+                <a class="btn-sm-outline" href="{% url 'build_result' record.id %}">View result</a>
+                {% if record.status == 'completed' %}
+                  <a class="btn-sm-outline" href="{% url 'download_package' record.id 'zip' %}">Source ZIP</a>
+                  <a class="btn-sm-outline" href="{% url 'download_package' record.id 'pdf' %}">Setup PDF</a>
+                {% endif %}
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-muted">No builds yet. Review a prepared specification to build your application.</p>
+      {% endif %}
+      <nav class="pagination-nav" aria-label="Build pages" style="display:flex;gap:10px;align-items:center;margin-top:14px;">
+        {% if builds_page.has_previous %}<a class="btn-sm-outline" href="?builds_page={{ builds_page.previous_page_number }}&amp;drafts_page={{ drafts_page.number }}">Previous</a>{% endif %}
+        <span class="text-muted">Page {{ builds_page.number }} of {{ builds_page.paginator.num_pages }}</span>
+        {% if builds_page.has_next %}<a class="btn-sm-outline" href="?builds_page={{ builds_page.next_page_number }}&amp;drafts_page={{ drafts_page.number }}">Next</a>{% endif %}
+      </nav>
+    </section>
+  </div>
 </div>
 {% endblock %}

@@ -19,6 +19,24 @@ document.addEventListener("DOMContentLoaded", () => {
   const themeCards = document.querySelectorAll(".theme-card");
   const sampleChips = document.querySelectorAll(".sample-chip");
 
+  const editor = isBuild && document.getElementById("spec-json");
+  const reviewData = editor && document.getElementById("portal-screen-data");
+  let buildBlocked = () => false;
+  if (reviewData?.textContent && generateBtn) {
+    generateBtn.setAttribute("form", "build-form");
+    const review = JSON.parse(reviewData.textContent);
+    const saved = review.saved_editor ?? review.editor;
+    const notice = document.getElementById("unsaved-spec-notice");
+    buildBlocked = () => !review.can_build || editor.value !== saved;
+    const sync = () => {
+      if (notice) notice.hidden = editor.value === saved;
+      generateBtn.disabled = buildBlocked() || form.dataset.state === "busy";
+      generateBtn.setAttribute("aria-disabled", String(generateBtn.disabled));
+    };
+    editor.addEventListener("input", sync);
+    sync();
+  }
+
   // Character counter
   if (promptInput && charCounter) {
     promptInput.addEventListener("input", () => {
@@ -73,6 +91,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (form) {
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (buildBlocked()) return;
       const prompt = promptInput ? promptInput.value : "";
       const selectedThemeRadio = document.querySelector('input[name="theme"]:checked');
       const theme = selectedThemeRadio ? selectedThemeRadio.value : "midnight";
@@ -149,7 +168,7 @@ document.addEventListener("DOMContentLoaded", () => {
           errorBanner.style.display = "block";
         }
       } finally {
-        if (generateBtn) generateBtn.disabled = isBuild && form.dataset.state === "success";
+        if (generateBtn) generateBtn.disabled = buildBlocked() || (isBuild && form.dataset.state === "success");
         if (btnSpinner) btnSpinner.style.display = "none";
         if (btnText) btnText.textContent = isBuild ? "Build saved specification" : "Prepare specification";
       }

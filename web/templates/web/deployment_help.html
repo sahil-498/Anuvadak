@@ -3,20 +3,29 @@
 {% block content %}
 {{ payload|json_script:'deployment-help-data' }}
 <div id="deployment-help-react"></div>
-<section class="card" id="deployment-help-fallback">
+<section class="card" id="deployment-help-fallback" style="max-width:680px;margin:0 auto;">
   {% if item %}
-    <h1>Deployment help request</h1>
-    <p>Reference: {{ item.reference }}</p><p>Status: {{ item.get_status_display }}</p>
-    <p>Your request was saved. No email has been sent by this page.</p>
-    <a href="{% url 'history' %}">Back to History</a>
+    <div class="context-band">
+      <div>
+        <div class="context-title-row"><h1>Deployment help request</h1><span class="status-badge completed">{{ item.get_status_display }}</span></div>
+        <p class="text-muted">Your request was saved. No email has been sent by this page.</p>
+      </div>
+    </div>
+    <div class="meta-strip">
+      <div class="meta-item"><span class="meta-label">Reference</span><strong class="meta-val mono">{{ item.reference }}</strong></div>
+    </div>
+    <a class="btn-sm-outline" href="{% url 'history' %}">Back to History</a>
   {% else %}
-    <h1>Request deployment help</h1>
-    <p>Do not include hosting passwords, API keys, database credentials or connection strings.</p>
+    <h1 class="card-title">Request deployment help</h1>
+    <p class="alert-banner alert-warn"><strong>Keep credentials private.</strong> Do not include hosting passwords, API keys, database credentials or connection strings.</p>
     {% if form.fields.build.queryset %}
-    <form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn btn-primary" type="submit">Save request</button></form>
+    <form method="post" class="auth-form">{% csrf_token %}{{ form.as_p }}<button class="btn btn-primary" type="submit">Save request</button></form>
     {% else %}
-    <p>You have no completed builds yet. Prepare and review a specification, then build it before requesting help.</p>
-    <a href="{% url 'home' %}">Open workbench</a> · <a href="{% url 'history' %}">View History</a>
+    <div class="empty-state">
+      <h3>No completed builds yet</h3>
+      <p>Prepare and review a specification, then build it before requesting help.</p>
+      <a class="btn btn-primary" style="width:auto;" href="{% url 'home' %}">Open workbench</a>
+    </div>
     {% endif %}
   {% endif %}
 </section>

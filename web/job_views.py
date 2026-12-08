@@ -7,7 +7,7 @@ import re
 from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError, OperationalError, transaction
 from django.http import JsonResponse
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
@@ -126,11 +126,20 @@ def build(request, draft_id):
         return error
     draft = get_object_or_404(SpecDraft, pk=draft_id, owner=request.user)
     try:
-        revision = str(_body(request).get('revision', ''))
+        data = _body(request)
+        revision = str(data.get('revision', ''))
     except (ValueError, AttributeError, TypeError, RecursionError):
         return JsonResponse({'success': False, 'error': 'Invalid request body'}, status=400)
     if revision != str(draft.revision) or draft.state not in {'ready', 'failed'}:
         return _draft_conflict()
+    native_editor = request.content_type != 'application/json' and 'spec_json' in data
+    if native_editor:
+        # HTML forms submit textarea line breaks as CRLF.
+        editor = data['spec_json'].replace('\r\n', '\n')
+        if editor != json.dumps(draft.spec, indent=2):
+            from web.views import _draft_review_response
+            return _draft_review_response(request, draft, status=409, editor_json=editor,
+                                          errors=['Save and validate your changes before building.'])
     try:
         from web.requirements import draft_requirements, blocks_build
         if draft.prompt_locale != 'en' and (not draft.interpreted_prompt or not draft.interpretation_confirmed):
@@ -172,6 +181,8 @@ def build(request, draft_id):
         return _draft_conflict()
     except Exception:
         return JsonResponse({'success': False, 'error': 'The build could not be queued.'}, status=500)
+    if native_editor:
+        return redirect('background_job', job_id=job.pk)
     return _queued(job)
 
 

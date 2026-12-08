@@ -10,13 +10,20 @@
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
   <div class="app-shell">
+    <input type="checkbox" id="nav-drawer-toggle" class="nav-drawer-toggle" aria-label="Toggle navigation menu">
+
     <!-- Sidebar -->
-    <aside class="sidebar">
+    <aside class="sidebar" aria-label="Primary navigation">
       <div class="sidebar-logo">
-        {% endraw %}{{ app_name_first }}{% if app_name_rest %}<span>{{ app_name_rest }}</span>{% endif %}{% raw %}
+        <a href="{% url 'dashboard' %}" class="sidebar-brand">
+          <span class="brand-chip" aria-hidden="true">{% endraw %}{{ app_name[:1]|upper }}{% raw %}</span>
+          <span class="sidebar-brand-name">{% endraw %}{{ app_name }}{% raw %}</span>
+        </a>
+        <label for="nav-drawer-toggle" class="nav-drawer-close" aria-label="Close navigation menu">&#x2715;</label>
       </div>
-      
+
       <div class="sidebar-section">
         <div class="sidebar-label">Main</div>
         <ul class="sidebar-nav">
@@ -26,9 +33,9 @@
             </a>
           </li>
         </ul>
-        
+
         {% for group in navigation_groups %}
-        <div class="sidebar-label" style="margin-top: 1.5rem">{{ group.label }}</div>
+        <div class="sidebar-label sidebar-label--spaced">{{ group.label }}</div>
         <ul class="sidebar-nav">
           {% for ent in group.entities %}
           <li><a href="{% url ent.list_url_name %}" class="{% if active_entity_name == ent.name %}active{% endif %}">{{ ent.verbose_name_plural }}</a></li>
@@ -36,32 +43,41 @@
         </ul>
         {% endfor %}
         {% if navigation_reports %}
-        <div class="sidebar-label" style="margin-top: 1.5rem">Reports</div>
+        <div class="sidebar-label sidebar-label--spaced">Reports</div>
         <ul class="sidebar-nav">{% for report in navigation_reports %}<li><a href="{% url 'business_report' report.name %}">{{ report.name|replace:"_"|title }}</a></li>{% endfor %}</ul>
         {% endif %}
       </div>
-      
+
       <div class="sidebar-footer">
-        <div>User: {{ user.username }}</div>
-        <div style="margin-top: 0.5rem">
+        <div class="sidebar-user-name">{{ user.username }}</div>
+        <div class="sidebar-footer-actions">
           <form method="post" action="{% url 'logout' %}">
             {% csrf_token %}
-            <button type="submit" class="btn btn-secondary btn-sm" style="width: 100%">Log out</button>
+            <button type="submit" class="btn btn-secondary btn-sm btn-block">Log out</button>
           </form>
         </div>
       </div>
     </aside>
 
+    <label for="nav-drawer-toggle" class="sidebar-backdrop" aria-hidden="true"></label>
+
     <!-- Main Content -->
-    <main class="main-content">
+    <main id="main-content" class="main-content">
       <header class="topbar">
-        <div class="topbar-title">{% block page_title %}{% endblock %}</div>
+        <div class="topbar-left">
+          <label for="nav-drawer-toggle" class="nav-drawer-btn" aria-label="Open navigation menu">&#9776;</label>
+          <div class="topbar-breadcrumb">
+            <span class="topbar-app">{% endraw %}{{ app_name }}{% raw %}</span>
+            <span class="topbar-sep" aria-hidden="true">/</span>
+            <span class="topbar-current topbar-title">{% block page_title %}Overview{% endblock %}</span>
+          </div>
+        </div>
         <div class="topbar-user">
-          {% if user.is_superuser %}<div>Administrator</div>{% endif %}
-          <div>Application roles: {{ application_roles|join:", "|default:"No assigned role" }}</div>
+          {% if user.is_superuser %}<span class="role-pill role-pill--admin">Administrator</span>{% endif %}
+          <span class="role-pill">Application roles: {{ application_roles|join:", "|default:"No assigned role" }}</span>
         </div>
       </header>
-      
+
       <div class="page-body">
         {% if messages %}
           <ul class="messages-list">
@@ -70,7 +86,7 @@
             {% endfor %}
           </ul>
         {% endif %}
-        
+
         {% block content %}{% endblock %}
       </div>
     </main>

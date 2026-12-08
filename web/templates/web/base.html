@@ -3,53 +3,74 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Anuvadak — natural language database assistance and management application generation.">
+  <meta name="description" content="Anuvadak — natural language specification compiler and deterministic Django application generator.">
+  <meta name="theme-color" content="#F6F7F9">
+  <meta property="og:title" content="Anuvadak — Spec-Driven Django Application Generator">
+  <meta property="og:description" content="Describe management workflows in plain English, review the validated AppSpec ER schema, and ship a verified Django project.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="{% static 'web/images/anuvadak-og-preview.png' %}">
+  <meta name="twitter:card" content="summary_large_image">
   <title>{% block title %}Anuvadak — Django CRUD Generator{% endblock %}</title>
-  <link rel="icon" type="image/png" href="{% static 'web/images/favicon.png' %}">
+  <link rel="icon" type="image/svg+xml" href="{% static 'web/images/anuvadak-favicon.svg' %}">
+  <link rel="icon" type="image/png" sizes="32x32" href="{% static 'web/images/anuvadak-favicon-32.png' %}">
+  <link rel="icon" type="image/png" sizes="16x16" href="{% static 'web/images/anuvadak-favicon-16.png' %}">
+  <link rel="apple-touch-icon" sizes="180x180" href="{% static 'web/images/apple-touch-icon.png' %}">
 
-
-  <!-- Default theme variables (fallback to midnight) -->
-  <link id="theme-stylesheet" rel="stylesheet" href="/static/midnight.css">
-  <link rel="stylesheet" href="/static/web/css/web.css?v=google-button-2">
-  <link rel="stylesheet" href="{% static 'web/css/portal-ui.css' %}">
-  {% if request.resolver_match.url_name == "about" or request.resolver_match.url_name == "help" or request.resolver_match.url_name == "privacy" or request.resolver_match.url_name == "terms" or request.resolver_match.url_name == "sql_terminal" or request.resolver_match.url_name == "background_job" or request.resolver_match.url_name == "history" or request.resolver_match.url_name == "draft_review" or request.resolver_match.url_name == "build_result" or request.resolver_match.url_name == "login" or request.resolver_match.url_name == "signup" or request.resolver_match.url_name == "signup_verify" or request.resolver_match.url_name == "link_google" or request.resolver_match.url_name == "deployment_help" or request.resolver_match.url_name == "deployment_help_detail" or request.resolver_match.url_name == "home" and user.is_authenticated %}<link rel="stylesheet" href="{% static 'web/react/portal.css' %}?v=design-tools-2">{% endif %}
-  <link rel="stylesheet" href="{% static 'web/css/glass.css' %}?v=2">
+  <!-- Preview theme stylesheet stays disabled from leaking onto portal chrome -->
+  <link id="theme-stylesheet" rel="stylesheet" href="/static/midnight.css" disabled>
+  <link rel="stylesheet" href="{% static 'web/css/web.css' %}?v=anuvadak-1">
+  {% if request.resolver_match.url_name == "about" or request.resolver_match.url_name == "help" or request.resolver_match.url_name == "privacy" or request.resolver_match.url_name == "terms" or request.resolver_match.url_name == "sql_terminal" or request.resolver_match.url_name == "background_job" or request.resolver_match.url_name == "history" or request.resolver_match.url_name == "draft_review" or request.resolver_match.url_name == "draft_preview" or request.resolver_match.url_name == "draft_comparison" or request.resolver_match.url_name == "build_result" or request.resolver_match.url_name == "build_readiness" or request.resolver_match.url_name == "login" or request.resolver_match.url_name == "signup" or request.resolver_match.url_name == "signup_verify" or request.resolver_match.url_name == "link_google" or request.resolver_match.url_name == "socialaccount_connections" or request.resolver_match.url_name == "socialaccount_authentication_error" or request.resolver_match.url_name == "account_reset_password" or request.resolver_match.url_name == "account_reset_password_done" or request.resolver_match.url_name == "account_reset_password_from_key" or request.resolver_match.url_name == "account_reset_password_from_key_done" or request.resolver_match.url_name == "deployment_help" or request.resolver_match.url_name == "deployment_help_detail" or request.resolver_match.url_name == "home" and user.is_authenticated %}<link rel="stylesheet" href="{% static 'web/react/portal.css' %}?v=anuvadak-1">{% endif %}
   {% block extra_head %}{% endblock %}
 </head>
 <body class="portal-ui">
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
-  {% if request.resolver_match.url_name == "about" or request.resolver_match.url_name == "help" or request.resolver_match.url_name == "privacy" or request.resolver_match.url_name == "terms" or request.resolver_match.url_name == "sql_terminal" or request.resolver_match.url_name == "background_job" or request.resolver_match.url_name == "history" or request.resolver_match.url_name == "draft_review" or request.resolver_match.url_name == "build_result" or request.resolver_match.url_name == "login" or request.resolver_match.url_name == "signup" or request.resolver_match.url_name == "signup_verify" or request.resolver_match.url_name == "link_google" or request.resolver_match.url_name == "deployment_help" or request.resolver_match.url_name == "deployment_help_detail" or request.resolver_match.url_name == "home" and user.is_authenticated %}<div id="portal-react-shell"></div>{% endif %}
+  {% if request.resolver_match.url_name == "about" or request.resolver_match.url_name == "help" or request.resolver_match.url_name == "privacy" or request.resolver_match.url_name == "terms" or request.resolver_match.url_name == "sql_terminal" or request.resolver_match.url_name == "background_job" or request.resolver_match.url_name == "history" or request.resolver_match.url_name == "draft_review" or request.resolver_match.url_name == "draft_preview" or request.resolver_match.url_name == "draft_comparison" or request.resolver_match.url_name == "build_result" or request.resolver_match.url_name == "build_readiness" or request.resolver_match.url_name == "login" or request.resolver_match.url_name == "signup" or request.resolver_match.url_name == "signup_verify" or request.resolver_match.url_name == "link_google" or request.resolver_match.url_name == "socialaccount_connections" or request.resolver_match.url_name == "socialaccount_authentication_error" or request.resolver_match.url_name == "account_reset_password" or request.resolver_match.url_name == "account_reset_password_done" or request.resolver_match.url_name == "account_reset_password_from_key" or request.resolver_match.url_name == "account_reset_password_from_key_done" or request.resolver_match.url_name == "deployment_help" or request.resolver_match.url_name == "deployment_help_detail" or request.resolver_match.url_name == "home" and user.is_authenticated %}<div id="portal-react-shell"></div>{% endif %}
   <header class="app-header app-header--glass" role="banner">
     <div class="header-container">
       <a href="{% url 'landing' %}" class="brand-logo" aria-label="Anuvadak home">
-        <span class="brand-icon"><img src="{% static 'web/images/anuvadak-symbol.png' %}" alt="" width="192" height="153"></span>
-        <span class="brand-name">Anuvadak</span>
+        <img class="brand-wordmark" src="{% static 'web/images/anuvadak-wordmark.svg' %}" alt="Anuvadak" width="96" height="22">
       </a>
+      <span class="nav-divider" aria-hidden="true"></span>
+
+      <input type="checkbox" id="af-nav-drawer" class="af-drawer-toggle" aria-hidden="true">
+      <label for="af-nav-drawer" class="af-drawer-btn" aria-label="Toggle site navigation">Menu</label>
+      <label for="af-nav-drawer" class="af-drawer-backdrop" aria-hidden="true"></label>
 
       <nav class="nav-links" aria-label="Site navigation">
-        <a href="{% url 'home' %}" class="nav-link{% if request.resolver_match.url_name == 'home' %} active{% endif %}" aria-current="{% if request.resolver_match.url_name == 'home' %}page{% else %}false{% endif %}">Generator</a>
+        <a href="{% url 'home' %}" class="nav-link{% if request.resolver_match.url_name == 'home' %} active{% endif %}" aria-current="{% if request.resolver_match.url_name == 'home' %}page{% else %}false{% endif %}">Workbench</a>
         <a href="{% url 'sql_terminal' %}" class="nav-link{% if request.resolver_match.url_name == 'sql_terminal' %} active{% endif %}" aria-current="{% if request.resolver_match.url_name == 'sql_terminal' %}page{% else %}false{% endif %}">Terminal.SQL</a>
         {% if user.is_authenticated %}
           <a href="{% url 'history' %}" class="nav-link{% if request.resolver_match.url_name == 'history' %} active{% endif %}" aria-current="{% if request.resolver_match.url_name == 'history' %}page{% else %}false{% endif %}">History</a>
-          <a href="{% url 'link_google' %}" class="nav-link">Connect Google</a>
-          <span class="nav-user-chip" title="Signed in as {{ user.get_username }}">{{ user.get_username }}</span>
-          {% if account_limit != None and account_remaining != None %}
-            <span class="nav-quota-chip" title="Account generation allowance today">Account allowance: {{ account_remaining }}/{{ account_limit }} today</span>
-          {% endif %}
-          <form method="post" action="{% url 'logout' %}" style="display:contents;">
-            {% csrf_token %}
-            <button type="submit" class="nav-link-btn btn-logout">Log out</button>
-          </form>
+          <a href="{% url 'build_readiness' %}" class="nav-link{% if request.resolver_match.url_name == 'build_readiness' %} active{% endif %}" aria-current="{% if request.resolver_match.url_name == 'build_readiness' %}page{% else %}false{% endif %}">Readiness</a>
+          <a href="{% url 'link_google' %}" class="nav-link{% if request.resolver_match.url_name == 'link_google' %} active{% endif %}">Connect Google</a>
+          <div class="nav-spacer">
+            <span class="nav-user-chip" title="Signed in as {{ user.get_username }}">{{ user.get_username }}</span>
+            {% if account_limit != None and account_remaining != None %}
+              <span class="nav-quota-chip" title="Account generation allowance today">Account allowance: {{ account_remaining }}/{{ account_limit }} today</span>
+            {% endif %}
+            {% if rate_limit_total %}
+            <div class="rate-badge" title="Daily generations available">
+              <span class="badge-dot" aria-hidden="true"></span>
+              <span id="nav-quota">Limit: <strong id="quota-val">{{ rate_limit_remaining }}</strong>/{{ rate_limit_total }} left</span>
+            </div>
+            {% endif %}
+            <form method="post" action="{% url 'logout' %}" style="display:contents;">
+              {% csrf_token %}
+              <button type="submit" class="nav-link-btn btn-logout">Log out</button>
+            </form>
+          </div>
         {% else %}
-          <a href="{% url 'login' %}" class="nav-link">Log in</a>
-          <a href="{% url 'signup' %}" class="nav-link">Sign up</a>
-        {% endif %}
-        {% if rate_limit_total %}
-        <div class="rate-badge" title="Daily generations available">
-          <span class="badge-dot" aria-hidden="true"></span>
-          <span id="nav-quota">Limit: <strong id="quota-val">{{ rate_limit_remaining }}</strong>/{{ rate_limit_total }} left</span>
-        </div>
+          <div class="nav-spacer">
+            {% if rate_limit_total %}
+            <div class="rate-badge" title="Daily generations available">
+              <span class="badge-dot" aria-hidden="true"></span>
+              <span id="nav-quota">Limit: <strong id="quota-val">{{ rate_limit_remaining }}</strong>/{{ rate_limit_total }} left</span>
+            </div>
+            {% endif %}
+            <a href="{% url 'login' %}" class="nav-link">Log in</a>
+            <a href="{% url 'signup' %}" class="nav-link">Sign up</a>
+          </div>
         {% endif %}
       </nav>
     </div>
@@ -61,12 +82,12 @@
 
   <footer class="app-footer" role="contentinfo">
     <div class="footer-container">
-      <p>Anuvadak &bull; Spec-driven Django app generation</p>
+      <p>Anuvadak &bull; Spec-driven Django application synthesis</p>
       <nav class="af-footer-links" aria-label="Information"><a href="{% url 'about' %}">About</a><a href="{% url 'help' %}">Help</a><a href="{% url 'privacy' %}">Privacy</a><a href="{% url 'terms' %}">Terms</a></nav>
     </div>
   </footer>
 
-  {% if request.resolver_match.url_name == "about" or request.resolver_match.url_name == "help" or request.resolver_match.url_name == "privacy" or request.resolver_match.url_name == "terms" or request.resolver_match.url_name == "sql_terminal" or request.resolver_match.url_name == "background_job" or request.resolver_match.url_name == "history" or request.resolver_match.url_name == "draft_review" or request.resolver_match.url_name == "build_result" or request.resolver_match.url_name == "login" or request.resolver_match.url_name == "signup" or request.resolver_match.url_name == "signup_verify" or request.resolver_match.url_name == "link_google" or request.resolver_match.url_name == "deployment_help" or request.resolver_match.url_name == "deployment_help_detail" or request.resolver_match.url_name == "home" and user.is_authenticated %}<script type="module" src="{% static 'web/react/portal.js' %}?v=design-tools-2"></script>{% endif %}
+  {% if request.resolver_match.url_name == "about" or request.resolver_match.url_name == "help" or request.resolver_match.url_name == "privacy" or request.resolver_match.url_name == "terms" or request.resolver_match.url_name == "sql_terminal" or request.resolver_match.url_name == "background_job" or request.resolver_match.url_name == "history" or request.resolver_match.url_name == "draft_review" or request.resolver_match.url_name == "draft_preview" or request.resolver_match.url_name == "draft_comparison" or request.resolver_match.url_name == "build_result" or request.resolver_match.url_name == "build_readiness" or request.resolver_match.url_name == "login" or request.resolver_match.url_name == "signup" or request.resolver_match.url_name == "signup_verify" or request.resolver_match.url_name == "link_google" or request.resolver_match.url_name == "socialaccount_connections" or request.resolver_match.url_name == "socialaccount_authentication_error" or request.resolver_match.url_name == "account_reset_password" or request.resolver_match.url_name == "account_reset_password_done" or request.resolver_match.url_name == "account_reset_password_from_key" or request.resolver_match.url_name == "account_reset_password_from_key_done" or request.resolver_match.url_name == "deployment_help" or request.resolver_match.url_name == "deployment_help_detail" or request.resolver_match.url_name == "home" and user.is_authenticated %}<script type="module" src="{% static 'web/react/portal.js' %}?v=anuvadak-1"></script>{% endif %}
   <script src="/static/web/js/app.js"></script>
   {% block extra_scripts %}{% endblock %}
 </body>

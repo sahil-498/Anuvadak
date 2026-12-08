@@ -1517,7 +1517,7 @@ def test_client_busy_error_and_usage_behavior_without_browser():
                              str(_ROOT / "web" / "static" / "web" / "js" / "app.js")],
                             capture_output=True, text=True, timeout=15)
     assert result.returncode == 0, result.stderr
-    assert json.loads(result.stdout)["scenarios"] == 17
+    assert json.loads(result.stdout)["scenarios"] == 18
 
 
 def test_terminal_confirmation_client_visibility():
@@ -1864,7 +1864,7 @@ def test_requirement_evidence_complete_synthetic_journey(client, web_runtime, tm
     assert client.post(url, {'revision': draft.revision, 'spec_json': json.dumps(revised)}).status_code == 302
     draft.refresh_from_db()
     response = client.post(f'/drafts/{draft.pk}/build/', {'revision': draft.revision})
-    built = _execute_job(client, response, web_runtime, output_root=tmp_path/'output')
+    built = _execute_job(client, response, web_runtime)
     assert built.status == 'succeeded' and built.result.draft_revision == draft.revision
     archive = client.get(f'/download/{built.result_id}/zip/')
     with zipfile.ZipFile(io.BytesIO(b''.join(archive.streaming_content))) as data:
@@ -2009,11 +2009,14 @@ def test_portal_branding_and_generated_names(client, portal_user, owned_draft):
         content = response.content.decode('utf-8')
         assert f'<title>{title}</title>' in content
         assert 'aria-label="Anuvadak home"' in content
-        assert '<span class="brand-name">Anuvadak</span>' in content
-        assert '/static/web/images/anuvadak-symbol.png' in content
-        assert '/static/web/images/favicon.png' in content
+        assert '/static/web/images/anuvadak-wordmark.svg' in content
+        assert '/static/web/images/anuvadak-favicon.svg' in content
+        assert '/static/web/images/anuvadak-favicon-32.png' in content
+        assert '/static/web/images/apple-touch-icon.png' in content
+        assert 'anuvadak-symbol.png' not in content
+        assert 'anuvadak-full.png' not in content
         if url in ('/accounts/login/', '/accounts/signup/'):
-            assert content.count('/static/web/images/anuvadak-full.png') == 1
+            assert content.count('/static/web/images/anuvadak-wordmark.svg') == 2
         assert 'Terminal.SQL' in content
     assert 'LibraryManager' in client.get(f'/builds/{record.pk}/').content.decode('utf-8')
     assert 'DraftLibrary' in client.get(f'/drafts/{owned_draft.pk}/').content.decode('utf-8')
@@ -2139,6 +2142,21 @@ def test_draft_review_is_owner_only(client, portal_user, owned_draft, visitor, s
             assert text in response.content.decode()
 
 
+def test_native_build_preserves_unsaved_editor(client, portal_user, owned_draft):
+    from web.models import BackgroundJob
+    client.force_login(portal_user)
+    url = f"/drafts/{owned_draft.pk}/build/"
+    form = {"revision": owned_draft.revision, "spec_json": "unsaved JSON"}
+    rejected = client.post(url, form)
+    assert rejected.status_code == 409
+    assert _react_screen_payload(rejected)["editor"] == form["spec_json"]
+    assert not BackgroundJob.objects.filter(draft=owned_draft).exists()
+    form["spec_json"] = json.dumps(owned_draft.spec, indent=2).replace("\n", "\r\n")
+    queued = client.post(url, form)
+    job = BackgroundJob.objects.get(draft=owned_draft)
+    assert queued.status_code == 302 and queued.url == f"/jobs/{job.pk}/"
+
+
 def test_draft_review_escapes_content(client, portal_user, owned_draft):
     owned_draft.original_prompt = '<script>alert("prompt")</script>'
     owned_draft.save()
@@ -2182,6 +2200,9 @@ def test_database_design_review_uses_only_saved_revision(client, owned_draft, we
     response = client.post(url, {"spec_json": json.dumps(invalid), "revision": 2})
     assert response.status_code == 400
     assert response.content.split(b'<svg class="design-diagram"', 1)[1].split(b"</svg>", 1)[0] == saved_svg
+    payload = _react_screen_payload(response)
+    assert json.loads(payload["saved_editor"]) == payload["spec"]
+    assert json.loads(payload["editor"]) == invalid
     assert b"Missing" in response.content
     assert "foreign key must reference" in response.content.decode().lower()
     stale = client.post(url, {"spec_json": json.dumps(invalid), "revision": 1})
@@ -3239,6 +3260,7 @@ def test_history_pagination_stable_equal_timestamps(client, portal_user):
             script = re.search(r'<script id="portal-screen-data" type="application/json">(.*?)</script>', content, re.S)
             assert script is not None
             payload = json.loads(script.group(1))
+            assert payload['draft_pagination']['total'] == payload['build_pagination']['total'] == 23
             key = 'drafts' if prefix == 'DraftOrder' else 'builds'
             assert [item['name'] for item in payload[key]] == [f"{prefix}{i:02d}" for i in indexes]
             fallback = content.replace(script.group(0), '')
@@ -3523,7 +3545,7 @@ def test_enqueued_preparation_build_and_owned_status(client, portal_user, logged
     build_info = build.json()
     assert client.post(f'/drafts/{draft.pk}/build/', {'revision': draft.revision}).status_code == 409
     claimed = claim_next()
-    assert run_claimed(claimed, output_root=web_runtime.root / 'worker-output')
+    assert run_claimed(claimed)
     finished = client.get(build_info['status_url']).json()
     assert finished['status'] == 'succeeded' and finished['next_url'].startswith('/builds/')
     claimed.refresh_from_db()
@@ -3605,7 +3627,7 @@ def test_advanced_business_portal_pipeline_and_saved_revision(client, logged_in,
     build = client.post(f'/drafts/{draft.pk}/build/', {'revision': draft.revision})
     assert build.status_code == 202
     claimed = claim_next()
-    assert run_claimed(claimed, output_root=tmp_path / 'output')
+    assert run_claimed(claimed)
     claimed.refresh_from_db()
     assert claimed.result.draft_revision == draft.revision and len(provider.calls) == 1
     assert client.get(f'/builds/{claimed.result_id}/').status_code == 200
@@ -3630,7 +3652,9 @@ def test_advanced_business_portal_pipeline_and_saved_revision(client, logged_in,
     assert saved.status_code == 302
     comparison = client.get(f'/drafts/{draft.pk}/compare/')
     assert comparison.status_code == 200
-    assert b'Current saved revision 3 compared with built revision 2' in comparison.content
+    draft.refresh_from_db()
+    assert draft.revision == 3 and claimed.result.draft_revision == 2
+    assert b'rev 3 vs built rev 2' in comparison.content
     assert b'Changed app name' in comparison.content
     assert b'Changed field order on Purchase' in comparison.content
     assert other_client.get(f'/drafts/{draft.pk}/compare/').status_code == 404
@@ -3827,7 +3851,9 @@ def test_shared_portal_shell_renders_for_guest_and_signed_in_user(client, portal
     guest = client.get("/accounts/login/")
     assert guest.status_code == 200
     assert b'<body class="portal-ui">' in guest.content
-    assert b'web/css/portal-ui.css' in guest.content
+    assert b'web/css/web.css' in guest.content
+    assert b'web/css/portal-ui.css' not in guest.content
+    assert b'web/css/glass.css' not in guest.content
     assert b'Skip to main content' in guest.content
     assert b'Log in' in guest.content
 
@@ -3835,7 +3861,8 @@ def test_shared_portal_shell_renders_for_guest_and_signed_in_user(client, portal
     history = client.get('/history/')
     assert history.status_code == 200
     assert b'<body class="portal-ui">' in history.content
-    assert b'web/css/portal-ui.css' in history.content
+    assert b'web/css/web.css' in history.content
+    assert b'web/css/portal-ui.css' not in history.content
     assert b'portal-owner' in history.content
     assert b'Log out' in history.content
 
@@ -4177,3 +4204,99 @@ def test_google_connections_with_missing_provider_config_shows_guidance(client, 
         assert response.status_code == 503
         assert b'Managing the connection is temporarily unavailable' in response.content
     assert SocialAccount.objects.filter(pk=account.pk).exists()
+
+
+def test_error_pages_render_html_and_json_safely(client, monkeypatch):
+    from django.test import RequestFactory
+    from web import errors
+
+    assert settings.CSRF_FAILURE_VIEW == 'web.errors.csrf_failure'
+
+    rf = RequestFactory()
+    cases = [
+        (errors.bad_request, 400, (rf.get('/bad/'), Exception('bad')), b'400'),
+        (errors.permission_denied, 403, (rf.get('/denied/'), Exception('denied')), b'403'),
+        (errors.csrf_failure, 403, (rf.post('/post/'), 'Bad CSRF token'), b'403'),
+        (errors.page_not_found, 404, (rf.get('/missing/'), Exception('missing')), b'404'),
+        (errors.rate_limited_response, 429, (rf.post('/accounts/login/'),), b'429'),
+        (errors.server_error, 500, (rf.get('/boom/'),), b'500'),
+    ]
+    for handler, expected_status, args, expected_code in cases:
+        html_res = handler(*args)
+        assert html_res.status_code == expected_status
+        assert b'text/html' in html_res['Content-Type'].encode()
+        assert expected_code in html_res.content
+        assert b'Anuvadak' in html_res.content
+
+    json_404 = errors.page_not_found(rf.get('/api/missing/', HTTP_ACCEPT='application/json'), Exception('missing'))
+    assert json_404.status_code == 404
+    assert json.loads(json_404.content)['error_code'] == 'NOT_FOUND'
+
+    json_429 = errors.rate_limited_response(rf.post('/generate/', HTTP_ACCEPT='application/json'))
+    assert json_429.status_code == 429
+    assert json.loads(json_429.content)['error_code'] == 'RATE_LIMITED'
+
+    monkeypatch.setattr(settings, 'DEBUG', False)
+    not_found = client.get('/nonexistent-anuvadak-route/')
+    assert not_found.status_code == 404
+    assert b'Page Not Found' in not_found.content
+
+
+def test_password_reset_templates_use_anuvadak_auth_shell(client):
+    response = client.get('/accounts/password/reset/')
+    assert response.status_code == 200
+    assert b'auth-card' in response.content
+    assert b'/static/web/images/anuvadak-wordmark.svg' in response.content
+    assert b'Reset your password' in response.content
+    assert b'name="csrfmiddlewaretoken"' in response.content
+
+
+def test_draft_preview_and_comparison_share_portal_shell(client, portal_user, owned_draft):
+    client.force_login(portal_user)
+    preview = client.get(f'/drafts/{owned_draft.pk}/preview/')
+    assert preview.status_code == 200
+    assert b'web/css/web.css' in preview.content
+    assert b'anuvadak-wordmark.svg' in preview.content
+
+    compare = client.get(f'/drafts/{owned_draft.pk}/compare/')
+    assert compare.status_code == 200
+    assert b'web/css/web.css' in compare.content
+    assert b'anuvadak-wordmark.svg' in compare.content
+
+@pytest.mark.usefixtures('logged_in')
+def test_windows_runner_publishes_only_the_active_claim(client, portal_user, web_runtime, monkeypatch):
+    import hashlib
+    import web.windows_runner as runner
+
+    token = 'synthetic-runner-token'
+    monkeypatch.setattr(runner, 'configured_digest', lambda: hashlib.sha256(token.encode()).hexdigest())
+    monkeypatch.setattr(runner, 'sys', type('LinuxHost', (), {'platform': 'linux'}))
+    monkeypatch.setattr('web.windows_package.build_windows', lambda *args: 'unavailable')
+    monkeypatch.setattr(runner, '_validate_archive', lambda *args: None)
+    prepared = _execute_job(client, _enqueue_preparation(client, {'prompt': 'library catalog', 'theme': 'midnight'}), web_runtime)
+    draft = prepared.draft
+    built = _execute_job(client, client.post(f'/drafts/{draft.pk}/build/', {'revision': draft.revision}), web_runtime)
+    result = built.result_id
+    assert b'Windows packaging is queued' in client.get(f'/builds/{result}/').content
+    assert client.post('/internal/windows/claim/').status_code == 403
+    auth = {'HTTP_AUTHORIZATION': f'Bearer {token}'}
+    claim = client.post('/internal/windows/claim/', **auth).json()
+    assert client.post('/internal/windows/claim/', **auth).status_code == 204
+    source = f"/internal/windows/{claim['id']}/source/"
+    assert client.get(source, **auth).status_code == 404
+    auth['HTTP_X_BUILD_CLAIM'] = claim['claim']
+    response = client.get(source, **auth)
+    assert response.status_code == 200
+    assert b"PK" == b"".join(response.streaming_content)[:2]
+    finish = f"/internal/windows/{claim['id']}/finish/"
+    assert client.post(finish, b'invalid zip', content_type='application/zip', **auth).status_code == 422
+    import io
+    import zipfile
+
+    payload = io.BytesIO()
+    with zipfile.ZipFile(payload, 'w') as archive:
+        archive.writestr('test.txt', 'synthetic package')
+    assert client.post(finish, payload.getvalue(), content_type='application/zip', **auth).status_code == 204
+    assert client.post(finish, payload.getvalue(), content_type='application/zip', **auth).status_code == 409
+    assert client.get(f'/download/{result}/zip/').status_code == 200
+    assert client.get(f'/download/{result}/windows/').status_code == 200

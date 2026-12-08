@@ -61,7 +61,13 @@ def windows_artifact(record):
     try:
         state = json.loads(status_path.read_text(encoding='utf8')).get('state')
     except (OSError, ValueError, TypeError, AttributeError):
-        return 'unavailable', None
+        state = 'unavailable'
+    if state != 'ready':
+        from web.models import WindowsBuild
+        remote_state = WindowsBuild.objects.filter(result=record).values_list('state', flat=True).first()
+        state = remote_state or state
+    if state in {'queued', 'building'}:
+        return state, None
     if state not in {'ready', 'failed', 'unavailable'}:
         return 'unavailable', None
     path = contained_path(settings.MEDIA_ROOT, directory / f'{record.app_name}-Windows-x64.zip')

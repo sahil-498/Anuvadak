@@ -1,10 +1,10 @@
 {% extends "web/base.html" %}
 
 {% block content %}
-{% if user.is_authenticated %}<p><a href="{% url 'build_readiness' %}">Check build readiness</a></p>{% endif %}
 {% if user.is_authenticated %}<div id="portal-react-home"></div><div id="portal-home-fallback" data-first-run="{% if first_run %}true{% else %}false{% endif %}" data-speech-adapter="{{ speech_adapter }}">{% endif %}
 <div class="workspace-header">
-  <h1 class="hero-title">Natural Language Django CRUD Generator</h1>
+  <p class="text-muted" style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;">Natural Language Django CRUD Generator</p>
+  <h1 class="hero-title">New application specification</h1>
   <p class="hero-subtitle">
     Describe your management app in plain English. Anuvadak parses requirements, applies audited domain blueprints, and creates a validated specification for review before generating a Django project.
   </p>
@@ -13,8 +13,8 @@
 <div class="workspace-grid">
   <!-- Left Column: Input Form & Theme Selector -->
   <div class="card generator-card">
-    <h2 class="card-title">1. Describe application</h2>
-    
+    <h2 class="card-title">Describe application</h2>
+
     <div class="sample-chips-wrapper">
       <span class="chips-label">Sample requirements:</span>
       <div class="chips-row">
@@ -29,7 +29,11 @@
     <form id="generator-form" method="post" action="{% url 'generate_app' %}">
       {% csrf_token %}
       <input type="hidden" name="preparation_key" value="{{ preparation_key }}">
-      <div class="form-group"><label for="prompt-locale">Prompt language</label><select id="prompt-locale" name="locale"><option value="en">English</option><option value="hi">Hindi</option><option value="mr">Marathi</option><option value="gu">Gujarati</option><option value="ta">Tamil</option><option value="te">Telugu</option></select><p>When enabled, non-English input is sent to a configured Groq or Gemini provider for interpretation. Review it before building.</p></div>
+      <div class="form-group">
+        <label for="prompt-locale">Prompt language</label>
+        <select id="prompt-locale" name="locale"><option value="en">English</option><option value="hi">Hindi</option><option value="mr">Marathi</option><option value="gu">Gujarati</option><option value="ta">Tamil</option><option value="te">Telugu</option></select>
+        <p class="text-muted" style="font-size:0.82rem;margin-top:4px;">When enabled, non-English input is sent to a configured Groq or Gemini provider for interpretation. Review it before building.</p>
+      </div>
       <div class="form-group">
         <label for="prompt-input" class="form-label">
           Application Requirements:
@@ -64,7 +68,7 @@
         </div>
       </div>
 
-      <div id="error-banner" class="alert-banner alert-error" style="display: none;"></div>
+      <div id="error-banner" class="alert-banner alert-error" style="display: none;" role="alert"></div>
       <a id="auth-login-link" class="nav-link" href="{% url 'login' %}?next={% url 'home' %}" hidden>Log in, then try again</a>
 
       {% if not user.is_authenticated %}
@@ -84,12 +88,11 @@
 
   <!-- Right Column: Generation Status & Live Preview / Result -->
   <div class="card status-card">
-    <!-- State 1: Idle info -->
     <div id="panel-idle" class="panel-state">
-      <div class="empty-state">
+      <div class="empty-state" style="border-style:solid;padding:24px;">
         <h3>Your database design will appear in review</h3>
         <p>Describe your application and prepare a specification to see its saved design, entities and relationships.</p>
-        <div class="pipeline-spec-box">
+        <div class="pipeline-spec-box" style="text-align:left;">
           <h4>From idea to application</h4>
           <ul>
             <li><strong>1. Prepare:</strong> Describe what the application should do.</li>
@@ -100,9 +103,9 @@
       </div>
     </div>
 
-    <!-- State 2: Indeterminate busy state; no backend stage claims. -->
     <div id="panel-loading" class="panel-state" style="display: none;" role="status" aria-live="polite">
       <h3 class="pipeline-title">Preparing your specification...</h3>
+      <div class="prog-track"><div class="prog-fill"></div></div>
       <p class="text-muted">Analyzing requirements and preparing a validated specification. You will review and edit the specification before building.</p>
     </div>
   </div>

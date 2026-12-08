@@ -59,7 +59,7 @@ def history_view(request):
     def pagination(page, key, other_key, other_page):
         def link(number):
             return "?" + urlencode({key: number, other_key: other_page.number})
-        return {"number": page.number, "pages": page.paginator.num_pages,
+        return {"number": page.number, "pages": page.paginator.num_pages, "total": page.paginator.count,
                 "previous": link(page.previous_page_number()) if page.has_previous() else None,
                 "next": link(page.next_page_number()) if page.has_next() else None}
     payload = {
@@ -183,11 +183,12 @@ def _draft_review_response(request, draft, *, status=200, errors=None, editor_js
     can_edit = draft.spec is not None and draft.state in {"ready", "built", "failed"}
     can_build = design is not None and not blocks_build(requirements) and draft.state in {"ready", "failed"} and (draft.prompt_locale == 'en' or bool(draft.interpreted_prompt and draft.interpretation_confirmed))
     groups = requirement_groups(requirements)
-    editor = editor_json if editor_json is not None else json.dumps(draft.spec, indent=2)
+    saved_editor = json.dumps(draft.spec, indent=2)
+    editor = editor_json if editor_json is not None else saved_editor
     payload = {"state": draft.state, "state_label": draft.get_state_display(), "revision": draft.revision,
                "prompt": draft.original_prompt, "locale": draft.prompt_locale,
                "interpreted_prompt": draft.interpreted_prompt, "interpretation_confirmed": draft.interpretation_confirmed,
-               "spec": draft.spec, "editor": editor, "errors": errors or [],
+               "spec": draft.spec, "editor": editor, "saved_editor": saved_editor if editor != saved_editor else None, "errors": errors or [],
                "needs_repreparation": draft.access_requirements is None,
                "design": design, "requirements": requirements, "can_edit": can_edit, "can_build": can_build,
                "requirement_groups": groups,

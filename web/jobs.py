@@ -160,4 +160,6 @@ def publish_build(pk, token, spec, source, zip_path, pdf_path, *, evidence=None)
                 client_ip=draft.client_ip, prompt=draft.original_prompt, theme=spec.theme, source=source,
                 app_name=spec.app_name, built_spec=spec.model_dump(mode='json'), zip_path=str(zip_path), pdf_path=str(pdf_path), status='completed')
             BackgroundJob.objects.filter(pk=pk, status='succeeded').update(result=result)
+        from web.windows_runner import enqueue
+        enqueue(job.result_id or result.pk, zip_path)
         return True

@@ -19,6 +19,33 @@ function counterUsesPortalColors() {
   assert.equal(counter.style.color, 'var(--af-danger)');
 }
 
+function unsavedDraftBlocksBuild() {
+  const listeners = {};
+  const editor = {value: 'rejected edit', addEventListener(name, cb) {listeners[name] = cb;}};
+  const button = {querySelector() {return null;}, setAttribute() {}};
+  const form = {id: 'build-form', dataset: {}, addEventListener(name, cb) {listeners[name] = cb;}};
+  const notice = {};
+  const elements = {
+    'build-form': form, 'build-btn': button, 'spec-json': editor, 'unsaved-spec-notice': notice,
+    'portal-screen-data': {textContent: JSON.stringify({can_build: true, saved_editor: 'saved'})},
+  };
+  vm.runInNewContext(source, {document: {
+    getElementById(id) {return elements[id];},
+    querySelectorAll() {return [];},
+    addEventListener(name, cb) {cb();},
+  }});
+  assert.equal(button.disabled, true);
+  assert.equal(notice.hidden, false);
+  editor.value = 'saved';
+  listeners.input();
+  assert.equal(button.disabled, false);
+  assert.equal(notice.hidden, true);
+  editor.value = 'another edit';
+  listeners.input();
+  assert.equal(button.disabled, true);
+  return listeners.submit({preventDefault() {}});
+}
+
 async function scenario({ok = false, payload = {}, expected, networkFailure = false,
                          status = ok ? 200 : 500, redirected = false, mode = 'build'}) {
   const elements = new Map();
@@ -98,6 +125,7 @@ async function scenario({ok = false, payload = {}, expected, networkFailure = fa
 
 (async () => {
   counterUsesPortalColors();
+  await unsavedDraftBlocksBuild();
   await scenario({mode: 'build', ok: true, payload: {success: true, job_url: '/jobs/1/'}});
   await scenario({mode: 'prepare', ok: true, payload: {success: true, job_url: '/jobs/2/'}});
   await scenario({mode: 'build', ok: true, payload: {success: true}});
@@ -115,5 +143,5 @@ async function scenario({ok = false, payload = {}, expected, networkFailure = fa
   await scenario({mode: 'prepare', status: 403, payload: null});
   await scenario({mode: 'prepare', ok: true, redirected: true});
   await scenario({mode: 'prepare', networkFailure: true});
-  process.stdout.write(JSON.stringify({scenarios: 17}));
+  process.stdout.write(JSON.stringify({scenarios: 18}));
 })().catch(error => {process.stderr.write(error.stack); process.exitCode = 1;});

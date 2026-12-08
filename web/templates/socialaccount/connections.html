@@ -1,21 +1,27 @@
 {% extends "web/base.html" %}
+{% load static %}
 {% block title %}Connected accounts — Anuvadak{% endblock %}
 {% block content %}
-<section class="card auth-card">
-  <h1>Connected accounts</h1>
-  {% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}
-  {% if connections_unavailable %}
-    <p>Google is connected to your account. Managing the connection is temporarily unavailable. Ask the Anuvadak operator to check the Google sign-in configuration.</p>
-  {% elif form.accounts %}
-    <p>Removing a connection disables that sign-in method. You need another usable sign-in method to continue accessing your account.</p>
-    <form method="post" action="{% url 'socialaccount_connections' %}">
-      {% csrf_token %}
-      {{ form.as_p }}
-      <button class="btn btn-secondary" type="submit">Disconnect selected account</button>
-    </form>
-  {% else %}
-    <p>No external sign-in methods are connected.</p>
-  {% endif %}
-  <p><a href="{% url 'link_google' %}">Back to Google settings</a></p>
-</section>
+<div class="auth-shell">
+  <div class="auth-brand-top">
+    <img src="{% static 'web/images/anuvadak-wordmark.svg' %}" alt="Anuvadak" width="114" height="26">
+  </div>
+  <section class="card auth-card">
+    <h1 class="card-title">Connected accounts</h1>
+    {% for message in messages %}<p class="alert-banner" role="status">{{ message }}</p>{% endfor %}
+    {% if connections_unavailable %}
+      <p class="text-muted">Google is connected to your account. Managing the connection is temporarily unavailable. Ask the Anuvadak operator to check the Google sign-in configuration.</p>
+    {% elif form.accounts %}
+      <p class="text-muted">Removing a connection disables that sign-in method. You need another usable sign-in method to continue accessing your account.</p>
+      <form method="post" action="{% url 'socialaccount_connections' %}" class="auth-form">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button class="btn btn-secondary" type="submit">Disconnect selected account</button>
+      </form>
+    {% else %}
+      <p class="text-muted">No external sign-in methods are connected.</p>
+    {% endif %}
+    <p class="auth-footer-link"><a href="{% url 'link_google' %}">Back to Google settings</a></p>
+  </section>
+</div>
 {% endblock %}

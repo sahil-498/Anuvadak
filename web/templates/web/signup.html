@@ -2,19 +2,38 @@
 {% load static socialaccount %}
 {% block title %}Sign up — Anuvadak{% endblock %}
 {% block content %}
-<div id="portal-react-account"></div>
-<section class="card auth-card">
-  <img class="auth-logo" src="{% static 'web/images/anuvadak-full.png' %}" alt="" width="690" height="480">
-  <h1 class="card-title">Create an Anuvadak account</h1>
-  <p class="text-muted">Sign up to generate and download Django projects for free.</p>
-  <form method="post" class="auth-form" data-auth-pending="Sending verification code…" novalidate>
-    {% csrf_token %}
-    {{ form.as_p }}
-    <input type="hidden" name="next" value="{{ next }}">
-    <button type="submit" class="btn btn-primary auth-submit" style="margin-top:0.5rem;"><span class="auth-submit-label">Sign up</span><span class="auth-submit-pending" aria-hidden="true"><img src="{% static 'web/images/anuvadak-symbol.png' %}" alt="">Sending verification code…</span></button>
-  </form>
-  {% if request.session.signup_challenge %}<p class="auth-footer-link">If your code arrived, <a class="nav-link" href="{% url 'signup_verify' %}">enter your verification code</a>.</p>{% endif %}
-  {% include 'web/_google_signin.html' %}
-  <p class="auth-footer-link">Already have an account? <a class="nav-link" style="display:inline; padding:0; text-decoration:underline;" href="{% url 'login' %}?next={{ next|urlencode }}">Log in</a></p>
-</section>
+<div class="auth-shell">
+  <div class="auth-brand-top">
+    <img src="{% static 'web/images/anuvadak-wordmark.svg' %}" alt="Anuvadak" width="114" height="26">
+  </div>
+  <div id="portal-react-account"></div>
+  <section class="card auth-card">
+    <h1 class="card-title">Create an Anuvadak account</h1>
+    <p class="text-muted">Sign up with email verification to build and export Django apps.</p>
+    <form method="post" class="auth-form" data-auth-pending="Sending verification code…" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="alert-banner alert-error" role="alert">
+          {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+        </div>
+      {% endif %}
+      {% for field in form %}
+        <div class="fld">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}<span class="helptext">{{ field.help_text|safe }}</span>{% endif %}
+          {% if field.errors %}<ul class="errorlist">{% for err in field.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+      {% endfor %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <button type="submit" class="btn btn-primary auth-submit">
+        <span class="auth-submit-label">Create account</span>
+        <span class="auth-submit-pending" aria-hidden="true"><span class="auth-spinner"></span>Sending verification code…</span>
+      </button>
+    </form>
+    {% if request.session.signup_challenge %}<p class="auth-footer-link">If your code arrived, <a href="{% url 'signup_verify' %}">enter your verification code</a>.</p>{% endif %}
+    {% include 'web/_google_signin.html' %}
+    <p class="auth-footer-link">Already have an account? <a href="{% url 'login' %}?next={{ next|urlencode }}">Sign in</a></p>
+  </section>
+</div>
 {% endblock %}

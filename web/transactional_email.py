@@ -9,7 +9,7 @@ from django.core.validators import URLValidator
 from django.core.exceptions import ValidationError
 from django.template.loader import render_to_string
 
-LOGO_PATH = Path(__file__).resolve().parent / 'static' / 'web' / 'images' / 'anuvadak-symbol.png'
+LOGO_PATH = Path(__file__).resolve().parent / 'static' / 'web' / 'images' / 'anuvadak-wordmark-email.png'
 
 
 def login_url():

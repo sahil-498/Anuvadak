@@ -18,7 +18,7 @@
 
 {% if entity.text_fields %}
 <form method="get" class="search-bar">
-  <input type="text" name="q" value="{{ search_query }}" placeholder="Search...">
+  <input type="text" name="q" value="{{ search_query }}" placeholder="Search {{ entity.verbose_name_plural|lower }}..." aria-label="Search {{ entity.verbose_name_plural|lower }}">
   <button type="submit" class="btn btn-secondary">Search</button>
   {% if search_query %}
     <a href="{% url entity.list_url_name %}" class="btn btn-secondary">Clear</a>
@@ -34,30 +34,29 @@
           <th>{{ field.label }}</th>
         {% endfor %}
         {% for calculation in entity.calculations %}<th>{{ calculation.name }}</th>{% endfor %}
-        <th>Actions</th>
+        <th class="table-action-col">Actions</th>
       </tr>
     </thead>
     <tbody>
       {% for obj, values, calculations in rows %}
       <tr>
         {% for field, value in values %}
-          {# Just calling the attribute on the object #}
           <td>
             {% if field.type == 'boolean' %}
-              {% if value %}Yes{% else %}No{% endif %}
+              <span class="status-pill {% if value %}status-pill--yes{% else %}status-pill--no{% endif %}">{% if value %}Yes{% else %}No{% endif %}</span>
             {% else %}
               {{ value|default_if_none:"-" }}
             {% endif %}
           </td>
         {% endfor %}
         {% for name, value in calculations %}<td>{{ value|default_if_none:"-" }}</td>{% endfor %}
-        <td>
+        <td class="table-action-col">
           <a href="{% url entity.detail_url_name obj.pk %}" class="btn btn-sm btn-secondary">View</a>
         </td>
       </tr>
       {% empty %}
       <tr>
-        <td colspan="{{ table_column_count }}" style="text-align: center; color: var(--muted); padding: var(--space-8);">
+        <td colspan="{{ table_column_count }}" class="table-empty">
           No {{ entity.verbose_name_plural|lower }} found.
         </td>
       </tr>

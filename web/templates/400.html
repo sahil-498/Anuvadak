@@ -1,0 +1,13 @@
+{% extends "web/base.html" %}
+{% block title %}Bad Request — Anuvadak{% endblock %}
+{% block content %}
+<section class="card error-card">
+  <span class="error-code-badge error-code-badge--warn">HTTP 400</span>
+  <h1 class="card-title">Bad Request</h1>
+  <p class="text-muted">The submitted request could not be processed. Verify the form inputs or payload syntax and try again.</p>
+  <div class="error-actions">
+    <a class="btn btn-primary" href="{% url 'home' %}">Return to Workbench</a>
+    <a class="btn btn-secondary" href="{% url 'history' %}">History</a>
+  </div>
+</section>
+{% endblock %}

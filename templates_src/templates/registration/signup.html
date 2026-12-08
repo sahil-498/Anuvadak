@@ -11,12 +11,15 @@
 <body>
   <div class="auth-shell">
     <div class="auth-card">
-      <div class="auth-logo">{{ app_name_first }}{% if app_name_rest %}<span>{{ app_name_rest }}</span>{% endif %}</div>
+      <div class="auth-logo">
+        <span class="brand-chip" aria-hidden="true">{{ app_name|slice:":1"|upper }}</span>
+        <span class="auth-brand-name">{{ app_name }}</span>
+      </div>
       <h1 class="auth-title">Create an Account</h1>
-      
+
       <form method="post" novalidate>
         {% csrf_token %}
-        
+
         {% if form.non_field_errors %}
           <div class="message error mb-4">
             {{ form.non_field_errors }}
@@ -35,10 +38,10 @@
             {% endif %}
           </div>
         {% endfor %}
-        
-        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: var(--space-4)">Sign Up</button>
+
+        <button type="submit" class="btn btn-primary auth-submit">Sign Up</button>
       </form>
-      
+
       <div class="auth-footer">
         <p class="mt-4">Already have an account? <a href="{% url 'login' %}">Log in</a></p>
       </div>

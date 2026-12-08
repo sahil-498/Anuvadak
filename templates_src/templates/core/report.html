@@ -1,19 +1,46 @@
 {% extends "base.html" %}
 {% load core_tags %}
+
+{% block title %}{{ report.name|replace:"_"|title }} | {{ app_name }}{% endblock %}
+{% block page_title %}{{ report.name|replace:"_"|title }}{% endblock %}
+
 {% block content %}
-<h1>{{ report.name|replace:"_"|title }}</h1>
-{% if report.operation == "list" %}
-<table><thead><tr>{% for label in labels %}<th>{{ label }}</th>{% endfor %}</tr></thead>
-<tbody>{% for row in rows %}<tr>{% for value in row %}<td>{{ value|default_if_none:"—" }}</td>{% endfor %}</tr>{% empty %}<tr><td>No matching records.</td></tr>{% endfor %}</tbody></table>
-{% if more %}<p>Showing the first {{ report.limit }} matching records.</p>{% endif %}
-{% else %}
-<table>
-  <thead><tr>{% if report.group_by %}<th>Group</th>{% endif %}<th>{{ report.operation|title }}</th></tr></thead>
-  <tbody>
-  {% for group, value in rows %}
-    <tr>{% if report.group_by %}<td>{{ group|default_if_none:"(empty)" }}</td>{% endif %}<td>{{ value|default_if_none:"—" }}</td></tr>
-  {% empty %}<tr><td colspan="2">No matching records.</td></tr>{% endfor %}
-  </tbody>
-</table>
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ report.name|replace:"_"|title }}</h1>
+    <p class="page-subtitle">Accessible summary report</p>
+  </div>
+  <div>
+    <a href="{% url 'dashboard' %}" class="btn btn-secondary">Back to Dashboard</a>
+  </div>
+</div>
+
+<div class="card table-wrapper">
+  {% if report.operation == "list" %}
+  <table>
+    <thead><tr>{% for label in labels %}<th>{{ label }}</th>{% endfor %}</tr></thead>
+    <tbody>
+      {% for row in rows %}
+      <tr>{% for value in row %}<td>{{ value|default_if_none:"—" }}</td>{% endfor %}</tr>
+      {% empty %}
+      <tr><td colspan="{{ labels|length|default:1 }}" class="table-empty">No matching records.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <table>
+    <thead><tr>{% if report.group_by %}<th>Group</th>{% endif %}<th>{{ report.operation|title }}</th></tr></thead>
+    <tbody>
+      {% for group, value in rows %}
+      <tr>{% if report.group_by %}<td>{{ group|default_if_none:"(empty)" }}</td>{% endif %}<td>{{ value|default_if_none:"—" }}</td></tr>
+      {% empty %}
+      <tr><td colspan="2" class="table-empty">No matching records.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</div>
+{% if report.operation == "list" and more %}
+  <p class="helptext mt-4">Showing the first {{ report.limit }} matching records.</p>
 {% endif %}
 {% endblock %}

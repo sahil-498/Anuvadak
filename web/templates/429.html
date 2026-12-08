@@ -1,0 +1,13 @@
+{% extends "web/base.html" %}
+{% block title %}Rate Limit Reached — Anuvadak{% endblock %}
+{% block content %}
+<section class="card error-card">
+  <span class="error-code-badge error-code-badge--warn">HTTP 429</span>
+  <h1 class="card-title">Rate Limit Reached</h1>
+  <p class="text-muted">{{ rate_limit_message|default:"Too many attempts. Please try again later." }}</p>
+  <div class="error-actions">
+    <a class="btn btn-primary" href="{% url 'history' %}">View History</a>
+    <a class="btn btn-secondary" href="{% url 'build_readiness' %}">Build Readiness</a>
+  </div>
+</section>
+{% endblock %}

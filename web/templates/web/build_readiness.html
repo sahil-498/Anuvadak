@@ -1,22 +1,59 @@
 {% extends "web/base.html" %}
 {% block title %}Build readiness — Anuvadak{% endblock %}
 {% block content %}
-<section class="card">
-  <h1>Build readiness</h1>
-  {% if readiness.worker == 'unknown' %}
-    <p>Readiness could not be checked. Refresh or ask the operator to check the portal.</p>
-  {% elif readiness.worker == 'stale' %}
-    <p>The worker has not reported recently. Ask the operator to start or check it.</p>
-  {% elif readiness.status != 'ready' %}
-    <p>The worker checked in recently. Ask the operator to check build storage before submitting a build.</p>
-  {% else %}
-    <p>The worker checked in recently and the portal can write to build storage.</p>
-  {% endif %}
-  {% if provider_configured %}
-    <p>The portal has provider configuration. This check does not contact the provider or verify the worker's credentials.</p>
-  {% else %}
-    <p>The portal has no provider configuration. Some requests can use local blueprints. Ask the operator to check the worker's provider configuration if preparation needs a provider.</p>
-  {% endif %}
-  <p><a href="{% url 'home' %}">Back to workbench</a></p>
+<section class="card diagnostics-card">
+  <div class="af-card-head">
+    <div>
+      <h1 class="card-title" style="margin-bottom:4px;">System Diagnostics &amp; Readiness</h1>
+      <p class="text-muted" style="font-size:13.5px;">Live operator health checks without exposing secrets or environment values.</p>
+    </div>
+    {% if readiness.status == 'ready' %}
+      <span class="status-badge completed">Ready</span>
+    {% elif readiness.worker == 'stale' %}
+      <span class="status-badge running">Stale</span>
+    {% else %}
+      <span class="status-badge failed">Attention</span>
+    {% endif %}
+  </div>
+
+  <div class="diagnostics-list">
+    <div class="diagnostics-row">
+      <div>
+        <strong>Background Worker</strong>
+        <p class="text-muted" style="font-size:13px;">
+          {% if readiness.worker == 'unknown' %}Readiness could not be checked. Refresh or ask the operator to check the portal.
+          {% elif readiness.worker == 'stale' %}The worker has not reported recently. Ask the operator to start or check it.
+          {% else %}The worker checked in recently within the heartbeat window.{% endif %}
+        </p>
+      </div>
+      <span class="status-badge {% if readiness.worker == 'unknown' %}failed{% elif readiness.worker == 'stale' %}running{% else %}completed{% endif %}">{{ readiness.worker|title }}</span>
+    </div>
+
+    <div class="diagnostics-row">
+      <div>
+        <strong>Build Artifact Storage</strong>
+        <p class="text-muted" style="font-size:13px;">
+          {% if readiness.status == 'ready' %}The build service is active and can write to build storage. Output sandbox directory is writable by the portal.
+          {% else %}Ask the operator to check build storage before submitting a build.{% endif %}
+        </p>
+      </div>
+      <span class="status-badge {% if readiness.status == 'ready' %}completed{% else %}failed{% endif %}">{% if readiness.status == 'ready' %}Writable{% else %}Check{% endif %}</span>
+    </div>
+
+    <div class="diagnostics-row">
+      <div>
+        <strong>LLM Provider Configuration</strong>
+        <p class="text-muted" style="font-size:13px;">
+          {% if provider_configured %}The portal has provider configuration. This check does not contact the provider or verify the worker's credentials.
+          {% else %}The portal has no provider configuration. Some requests can use local blueprints.{% endif %}
+        </p>
+      </div>
+      <span class="status-badge {% if provider_configured %}pending{% else %}running{% endif %}">{% if provider_configured %}Configured{% else %}Blueprints Only{% endif %}</span>
+    </div>
+  </div>
+
+  <div style="margin-top:18px;">
+    <a class="btn-sm-outline" href="{% url 'home' %}">Back to workbench</a>
+  </div>
 </section>
 {% endblock %}

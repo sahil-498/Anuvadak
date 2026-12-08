@@ -1,0 +1,13 @@
+{% extends "web/base.html" %}
+{% block title %}Security Verification Failed — Anuvadak{% endblock %}
+{% block content %}
+<section class="card error-card">
+  <span class="error-code-badge error-code-badge--danger">HTTP 403 · CSRF</span>
+  <h1 class="card-title">Forbidden / Security Verification Failed</h1>
+  <p class="text-muted">Your CSRF verification token or session may have expired. Reload the page or sign in again before resubmitting.</p>
+  <div class="error-actions">
+    <a class="btn btn-primary" href="{% url 'login' %}">Reload / Sign in</a>
+    <a class="btn btn-secondary" href="{% url 'home' %}">Workbench</a>
+  </div>
+</section>
+{% endblock %}

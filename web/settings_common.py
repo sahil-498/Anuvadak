@@ -42,6 +42,7 @@ MIDDLEWARE = [
 ]
 
 ROOT_URLCONF = "web.urls"
+CSRF_FAILURE_VIEW = "web.errors.csrf_failure"
 
 TEMPLATES = [
     {

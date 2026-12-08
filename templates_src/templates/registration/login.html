@@ -11,9 +11,12 @@
 <body>
   <div class="auth-shell">
     <div class="auth-card">
-      <div class="auth-logo">{{ app_name_first }}{% if app_name_rest %}<span>{{ app_name_rest }}</span>{% endif %}</div>
+      <div class="auth-logo">
+        <span class="brand-chip" aria-hidden="true">{{ app_name|slice:":1"|upper }}</span>
+        <span class="auth-brand-name">{{ app_name }}</span>
+      </div>
       <h1 class="auth-title">Log In</h1>
-      
+
       {% if form.errors %}
         <div class="message error mb-4">
           Your username and password didn't match. Please try again.
@@ -30,10 +33,10 @@
           <label for="id_password">Password</label>
           {{ form.password }}
         </div>
-        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: var(--space-4)">Log In</button>
+        <button type="submit" class="btn btn-primary auth-submit">Log In</button>
         <input type="hidden" name="next" value="{{ next }}">
       </form>
-      
+
       <div class="auth-footer">
         {% if password_reset_enabled %}
           <p><a href="{% url 'password_reset' %}">Forgot password?</a></p>

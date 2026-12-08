@@ -1,16 +1,37 @@
 {% extends "web/base.html" %}
 {% block title %}Compare designs — Anuvadak{% endblock %}
 {% block content %}
+<div class="context-band">
+  <div>
+    <div class="context-breadcrumb"><a href="{% url 'history' %}">History</a> / Drafts / <a href="{% url 'draft_review' draft.pk %}">{{ draft.spec.app_name|default:"Specification" }}</a> / Compare</div>
+    <div class="context-title-row">
+      <h1>Compare saved designs</h1>
+      <span class="meta-pill">rev {{ draft.revision }}{% if baseline %} vs built rev {{ baseline.draft_revision }}{% endif %}</span>
+    </div>
+  </div>
+  <div class="context-actions">
+    <a class="btn-sm-outline" href="{% url 'draft_review' draft.pk %}">Back to specification review</a>
+  </div>
+</div>
+
 <section class="card">
-  <h1>Compare saved designs</h1>
-  <p>Current saved revision {{ draft.revision }}{% if baseline %} compared with built revision {{ baseline.draft_revision }}{% endif %}.</p>
+  <div class="af-card-head">
+    <h2 class="card-title" style="margin-bottom:0;">Diff Ledger</h2>
+    {% if changes %}<span class="meta-pill">{{ changes|length }} structural change{{ changes|length|pluralize }}</span>{% endif %}
+  </div>
   {% if changes is None %}
-    <p>A comparison is unavailable until a previous build has a saved design and the current design is valid.</p>
+    <div class="empty-state"><h3>Comparison unavailable</h3><p>A comparison is unavailable until a previous build has a saved design and the current design is valid.</p></div>
   {% elif changes %}
-    <ul>{% for change in changes %}<li>{{ change }}</li>{% endfor %}</ul>
+    <div class="diff-ledger">
+      {% for change in changes %}
+        <div class="diff-row">
+          <span>{{ change }}</span>
+          <span class="diff-badge diff-badge--modified">Changed</span>
+        </div>
+      {% endfor %}
+    </div>
   {% else %}
-    <p>These designs have the same recorded settings.</p>
+    <div class="empty-state"><h3>No differences</h3><p>These designs have the same recorded settings.</p></div>
   {% endif %}
-  <p><a href="{% url 'draft_review' draft.pk %}">Back to specification review</a></p>
 </section>
 {% endblock %}

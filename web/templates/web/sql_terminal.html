@@ -3,17 +3,20 @@
 {% block content %}
 <div id="portal-react-terminal"></div>
 <div id="portal-terminal-fallback" class="sql-page-container">
-  <div class="sql-header">
-    <h1>Terminal.SQL Assistant</h1>
-    <p>Demo tables: <code>core_location</code> and <code>core_sensor</code>. SELECT, INSERT, UPDATE and DELETE are supported. CREATE, ALTER, DROP and database-control statements are unavailable.</p>
+  <div class="context-band">
+    <div>
+      <div class="context-title-row"><h1>Terminal.SQL Assistant</h1></div>
+      <p class="text-muted">Demo tables: <code>core_location</code> and <code>core_sensor</code>. SELECT, INSERT, UPDATE and DELETE are supported. CREATE, ALTER, DROP and database-control statements are unavailable.</p>
+    </div>
+    <div class="context-actions">
+      <a class="btn-sm-outline" href="{% url 'home' %}">Back to Workbench</a>
+    </div>
   </div>
 
   <div class="card sql-terminal-card" role="region" aria-label="SQL terminal">
-    <div class="terminal-bar" aria-hidden="true">
-      <span class="term-dot red"></span>
-      <span class="term-dot yellow"></span>
-      <span class="term-dot green"></span>
-      <span class="term-title">sql-terminal://sqlite3</span>
+    <div class="terminal-bar">
+      <span><strong class="term-title">&gt;_ sql-terminal://sqlite3</strong> &nbsp;&middot;&nbsp; <span class="term-schema-pill">core_location · core_sensor</span></span>
+      <span class="meta-pill" style="background:#151924;border-color:#222736;color:#22D3EE;">Read/Write Guarded</span>
     </div>
 
     <div class="terminal-body" id="sql-terminal-output" aria-live="polite" aria-label="Terminal output"></div>
@@ -36,10 +39,6 @@
       <button type="button" id="sql-confirm" class="btn btn-primary btn-sm">Confirm</button>
       <button type="button" id="sql-cancel" class="btn btn-secondary btn-sm">Cancel</button>
     </div>
-  </div>
-
-  <div class="sql-back-nav">
-    <a class="nav-link" href="{% url 'home' %}" style="display:inline-flex; align-items:center; gap:0.35rem; padding:0.4rem 0.75rem;">← Back to Generator</a>
   </div>
 </div>
 {% endblock %}

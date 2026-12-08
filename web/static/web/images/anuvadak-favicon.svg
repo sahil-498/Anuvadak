@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none">
+  <style>
+    .mono-ink { fill: #0B0F19; }
+    .mono-bar { fill: #2563EB; }
+    @media (prefers-color-scheme: dark) {
+      .mono-ink { fill: #F1F4F9; }
+      .mono-bar { fill: #2D68F8; }
+    }
+  </style>
+  <path class="mono-ink" d="M102 30 H138 L210 210 H170 L120 74 L70 210 H30 Z"/>
+  <path class="mono-bar" d="M104.2 145.95 L133.14 138.72 L143.24 166.19 L92.06 178.99 Z"/>
+</svg>

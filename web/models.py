@@ -207,3 +207,11 @@ class JobMeasurement(models.Model):
 class WorkerHeartbeat(models.Model):
     worker_id = models.CharField(max_length=32, primary_key=True)
     seen_at = models.DateTimeField(db_index=True)
+
+
+class WindowsBuild(models.Model):
+    result = models.OneToOneField(GenerationRequest, on_delete=models.CASCADE, related_name='windows_build')
+    state = models.CharField(max_length=12, default='queued', db_index=True)
+    attempts = models.PositiveSmallIntegerField(default=0)
+    claim = models.CharField(max_length=64, blank=True, default='')
+    lease_until = models.DateTimeField(null=True)

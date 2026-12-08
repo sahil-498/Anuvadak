@@ -24,6 +24,7 @@ from django.shortcuts import redirect, render
 from django.views.generic.edit import FormView
 from django.views import View
 from templates_src.config.hosted_auth.throttle import limit_login
+from web.errors import rate_limited_response
 from web.models import AuthenticationWindow, EmailSignupChallenge
 from web.rate_limit import get_client_ip
 from web.transactional_email import create_message
@@ -41,7 +42,7 @@ class AuthenticationThrottle:
         cutoff = now - timedelta(seconds=max(1, getattr(settings, 'APPFORGE_AUTH_WINDOW_SECONDS', 300)))
         limit = max(0, getattr(settings, 'APPFORGE_AUTH_ATTEMPTS', 10))
         if not limit:
-            return HttpResponse('Too many attempts. Please try again later.', status=429)
+            return rate_limited_response(request)
         table = connection.ops.quote_name(AuthenticationWindow._meta.db_table)
         try:
             with connection.cursor() as cursor:
@@ -61,7 +62,7 @@ class AuthenticationThrottle:
         except OperationalError:
             return HttpResponse('Authentication is temporarily busy. Please try again.', status=503)
         if not accepted:
-            return HttpResponse('Too many attempts. Please try again later.', status=429)
+            return rate_limited_response(request)
         return super().post(request, *args, **kwargs)
 
 
@@ -89,6 +90,8 @@ class ThrottledLoginView(LoginView):
     def post(self, request, *args, **kwargs):
         blocked = limit_login(request, AuthenticationWindow, accepts_email=True)
         if blocked is not None:
+            if blocked.status_code == 429:
+                return rate_limited_response(request)
             return blocked
         return super().post(request, *args, **kwargs)
 

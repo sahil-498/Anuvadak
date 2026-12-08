@@ -1,26 +1,23 @@
-import { useEffect, useState, type ReactNode } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
 
 const mount = document.getElementById("marketing-root")!
 const logo = mount.dataset.logo || ""
+const logoDark = mount.dataset.logoDark || logo
+const monogram = mount.dataset.monogram || logo
 const workbench = mount.dataset.workbench || "/workbench/"
 const login = mount.dataset.login || "/accounts/login/"
 const product = mount.dataset.product || "/product/"
+const architecture = product + "#architecture"
 const help = mount.dataset.help || "/help/"
 const about = mount.dataset.about || "/about/"
 const privacy = mount.dataset.privacy || "/privacy/"
 const terms = mount.dataset.terms || "/terms/"
 const landing = mount.dataset.landing || "/"
 
-type IconName = "arrow" | "check" | "data" | "download" | "edit" | "file" | "lock" | "menu" | "report" | "terminal" | "workflow" | "x"
+type IconName = "check" | "data" | "download" | "edit" | "file" | "lock" | "menu" | "report" | "terminal" | "workflow" | "x"
 
-function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
+function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
   const paths: Record<IconName, ReactNode> = {
-    arrow: (
-      <>
-        <path d="M5 12h14" />
-        <path d="m14 7 5 5-5 5" />
-      </>
-    ),
     check: <path d="m5 12 4 4L19 6" />,
     data: (
       <>
@@ -55,16 +52,8 @@ function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
         <path d="M8 10V7a4 4 0 0 1 8 0v3" />
       </>
     ),
-    menu: (
-      <>
-        <path d="M4 7h16M4 12h16M4 17h16" />
-      </>
-    ),
-    report: (
-      <>
-        <path d="M5 20V10M12 20V4M19 20v-7" />
-      </>
-    ),
+    menu: <path d="M4 7h16M4 12h16M4 17h16" />,
+    report: <path d="M5 20V10M12 20V4M19 20v-7" />,
     terminal: (
       <>
         <path d="m4 6 5 6-5 6" />
@@ -81,48 +70,16 @@ function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
     x: <path d="m6 6 12 12M18 6 6 18" />,
   }
   return (
-    <svg
-      className="icon"
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
+    <svg className="icon" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       {paths[name]}
     </svg>
   )
 }
 
-function Button({
-  children,
-  secondary = false,
-  onClick,
-  href,
-}: {
-  children: ReactNode
-  secondary?: boolean
-  onClick?: () => void
-  href?: string
-}) {
-  const className = `button ${
-    secondary ? "button-secondary" : "button-primary"
-  }`
-  if (href)
-    return (
-      <a className={className} href={href}>
-        {children}
-      </a>
-    )
-  return (
-    <button className={className} onClick={onClick}>
-      {children}
-    </button>
-  )
+function Button({ children, secondary = false, onClick, href }: { children: ReactNode; secondary?: boolean; onClick?: () => void; href?: string }) {
+  const className = `button ${secondary ? "button-secondary" : "button-primary"}`
+  if (href) return <a className={className} href={href}>{children}</a>
+  return <button className={className} onClick={onClick}>{children}</button>
 }
 
 function useRoute() {
@@ -142,149 +99,173 @@ function useRoute() {
 
 function Header({ go }: { go: (path: string, hash?: string) => void }) {
   const [open, setOpen] = useState(false)
+  const header = useRef<HTMLElement>(null)
+  const toggle = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const dismiss = (event: PointerEvent) => {
+      if (!header.current?.contains(event.target as Node)) setOpen(false)
+    }
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false)
+        toggle.current?.focus()
+      }
+    }
+    document.addEventListener("pointerdown", dismiss)
+    document.addEventListener("keydown", escape)
+    return () => {
+      document.removeEventListener("pointerdown", dismiss)
+      document.removeEventListener("keydown", escape)
+    }
+  }, [open])
   const navigate = (path: string, hash?: string) => {
     setOpen(false)
     go(path, hash)
   }
   return (
-    <header className="site-header">
+    <header ref={header} className="site-header">
       <div className="nav-shell">
-        <button
-          className="brand"
-          onClick={() => navigate("/")}
-          aria-label="Anuvadak home"
-        >
-          <img src={logo} alt="Anuvadak" />
+        <button className="brand" onClick={() => navigate("/")} aria-label="Anuvadak home">
+          <img src={logo} alt="Anuvadak" width="96" height="22" />
         </button>
-        <nav
-          className={`nav-links ${open ? "is-open" : ""}`}
-          aria-label="Main navigation"
-        >
+        <nav id="marketing-nav" className={`nav-links ${open ? "is-open" : ""}`} aria-label="Main navigation">
           <button onClick={() => navigate(product)}>Product</button>
-          <button onClick={() => navigate(product, "#how-it-works")}>
-            How it works
-          </button>
-          <button onClick={() => navigate("/", "#terminal-sql")}>
-            Terminal.SQL
-          </button>
-          <button
-            className="login-link"
-            onClick={() => navigate(login)}
-          >
-            Log in
-          </button>
-          <Button onClick={() => navigate(workbench)}>
-            Open workbench
-          </Button>
+          <a href={architecture} onClick={() => setOpen(false)}>Architecture</a>
+          <a href={landing + "#themes-showcase"} onClick={() => setOpen(false)}>Themes</a>
+          <a href={landing + "#terminal-sql"} onClick={() => setOpen(false)}>Terminal.SQL</a>
+          <a className="mobile-login" href={login}>Sign in</a>
         </nav>
-        <button
-          className="menu-button"
-          onClick={() => setOpen(!open)}
-          aria-expanded={open}
-          aria-label={open ? "Close navigation" : "Open navigation"}
-        >
-          <Icon name={open ? "x" : "menu"} size={22} />
-        </button>
+        <div className="nav-actions">
+          <button className="login-link" onClick={() => navigate(login)}>Sign in</button>
+          <Button onClick={() => navigate(workbench)}>Open Workbench</Button>
+          <button ref={toggle} aria-controls="marketing-nav" className="menu-button" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={open ? "Close navigation" : "Open navigation"}>
+            <Icon name={open ? "x" : "menu"} size={20} />
+          </button>
+        </div>
       </div>
     </header>
   )
 }
 
-function Eyebrow({
-  children,
-  dark = false,
-}: {
-  children: ReactNode
-  dark?: boolean
-}) {
-  return (
-    <div className={`eyebrow ${dark ? "eyebrow-dark" : ""}`}>
-      <span />
-      {children}
-    </div>
-  )
-}
-
-function SectionHeading({
-  eyebrow,
-  title,
-  copy,
-  centered = false,
-}: {
-  eyebrow: string
-  title: ReactNode
-  copy?: ReactNode
-  centered?: boolean
-}) {
+function SectionHeading({ label, title, copy, centered = false }: { label: string; title: ReactNode; copy?: ReactNode; centered?: boolean }) {
   return (
     <div className={`section-heading ${centered ? "centered" : ""}`}>
-      <Eyebrow>{eyebrow}</Eyebrow>
+      <span className="section-pill">{label}</span>
       <h2>{title}</h2>
       {copy && <p>{copy}</p>}
     </div>
   )
 }
 
+const PREVIEW_THEMES = [
+  { id: "light-clean", label: "Light Clean", dot: "#2563EB", bg: "#F6F7F9" },
+  { id: "midnight", label: "Midnight", dot: "#6C8CFF", bg: "#0F1117" },
+  { id: "ocean", label: "Ocean", dot: "#1FB6D4", bg: "#0B1F2E" },
+  { id: "forest", label: "Forest", dot: "#4CAF6A", bg: "#101A14" },
+  { id: "brutalist", label: "Brutalist", dot: "#FF5A1F", bg: "#F4F1EA" },
+]
+
 function ProductPreview() {
+  const [activeTheme, setActiveTheme] = useState(PREVIEW_THEMES[0])
   return (
-    <div
-      className="product-preview"
-      aria-label="Product preview of a library application specification"
-    >
+    <div className="product-preview" aria-label="Anuvadak Live Spec Compiler preview">
       <div className="preview-bar">
-        <span className="preview-title">
-          <span className="status-dot" /> New application
-        </span>
-        <span className="preview-step">Revision 01</span>
+        <div className="preview-meta">
+          <span className="preview-title">Anuvadak Compiler</span>
+          <span className="preview-divider" aria-hidden="true">|</span>
+          <span className="spec-chip">AppSpec: LibraryManager</span>
+          <span className="preview-stats">4 entities &middot; 2 roles &middot; <strong className="ok">Validated</strong></span>
+        </div>
+        <div className="preview-themes" role="group" aria-label="Preview themes">
+          {PREVIEW_THEMES.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              aria-pressed={activeTheme.id === item.id}
+              className={`preview-theme-tab ${activeTheme.id === item.id ? "is-active" : ""}`}
+              onClick={() => setActiveTheme(item)}
+            >
+              <i style={{ background: item.dot }} aria-hidden="true" />
+              {item.label}
+            </button>
+          ))}
+        </div>
       </div>
+
       <div className="preview-grid">
         <div className="request-pane">
-          <span className="pane-label">Your requirements</span>
-          <p>
-            “A library app with books, members and loans. Librarians manage
-            records; members have read access.”
+          <div className="pane-head">
+            <span className="pane-label">Plain-English Prompt</span>
+            <span className="pane-mono">en-US &middot; strict</span>
+          </div>
+          <p className="prompt-quote">
+            “Build a library management app with books, authors, members, and loans. Librarians manage the catalog, approve extensions, and delete records; clerks can browse inventory and log returns.”
           </p>
-          <div className="theme-choice">
-            <span>Theme</span>
-            <strong>
-              <i /> Cobalt light
-            </strong>
+          <div className="extracted-group">
+            <span className="pane-label">Extracted Entities</span>
+            <div className="chip-list">
+              <span>Book</span><span>Author</span><span>Member</span><span>Loan</span>
+            </div>
           </div>
+          <div className="extracted-group">
+            <span className="pane-label">Access Roles</span>
+            <div className="chip-list roles">
+              <span>librarian (crud)</span><span>clerk (r)</span>
+            </div>
+          </div>
+          <dl className="compiler-telemetry">
+            <div><dt>Classifier match</dt><dd>library (0.91)</dd></div>
+            <div><dt>Template engine</dt><dd>Jinja2 StrictUndefined</dd></div>
+            <div><dt>Self-test target</dt><dd>manage.py test ready</dd></div>
+          </dl>
         </div>
+
         <div className="spec-pane">
-          <div className="spec-head">
-            <span className="pane-label">Specification summary</span>
-            <span className="review-badge">
-              <Icon name="check" size={14} /> Ready to review
-            </span>
+          <div className="pane-head">
+            <span className="pane-label">Compiled Relational Schema</span>
+            <span className="pane-mono">app_label: core &middot; 4 models &middot; theme: {activeTheme.id}</span>
           </div>
-          <div className="schema-canvas">
-            <div className="entity entity-books">
-              <b>Books</b>
-              <span>title · author · ISBN</span>
+          <div className="schema-canvas" data-theme={activeTheme.id}>
+            <svg className="schema-edges" viewBox="0 0 680 310" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+              <path d="M 192 78 H 236 V 104 H 258" />
+              <path d="M 380 184 V 214 H 426" />
+              <path d="M 192 248 H 426" />
+            </svg>
+            <div className="entity entity-author">
+              <div className="entity-head"><b>Author</b><span>2 fields</span></div>
+              <div><span>full_name *</span><code>text</code></div>
+              <div><span>country</span><code>text</code></div>
             </div>
-            <div className="relation-line line-a" />
-            <div className="entity entity-loans">
-              <b>Loans</b>
-              <span>book · member · due date</span>
+            <div className="entity entity-book">
+              <div className="entity-head"><b>Book</b><span>5 fields</span></div>
+              <div><span>title *</span><code>text *</code></div>
+              <div><span>isbn *</span><code>text [uniq]</code></div>
+              <div><span>author *</span><code>fk(Author)</code></div>
+              <div><span>copies</span><code>integer</code></div>
+              <div><span>status</span><code>choice</code></div>
             </div>
-            <div className="relation-line line-b" />
-            <div className="entity entity-members">
-              <b>Members</b>
-              <span>name · contact · status</span>
+            <div className="entity entity-member">
+              <div className="entity-head"><b>Member</b><span>3 fields</span></div>
+              <div><span>full_name *</span><code>text *</code></div>
+              <div><span>email *</span><code>text [uniq]</code></div>
+              <div><span>active</span><code>boolean</code></div>
+            </div>
+            <div className="entity entity-loan">
+              <div className="entity-head"><b>Loan</b><span className="tag-accent">workflow</span></div>
+              <div><span>book *</span><code>fk(Book)</code></div>
+              <div><span>member *</span><code>fk(Member)</code></div>
+              <div><span>due_date *</span><code>date *</code></div>
+              <div><span>status</span><code>choice</code></div>
             </div>
           </div>
           <div className="review-row">
-            <div>
-              <span className="step-number">2</span>
-              <p>
-                <b>Review before build</b>
-                <small>Confirm entities, access and relationships.</small>
-              </p>
+            <span className="pane-label">Output Artifacts</span>
+            <div className="artifact-chips">
+              <code>core/models.py</code>
+              <code>core/migrations/0001_initial.py</code>
+              <code className="artifact-accent">LibraryManager.zip + HOSTING.pdf</code>
             </div>
-            <button onClick={() => window.location.assign(workbench)}>
-              Review specification <Icon name="arrow" size={16} />
-            </button>
           </div>
         </div>
       </div>
@@ -296,70 +277,68 @@ function Home({ go }: { go: (path: string, hash?: string) => void }) {
   return (
     <main>
       <section className="hero">
-        <div className="hero-glow" />
-        <div className="container hero-copy">
-          <Eyebrow>From requirement to reviewable application</Eyebrow>
-          <h1>
-            Describe your workflow.
-            <br />
-            <span>Build your management app.</span>
-          </h1>
-          <p>
-            Turn natural-language requirements into a reviewable database design
-            and a generated Django application.
-          </p>
-          <div className="hero-actions">
-            <Button
-              onClick={() => go(workbench)}
-            >
-              Open workbench <Icon name="arrow" size={17} />
-            </Button>
-            <Button secondary onClick={() => go(product, "#how-it-works")}>
-              See how it works
-            </Button>
+        <div className="container hero-grid">
+          <div className="hero-copy">
+            <span className="hero-pill">Anuvadak Spec Engine &middot; Django 6.1</span>
+            <h1>Describe the management system. Ship a verified Django codebase.</h1>
+            <p>
+              Anuvadak translates plain-English domain requirements into a validated JSON specification, then deterministically renders models, role permissions, migrations, and hosting steps with Jinja2.
+            </p>
+          </div>
+          <div className="hero-cta-col">
+            <div className="hero-actions">
+              <Button secondary href="#themes-showcase">Inspect sample spec</Button>
+              <Button onClick={() => go(workbench)}>Open Workbench</Button>
+            </div>
+            <span className="hero-subnote">Django 6.1 output &middot; Zero LLM calls in generated apps</span>
           </div>
         </div>
-        <div className="container preview-wrap">
+        <div className="container preview-wrap" id="themes-showcase">
           <ProductPreview />
+        </div>
+      </section>
+
+      <section className="capabilities">
+        <div className="container">
+          <div className="capability-grid">
+            <article className="cap-card">
+              <div className="cap-icon"><Icon name="check" /></div>
+              <h3>Schema-Enforced Spec Engine</h3>
+              <p>LLM output is restricted strictly to JSON data validated by Pydantic. Foreign keys, choice sets, role permissions, and state workflows are audited before rendering.</p>
+              <span className="cap-meta">AppSpec &middot; Blueprint + Patch &middot; Auto-repair</span>
+            </article>
+            <article className="cap-card">
+              <div className="cap-icon"><Icon name="workflow" /></div>
+              <h3>Deterministic Django Output</h3>
+              <p>Every view checks permissions server-side on every request. Generated projects include clean templates, 5 verified themes, and pre-built migrations.</p>
+              <span className="cap-meta">Pure HTML + CSS &middot; Zero external frameworks</span>
+            </article>
+            <article className="cap-card">
+              <div className="cap-icon"><Icon name="terminal" /></div>
+              <h3>Terminal.SQL &amp; Hosting PDF</h3>
+              <p>Inspect schemas in the guarded SQL sandbox, compare spec revisions side-by-side, and download a ready-to-deploy ZIP archive with Render and Railway steps.</p>
+              <span className="cap-meta">Restricted executor &middot; ZIP + PDF bundle</span>
+            </article>
+          </div>
         </div>
       </section>
 
       <section className="workflow-section" id="how-it-works">
         <div className="container">
           <SectionHeading
-            eyebrow="A deliberate workflow"
-            title={
-              <>
-                From plain language to
-                <br />a project you can inspect.
-              </>
-            }
-            copy="Each stage stays visible. You decide when the approved revision is ready to build."
+            label="Deliberate workflow"
+            title="From plain language to a project you inspect before building."
+            copy="Each stage stays visible. You review entities, roles, and relationships before triggering generation."
           />
           <div className="workflow-track">
             {[
-              [
-                "01",
-                "Describe",
-                "Write the requirements and choose a visual theme.",
-              ],
-              [
-                "02",
-                "Review",
-                "Inspect the specification and relational design.",
-              ],
-              ["03", "Build", "Explicitly build the revision you approved."],
-              [
-                "04",
-                "Download",
-                "Receive source and practical setup guidance.",
-              ],
-            ].map(([n, title, copy], index) => (
-              <div className="workflow-step" key={n}>
-                <div className="step-top">
-                  <span>{n}</span>
-                  {index < 3 && <i />}
-                </div>
+              ["Describe", "Write domain requirements in plain English and select a visual theme."],
+              ["Review", "Inspect the compiled AppSpec, ER schema diagram, and permission matrix."],
+              ["Build", "Trigger deterministic Jinja2 generation and automatic initial migrations."],
+              ["Deploy", "Download the verified Django ZIP archive and step-by-step hosting PDF."],
+            ].map(([title, copy], idx) => (
+              <div className="workflow-step" key={title}>
+                <span className="step-index">0{idx + 1}</span>
                 <h3>{title}</h3>
                 <p>{copy}</p>
               </div>
@@ -368,544 +347,107 @@ function Home({ go }: { go: (path: string, hash?: string) => void }) {
         </div>
       </section>
 
-      <section className="capabilities">
-        <div className="container">
-          <SectionHeading
-            centered
-            eyebrow="Built around real operations"
-            title="Structure for the work behind the screen."
-            copy="Anuvadak turns supported requirements into connected models, permissions and workflows—not a generic collection of pages."
-          />
-          <div className="feature feature-data">
-            <div className="feature-copy">
-              <div className="feature-icon">
-                <Icon name="data" />
-              </div>
-              <h3>Connected data, not isolated forms.</h3>
-              <p>
-                Model the relationships that make an operational system useful:
-                products, suppliers, receipts, orders, payments and the records
-                between them.
-              </p>
-              <button className="text-link" onClick={() => go(product)}>
-                Explore the specification <Icon name="arrow" size={16} />
-              </button>
-            </div>
-            <div
-              className="relationship-visual"
-              aria-label="Connected data relationship diagram"
-            >
-              <div className="relation-pill rp-1">
-                <span>Supplier</span>
-                <small>supplies</small>
-              </div>
-              <div className="relation-pill rp-2 primary">
-                <span>Purchase receipt</span>
-                <small>adds stock</small>
-              </div>
-              <div className="relation-pill rp-3">
-                <span>Warehouse</span>
-                <small>holds inventory</small>
-              </div>
-              <svg viewBox="0 0 600 270" preserveAspectRatio="none">
-                <path d="M145 86 C230 86, 215 145, 300 145 S380 210, 460 210" />
-                <path d="M300 145 C385 145, 380 72, 470 72" />
-              </svg>
-            </div>
-          </div>
-          <div className="feature-split">
-            <div className="role-panel">
-              <div className="feature-icon">
-                <Icon name="lock" />
-              </div>
-              <h3>Roles that shape the workflow.</h3>
-              <p>
-                Define who can see, add, confirm or manage records.
-                Authentication and application roles become part of the reviewed
-                specification.
-              </p>
-              <div className="permission-table">
-                <div>
-                  <b>Role</b>
-                  <b>View</b>
-                  <b>Manage</b>
-                </div>
-                <div>
-                  <span>
-                    <i className="avatar av-blue">A</i>Administrator
-                  </span>
-                  <Icon name="check" size={16} />
-                  <Icon name="check" size={16} />
-                </div>
-                <div>
-                  <span>
-                    <i className="avatar av-slate">W</i>Warehouse
-                  </span>
-                  <Icon name="check" size={16} />
-                  <Icon name="check" size={16} />
-                </div>
-                <div>
-                  <span>
-                    <i className="avatar av-pale">V</i>Viewer
-                  </span>
-                  <Icon name="check" size={16} />
-                  <i>—</i>
-                </div>
-              </div>
-            </div>
-            <div className="report-panel">
-              <div className="feature-icon">
-                <Icon name="report" />
-              </div>
-              <h3>Calculations with context.</h3>
-              <p>
-                Supported applications can calculate balances, validate
-                transactions and report on the records they manage.
-              </p>
-              <div className="mini-report">
-                <div>
-                  <span>Outstanding balance</span>
-                  <strong>Derived</strong>
-                </div>
-                <div className="bars">
-                  <i />
-                  <i />
-                  <i />
-                  <i />
-                  <i />
-                  <i />
-                </div>
-                <small>Sales minus confirmed payments</small>
-              </div>
-            </div>
-          </div>
-          <div className="review-feature">
-            <div className="review-feature-art">
-              <span className="revision-tag">Revision 03</span>
-              <div className="document-stack back" />
-              <div className="document-stack front">
-                <span />
-                <span />
-                <span />
-                <div>
-                  <Icon name="check" size={16} /> Relationships reviewed
-                </div>
-                <div>
-                  <Icon name="check" size={16} /> Roles confirmed
-                </div>
-              </div>
-            </div>
-            <div className="feature-copy">
-              <div className="feature-icon">
-                <Icon name="edit" />
-              </div>
-              <h3>Review is a feature, not a footnote.</h3>
-              <p>
-                The proposed specification and database structure stay separate
-                from the build. Refine the plan, inspect the revision, then
-                start generation explicitly.
-              </p>
-              <button
-                className="text-link"
-                onClick={() => go(product, "#how-it-works")}
-              >
-                See the full process <Icon name="arrow" size={16} />
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
       <section className="terminal-section" id="terminal-sql">
         <div className="container terminal-layout">
           <div className="terminal-copy">
-            <Eyebrow dark>Terminal.SQL</Eyebrow>
-            <h2>
-              Ask the database.
-              <br />
-              Keep control of changes.
-            </h2>
-            <p>
-              Use natural language for permission-controlled database queries.
-              Read results clearly, and confirm modifying queries before they
-              run.
-            </p>
+            <span className="section-pill section-pill-dark">Terminal.SQL</span>
+            <h2>Ask the database. Keep control of changes.</h2>
+            <p>Use natural language for permission-controlled database queries. Read results in structured tables, and confirm modifying statements before they execute.</p>
             <ul>
-              <li>
-                <Icon name="check" size={17} /> Natural-language query requests
-              </li>
-              <li>
-                <Icon name="check" size={17} /> Permission-aware access
-              </li>
-              <li>
-                <Icon name="check" size={17} /> Confirmation for data-changing
-                queries
-              </li>
+              <li><Icon name="check" size={16} /> Natural-language SQL translation</li>
+              <li><Icon name="check" size={16} /> Restricted read/write sandbox executor</li>
+              <li><Icon name="check" size={16} /> Explicit confirmation before data changes</li>
             </ul>
           </div>
           <div className="terminal-window">
             <div className="terminal-bar">
-              <span>
-                <i />
-                <i />
-                <i />
-              </span>
-              <b>Terminal.SQL</b>
+              <b>&gt;_ Terminal.SQL</b>
+              <span>core_book &middot; core_loan</span>
               <small>Read-only preview</small>
             </div>
             <div className="terminal-body">
-              <span className="terminal-prompt">Ask your database</span>
-              <p>
-                Show overdue library loans with the member name and due date.
-              </p>
-              <div className="query-chip">
-                <Icon name="terminal" size={16} />
-                <span>SELECT query prepared</span>
-                <b>Review</b>
-              </div>
-              <div className="result-head">
-                <span>Member</span>
-                <span>Book</span>
-                <span>Due date</span>
-              </div>
-              <div className="result-row">
-                <span>Leena Shah</span>
-                <span>Designing Data</span>
-                <span>12 Feb</span>
-              </div>
-              <div className="result-row">
-                <span>Ravi Kumar</span>
-                <span>Small Systems</span>
-                <span>15 Feb</span>
-              </div>
+              <div className="terminal-sql">sql&gt; SELECT title, isbn, copies FROM core_book WHERE copies &gt; 0 LIMIT 3;</div>
+              <div className="result-head"><span>Title</span><span>ISBN</span><span>Copies</span></div>
+              <div className="result-row"><span>Designing Data-Intensive Apps</span><span>978-1449373320</span><span>4</span></div>
+              <div className="result-row"><span>Clean Architecture</span><span>978-0134494166</span><span>6</span></div>
+              <div className="result-row"><span>Database Internals</span><span>978-1492040347</span><span>3</span></div>
             </div>
           </div>
         </div>
       </section>
 
-      <FinalCta />
+      <FinalCta go={go} />
     </main>
   )
 }
 
-const stages = [
-  {
-    n: "01",
-    icon: "edit" as IconName,
-    title: "You describe the system",
-    copy: "Explain the records, people, permissions and outcomes your workflow needs. Choose a theme that fits the application.",
-    detail: [
-      "Requirements in natural language",
-      "Theme preference",
-      "Roles and business rules",
-    ],
-  },
-  {
-    n: "02",
-    icon: "file" as IconName,
-    title: "A specification takes shape",
-    copy: "Anuvadak organizes supported requirements into an editable application plan before any project is built.",
-    detail: [
-      "Entities and fields",
-      "Views, forms and navigation",
-      "Validation and workflow rules",
-    ],
-  },
-  {
-    n: "03",
-    icon: "data" as IconName,
-    title: "You review the data design",
-    copy: "Inspect how tables relate, where transactions change state, and which roles can perform each action.",
-    detail: ["Relational structure", "Role permissions", "Revision history"],
-  },
-  {
-    n: "04",
-    icon: "workflow" as IconName,
-    title: "Templates generate the app",
-    copy: "When you explicitly approve and build a revision, templates turn the specification into a Django project.",
-    detail: [
-      "Django application code",
-      "Database-backed workflows",
-      "Selected visual theme",
-    ],
-  },
-]
-
 function Product({ go }: { go: (path: string, hash?: string) => void }) {
   return (
     <main className="product-page">
-      <section className="product-hero">
+      <section className="product-hero" id="architecture">
         <div className="container product-hero-grid">
           <div>
-            <Eyebrow>Product & process</Eyebrow>
-            <h1>
-              A specification you can see.
-              <br />
-              <span>A build you choose to start.</span>
-            </h1>
-            <p>
-              Move from operational requirements to a connected database design
-              and generated application without hiding the decisions in between.
-            </p>
+            <span className="hero-pill">Product &amp; architecture</span>
+            <h1>A specification you can inspect. A build you choose to start.</h1>
+            <p>Move from plain-English operational requirements to a validated relational model, role matrix, and generated Django project without hidden black boxes.</p>
             <div className="hero-actions">
-              <Button href="#how-it-works">
-                How it works <Icon name="arrow" size={17} />
-              </Button>
-              <Button secondary onClick={() => go("/", "#terminal-sql")}>
-                Explore Terminal.SQL
-              </Button>
+              <Button onClick={() => go(workbench)}>Open Workbench</Button>
+              <Button secondary onClick={() => go("/", "#terminal-sql")}>Explore Terminal.SQL</Button>
             </div>
           </div>
-          <div
-            className="spec-orbit"
-            aria-label="Application specification overview"
-          >
-            <div className="orbit-ring ring-one" />
-            <div className="orbit-ring ring-two" />
-            <div className="orbit-center">
-              <Icon name="file" size={28} />
-              <b>
-                Approved
-                <br />
-                specification
-              </b>
-              <span>Revision 03</span>
+          <div className="blueprint-summary-card" aria-label="Specification architecture overview">
+            <div className="blueprint-summary-head">
+              <strong>AppSpec Revision 03</strong>
+              <span className="ok">Validated</span>
             </div>
-            <div className="orbit-node on-1">
-              <Icon name="lock" size={16} />
-              <span>Roles</span>
-            </div>
-            <div className="orbit-node on-2">
-              <Icon name="data" size={16} />
-              <span>12 entities</span>
-            </div>
-            <div className="orbit-node on-3">
-              <Icon name="workflow" size={16} />
-              <span>Workflows</span>
-            </div>
-            <div className="orbit-node on-4">
-              <Icon name="report" size={16} />
-              <span>Reports</span>
+            <div className="blueprint-summary-grid">
+              <div><Icon name="data" size={16} /><span>15 max entities</span></div>
+              <div><Icon name="lock" size={16} /><span>Per-view CRUD roles</span></div>
+              <div><Icon name="workflow" size={16} /><span>Bounded workflows</span></div>
+              <div><Icon name="report" size={16} /><span>Aggregate reports</span></div>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="process-section" id="how-it-works">
-        <div className="container">
-          <SectionHeading
-            eyebrow="How it works"
-            title="Four visible stages. One approved revision."
-            copy="The specification is the bridge between what you ask for and what the templates build."
-          />
-          <div className="process-list">
-            {stages.map((stage) => (
-              <article className="process-row" key={stage.n}>
-                <span className="process-number">{stage.n}</span>
-                <div className="process-icon">
-                  <Icon name={stage.icon} />
-                </div>
-                <div className="process-copy">
-                  <h3>{stage.title}</h3>
-                  <p>{stage.copy}</p>
-                </div>
-                <ul>
-                  {stage.detail.map((item) => (
-                    <li key={item}>
-                      <Icon name="check" size={15} />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="business-example">
-        <div className="container">
-          <SectionHeading
-            centered
-            eyebrow="Connected business example"
-            title="One operation. Changes that flow through."
-            copy="A Business Operations Manager can connect purchasing, warehouse inventory, sales and payments across twelve related entities."
-          />
-          <div className="flow-diagram">
-            <div className="flow-card">
-              <span className="flow-index">01</span>
-              <Icon name="download" />
-              <h3>Purchase receipt</h3>
-              <p>
-                A confirmed receipt increases stock at the selected warehouse.
-              </p>
-            </div>
-            <span className="flow-arrow">
-              <Icon name="arrow" />
-            </span>
-            <div className="flow-card active">
-              <span className="flow-index">02</span>
-              <Icon name="data" />
-              <h3>Warehouse stock</h3>
-              <p>
-                Inventory reflects received and consumed quantities by product.
-              </p>
-            </div>
-            <span className="flow-arrow">
-              <Icon name="arrow" />
-            </span>
-            <div className="flow-card">
-              <span className="flow-index">03</span>
-              <Icon name="workflow" />
-              <h3>Confirmed sale</h3>
-              <p>
-                Confirmation consumes available stock through a controlled
-                transaction.
-              </p>
-            </div>
-            <span className="flow-arrow">
-              <Icon name="arrow" />
-            </span>
-            <div className="flow-card">
-              <span className="flow-index">04</span>
-              <Icon name="report" />
-              <h3>Payment & reports</h3>
-              <p>
-                Payments update outstanding balance; reports summarize supported
-                records.
-              </p>
-            </div>
-          </div>
-          <p className="example-note">
-            <Icon name="check" size={16} /> The generator supports defined
-            application patterns. Requirements are reviewed for fit rather than
-            assumed to support every arbitrary request.
-          </p>
-        </div>
-      </section>
-
-      <section className="export-section">
-        <div className="container export-grid">
-          <div>
-            <SectionHeading
-              eyebrow="What you receive"
-              title="Built for a practical handoff."
-              copy="The approved specification produces a project package with source and setup guidance. Offline Windows packaging remains a separate developer process."
-            />
-          </div>
-          <div className="export-list">
-            <div className="export-item">
-              <span className="export-icon">
-                <Icon name="download" />
-              </span>
-              <div>
-                <h3>Django source ZIP</h3>
-                <p>
-                  Application source, templates and project files for the
-                  generated revision.
-                </p>
-              </div>
-              <span className="available">Included</span>
-            </div>
-            <div className="export-item">
-              <span className="export-icon">
-                <Icon name="file" />
-              </span>
-              <div>
-                <h3>Setup PDF</h3>
-                <p>
-                  Practical setup guidance to help a developer configure and run
-                  the project.
-                </p>
-              </div>
-              <span className="available">Included</span>
-            </div>
-            <div className="export-item muted">
-              <span className="export-icon">
-                <Icon name="workflow" />
-              </span>
-              <div>
-                <h3>Windows offline package</h3>
-                <p>
-                  Experimental packaging handled separately by a developer.
-                  Portal integration is not yet established.
-                </p>
-              </div>
-              <span className="experimental">Experimental</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="faq-section">
+      <section className="faq-section" id="how-it-works">
         <div className="container faq-grid">
           <div>
-            <Eyebrow>FAQ</Eyebrow>
-            <h2>
-              Useful answers,
-              <br />
-              without the fine print.
-            </h2>
-            <p>
-              Creation-time assistance and everyday application operation are
-              separate concerns.
-            </p>
+            <span className="section-pill">FAQ</span>
+            <h2>Clear engineering guarantees.</h2>
+            <p>Creation-time specification assistance and runtime execution of generated apps stay strictly separate.</p>
           </div>
           <div className="faq-list">
             {[
-              [
-                "Do users need to know SQL?",
-                "No. Requirements and Terminal.SQL requests can be written in natural language. Database knowledge can still help during technical review.",
-              ],
-              [
-                "Can they edit the specification?",
-                "Yes. The review stage is designed for refining supported entities, fields, relationships, roles and workflows before building.",
-              ],
-              [
-                "Can generated apps run locally?",
-                "Yes. Generated Django projects can be configured to run in a local environment using the included setup guidance.",
-              ],
-              [
-                "When is an AI provider required?",
-                "An AI provider may be required for creation-time assistance and natural-language features. Ordinary operation of a generated app depends on its configured features, not the generator session.",
-              ],
-              [
-                "What kinds of requirements are supported?",
-                "Structured management applications with related records, roles, workflows, validation, transactions, calculations and reports. Every arbitrary software request is not implied to be supported.",
-              ],
+              ["Do generated apps call any LLM?", "No. Generated Django applications make zero LLM calls at runtime and run completely standalone."],
+              ["Can I review and edit the specification?", "Yes. Every specification opens in the Review screen with an ER diagram, permissions matrix, and editable JSON before building."],
+              ["Are permissions enforced server-side?", "Yes. Every generated Django view enforces role CRUD permissions on each request, never relying on hidden buttons."],
+              ["How are themes applied?", "Generated projects include a single CSS theme file paired with pure HTML and CSS templates—zero React or external CDNs."],
             ].map(([q, a], index) => (
               <details key={q} open={index === 0}>
-                <summary>
-                  {q}
-                  <span>+</span>
-                </summary>
+                <summary>{q}<span>+</span></summary>
                 <p>{a}</p>
               </details>
             ))}
           </div>
         </div>
       </section>
-      <FinalCta />
+      <FinalCta go={go} />
     </main>
   )
 }
 
-function FinalCta() {
+function FinalCta({ go }: { go: (path: string, hash?: string) => void }) {
   return (
-    <section className="final-cta" id="workbench">
-      <div className="container">
-        <div className="cta-mark">
-          <img src={logo} alt="" />
-        </div>
-        <Eyebrow>Begin with the operation</Eyebrow>
+    <section className="final-cta">
+      <div className="container final-cta-inner">
+        <img className="cta-monogram" src={monogram} alt="" width="44" height="44" />
         <h2>Start with the workflow you need.</h2>
-        <p>
-          Describe the people, records and decisions. Review the structure
-          before you build.
-        </p>
-        <Button href={workbench}>
-          Open workbench <Icon name="arrow" size={17} />
-        </Button>
+        <p>Describe the records, roles, and rules. Inspect the validated design before generating code.</p>
+        <div className="hero-actions">
+          <Button onClick={() => go(workbench)}>Open Workbench</Button>
+          <Button secondary href={architecture}>Read Architecture</Button>
+        </div>
       </div>
     </section>
   )
@@ -913,28 +455,32 @@ function FinalCta() {
 
 function Footer({ go }: { go: (path: string, hash?: string) => void }) {
   return (
-    <footer>
-      <div className="container footer-main">
-        <button className="brand footer-brand" onClick={() => go("/")}>
-          <img src={logo} alt="Anuvadak" />
-        </button>
-        <div className="footer-links">
-          <button onClick={() => go(product)}>Product</button>
-          <button onClick={() => go(product, "#how-it-works")}>
-            How it works
+    <footer className="site-footer">
+      <div className="container footer-grid">
+        <div className="footer-brand-col">
+          <button className="brand footer-brand" onClick={() => go("/")} aria-label="Anuvadak home">
+            <img src={logoDark} alt="Anuvadak" width="105" height="24" />
           </button>
-          <button onClick={() => go("/", "#terminal-sql")}>Terminal.SQL</button>
+          <p>Spec-driven Django application synthesis. Deterministic Jinja2 templates, strict permission enforcement, and zero LLM calls in generated code.</p>
+        </div>
+        <div className="footer-col">
+          <h4>Platform</h4>
+          <a href={workbench}>Workbench</a>
+          <a href={architecture}>Architecture</a>
+          <a href={landing + "#themes-showcase"}>Themes</a>
+          <a href={landing + "#terminal-sql"}>Terminal.SQL</a>
+        </div>
+        <div className="footer-col">
+          <h4>Documentation</h4>
+          <a href={about}>Spec Format</a>
+          <a href={help}>Help &amp; Setup</a>
+        </div>
+        <div className="footer-col">
+          <h4>Legal</h4>
           <a href={about}>About</a>
-          <a href={help}>Help</a>
           <a href={privacy}>Privacy</a>
           <a href={terms}>Terms</a>
         </div>
-      </div>
-      <div className="container footer-bottom">
-        <span>
-          Natural-language database assistance and application generation.
-        </span>
-        <span>ANUVADAK</span>
       </div>
     </footer>
   )
@@ -944,13 +490,9 @@ export default function App() {
   const { path, go } = useRoute()
   const isProduct = path.startsWith("/product")
   useEffect(() => {
-    document.title = isProduct
-      ? "Product — Anuvadak"
-      : "Anuvadak — Build your management app"
-    if (window.location.hash)
-      requestAnimationFrame(() =>
-        document.querySelector(window.location.hash)?.scrollIntoView(),
-      )
+    const target = document.getElementById(window.location.hash.slice(1))
+    target?.scrollIntoView({ behavior: "instant" })
+    document.title = isProduct ? "Product — Anuvadak" : "Anuvadak — Build your management app"
   }, [isProduct])
   return (
     <>

@@ -1,3 +1,36 @@
 {% load static %}<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Anuvadak turns requirements into reviewable Django applications."><title>Anuvadak</title><link rel="icon" href="{% static 'web/images/favicon.png' %}"><link rel="stylesheet" href="{% static 'web/marketing/marketing.css' %}"></head>
-<body><div id="marketing-root" data-logo="{% static 'web/images/marketing-logo.png' %}" data-workbench="{% url 'home' %}" data-login="{% url 'login' %}?next={% url 'home' %}" data-product="{% url 'product' %}" data-help="{% url 'help' %}" data-about="{% url 'about' %}" data-privacy="{% url 'privacy' %}" data-terms="{% url 'terms' %}" data-landing="{% url 'landing' %}"></div><noscript><main><h1>Anuvadak</h1><p>Describe, review and build a Django management application.</p><a href="{% url 'home' %}">Open workbench</a></main></noscript><script type="module" src="{% static 'web/marketing/marketing.js' %}"></script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Anuvadak translates plain-English domain requirements into a validated AppSpec JSON and deterministic Django codebase.">
+  <meta name="theme-color" content="#F6F7F9">
+  <meta property="og:title" content="Anuvadak — Spec-Driven Django Application Generator">
+  <meta property="og:description" content="Describe management workflows in plain English, review the validated schema, and ship a verified Django project.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="{% static 'web/images/anuvadak-og-preview.png' %}">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>Anuvadak</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'web/images/anuvadak-favicon.svg' %}">
+  <link rel="icon" type="image/png" sizes="32x32" href="{% static 'web/images/anuvadak-favicon-32.png' %}">
+  <link rel="icon" type="image/png" sizes="16x16" href="{% static 'web/images/anuvadak-favicon-16.png' %}">
+  <link rel="apple-touch-icon" sizes="180x180" href="{% static 'web/images/apple-touch-icon.png' %}">
+  <link rel="stylesheet" href="{% static 'web/marketing/marketing.css' %}?v=landing-2">
+</head>
+<body>
+  <div id="marketing-root"
+    data-logo="{% static 'web/images/anuvadak-wordmark.svg' %}"
+    data-logo-dark="{% static 'web/images/anuvadak-wordmark-dark.svg' %}"
+    data-monogram="{% static 'web/images/anuvadak-monogram.svg' %}"
+    data-workbench="{% url 'home' %}"
+    data-login="{% url 'login' %}?next={% url 'home' %}"
+    data-product="{% url 'product' %}"
+    data-help="{% url 'help' %}"
+    data-about="{% url 'about' %}"
+    data-privacy="{% url 'privacy' %}"
+    data-terms="{% url 'terms' %}"
+    data-landing="{% url 'landing' %}"></div>
+  <noscript><main><h1>Anuvadak</h1><p>Describe, review and build a Django management application.</p><a href="{% url 'home' %}">Open workbench</a></main></noscript>
+  <script type="module" src="{% static 'web/marketing/marketing.js' %}?v=landing-2"></script>
+</body>
+</html>
